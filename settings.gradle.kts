@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "GymMane"
+rootProject.name = "Varzin"
 include(":app")

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Varzin — Strength, Nutrition &amp; Science Coach</title>
+  <meta name="description" content="Varzin offline-first strength tracker, 470+ exercise library, and science-based personalized fitness & nutrition coach." />
+
+  <!-- iOS Safari PWA Home Screen Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Varzin" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#0E0E0E" id="meta-theme-color" />
+
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <div id="app-shell">
+    <!-- Top iOS / Android Install Guide Pill (auto-dismissible) -->
+    <div id="install-banner" class="install-banner hidden" role="region" aria-label="Install Varzin">
+      <div class="install-banner-content">
+        <img src="./icons/icon-192.png" alt="Varzin" class="install-banner-icon" />
+        <div class="install-banner-text">
+          <strong id="install-banner-title">Install Varzin on iPhone</strong>
+          <span id="install-banner-sub">Tap Share ⬆︎ then "Add to Home Screen" for full-screen offline access.</span>
+        </div>
+      </div>
+      <div class="install-banner-actions">
+        <button id="install-action-btn" class="pill-btn peach-btn hidden" type="button">Install</button>
+        <button id="install-dismiss-btn" class="icon-close-btn" type="button" aria-label="Dismiss">✕</button>
+      </div>
+    </div>
+
+    <!-- Active Live Session Floating Bar (when workout is in progress) -->
+    <div id="active-session-bar" class="active-session-bar hidden">
+      <div class="active-session-meta">
+        <span class="pulse-dot"></span>
+        <span id="active-session-title">Live Workout</span>
+        <span id="active-session-clock" class="mono">00:00</span>
+      </div>
+      <button id="resume-session-btn" class="pill-btn peach-btn" type="button">Resume</button>
+    </div>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="main-content" class="main-content"></main>
+
+    <!-- Floating Frosted Pill Navigation Bar -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Primary Navigation">
+      <button class="nav-tab active" data-tab="today" type="button" aria-label="Today">
+        <span class="nav-ico" aria-hidden="true">⌂</span>
+        <span class="nav-lbl" data-i18n="nav_today">Today</span>
+      </button>
+      <button class="nav-tab" data-tab="progress" type="button" aria-label="Progress">
+        <span class="nav-ico" aria-hidden="true">↗</span>
+        <span class="nav-lbl" data-i18n="nav_progress">Progress</span>
+      </button>
+      <button id="nav-start-btn" class="nav-start-fab" type="button" aria-label="Start Workout">
+        <span aria-hidden="true">▶</span>
+      </button>
+      <button class="nav-tab" data-tab="library" type="button" aria-label="Library">
+        <span class="nav-ico" aria-hidden="true">🏋</span>
+        <span class="nav-lbl" data-i18n="nav_library">Library</span>
+      </button>
+      <button class="nav-tab" data-tab="profile" type="button" aria-label="Profile">
+        <span class="nav-ico" aria-hidden="true">☺</span>
+        <span class="nav-lbl" data-i18n="nav_profile">Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal / Bottom Sheet Host -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-sheet" class="modal-sheet"></div>
+  </div>
+
+  <!-- Toast Host -->
+  <div id="toast-pill" class="toast-pill hidden" role="status" aria-live="polite"></div>
+
+  <script src="./js/science-engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

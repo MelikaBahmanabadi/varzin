@@ -1,16 +1,47 @@
-# GymMane (Android / Kotlin + Jetpack Compose)
+# Varzin (Android + iOS / Web PWA)
 
-A free, offline-first gym log and strength tracker for Android, rewritten as a native Kotlin & Jetpack Compose application.
+A free, offline-first strength tracker, workout logger, and science-based personalized fitness & nutrition platform — available as a native **Android (Kotlin + Jetpack Compose)** app and a **Progressive Web App (PWA)** built for **iOS Safari** and any web server.
+
+## Project Structure
+
+- `app/` — Native Android application (Kotlin, Jetpack Compose, Material 3, Room, DataStore)
+- `pwa/` — Zero-build, offline-first Progressive Web App for iOS (`Add to Home Screen`), desktop, and server deployment
 
 ## Features
 
-- **Today Dashboard**: Daily workout focus, streak counter with rest-day protection, weekly goal progress, active gym Place selector, quick bodyweight & hydration logging, and recent medals.
-- **Interactive Body Map & Routines**: Tap muscles on the Front/Back anatomical body map to generate a targeted workout filtered by your active Place equipment, or build and schedule custom weekly routines with a 70% Deload option.
-- **Live Workout Session**: Elapsed timer, automatic rest timer with audio (`rest_over.wav`) and vibration cues, set type tags (`Normal`, `Warm-up`, `Drop`, `Failure`, `Rest-Pause`, `Cluster`), estimated 1RM hints, barbell plates-per-side breakdown, and superset grouping.
-- **470+ Animated Exercise Library**: Search and filter 473 animated exercise illustrations (`assets/art/`), inspect form cues & personal records, create custom exercises, and use built-in 1RM, Barbell Plate, and TDEE calculators.
-- **Progress & Analytics**: 16-week activity heatmap, muscle volume distribution map, bodyweight trend sparkline, workout history with one-tap repeat, training journal, and unlockable medals (`assets/badges/`).
-- **Fuel (Nutrition Beta)**: Offline calorie & macro tracking, curated whole-food staple database, water intake tracker, and supplement stock checklist.
-- **Offline Privacy & Backups**: Zero internet permission. Export and import full JSON backups, export workouts to CSV, and reset all local data in one tap.
+- **Today Dashboard**: Daily workout focus, streak counter with rest-day protection, weekly goal progress, active gym Place selector, quick bodyweight & hydration logging, snowfall & dot-matrix canvas, and recent medals.
+- **Interactive Body Map & Routines**: Tap muscles on the Front/Back anatomical body map to generate a targeted workout filtered by equipment, or build and schedule custom weekly routines with a 70% Deload option.
+- **Live Workout Session**: Elapsed timer, automatic rest timer with audio & vibration cues, set type tags (`Normal`, `Warm-up`, `Drop`, `Failure`, `Rest-Pause`, `Cluster`), estimated 1RM hints, and barbell plates-per-side breakdown.
+- **470+ Animated Exercise Library**: Search and filter 473 animated exercise illustrations, inspect form cues & personal records, and use built-in 1RM, Barbell Plate, and TDEE calculators.
+- **Science Coach Engine (Bilingual EN / فارسی RTL)**:
+  - Static & dynamic fitness assessments with automatic movement limitation and volume/intensity adaptation.
+  - Energy & macro engine (Mifflin-St Jeor / Katch-McArdle BMR, TDEE, dynamic calorie targets, saturated/unsaturated fats, fiber, and full vitamin/mineral micronutrient targets).
+  - Dietary protocol screening & contraindications (Intermittent Fasting, Ketogenic, Mediterranean, Atkins, Carb Cycling, Balanced Performance, plus Yo-Yo Dieting risk warnings).
+  - Iranian & International Food Database + Live Recipe Nutrition Calculator & Substitutions.
+  - Transparent Decision Audit Trail explaining every formula, target, and safety guardrail.
+- **Progress, Journal & Offline Backups**: 16-week activity heatmap, muscle volume distribution, bodyweight trend sparkline, workout history, unlockable medals, and full JSON/CSV backup export & import.
+
+## Deploying the PWA (for iOS & Web Server)
+
+The `pwa/` directory is pure static HTML/CSS/JS with a Service Worker (`sw.js`) and Web App Manifest (`manifest.webmanifest`) — no build step required.
+
+### Option 1: Docker / Nginx (Recommended for VPS)
+```bash
+cd pwa
+docker build -t varzin-pwa .
+docker run -d -p 8080:80 --name varzin-pwa varzin-pwa
+```
+Or serve `pwa/` directly behind Nginx/Caddy over **HTTPS** (required by iOS Safari for Service Worker offline caching and `Add to Home Screen`).
+
+### Option 2: Node / Static Server
+```bash
+npx serve pwa -l 8080
+```
+
+### Installing on iOS (iPhone / iPad)
+1. Open the hosted HTTPS URL in **Safari** on iOS.
+2. Tap the **Share** button (`⬆︎`) and choose **Add to Home Screen**.
+3. Launch **Varzin** from the Home Screen for full-screen standalone mode and offline support.
 
 ## Credits & License
 

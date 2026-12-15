@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.gymmane.app"
+    namespace = "com.varzin.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.aistudio.gymmane.kxtvpm"
+        applicationId = "com.aistudio.varzin.kxtvpm"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

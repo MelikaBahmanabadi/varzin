@@ -1,6 +1,6 @@
 {
-  "name": "GymMane",
-  "description": "Free, offline gym log and strength tracker for Android with interactive muscle body map, 470+ animated exercises, live rest timer, routines, records, body metrics, and nutrition tracking.",
+  "name": "Varzin",
+  "description": "Varzin — Free, offline fitness, strength & science-based nutrition tracker for Android and iOS PWA with interactive muscle body map, 470+ animated exercises, live rest timer, routines, records, body metrics, and nutrition engine.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
