@@ -1,0 +1,1100 @@
+(function (root) {
+  'use strict';
+
+  const S = root.VarzinScience;
+  const A = root.VarzinArt;
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatClock(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function stepperRowHtml(idPrefix, label, valueText, decAction, incAction, extraData) {
+    return `<div class="stepper-row">
+      <span class="stepper-lbl">${esc(label)}</span>
+      <div class="row-gap">
+        <button type="button" class="step-sq-btn" data-action="${decAction}" ${extraData || ''} aria-label="Decrease">${A.icon('minus')}</button>
+        <span class="stepper-val mono">${esc(valueText)}</span>
+        <button type="button" class="step-sq-btn" data-action="${incAction}" ${extraData || ''} aria-label="Increase">${A.icon('plus')}</button>
+      </div>
+    </div>`;
+  }
+
+  // ===================== TOOLS (ALL 12 CALCULATORS) =====================
+  const ALL_TOOLS = [
+    { id: '1rm', title: '1RM', subtitle: 'Estimated one-rep max' },
+    { id: 'bmi', title: 'BMI', subtitle: 'Body mass index' },
+    { id: 'calories', title: 'Calories', subtitle: 'Calories & macros' },
+    { id: 'bodyfat', title: 'Body Fat', subtitle: 'Body fat percentage' },
+    { id: 'ffmi', title: 'FFMI', subtitle: 'How much muscle for your height' },
+    { id: 'plates', title: 'Plates', subtitle: 'Barbell plate calculator' },
+    { id: 'warmup', title: 'Warm-up', subtitle: 'Ramp-up sets' },
+    { id: 'rpe', title: 'RPE load', subtitle: 'Weight for the effort you want' },
+    { id: 'protein', title: 'Daily protein', subtitle: 'Daily intake for your goal' },
+    { id: 'dots', title: 'Strength score', subtitle: 'Relative bodyweight score' },
+    { id: 'ideal', title: 'Ideal weight', subtitle: 'Target frame weight range' },
+    { id: 'pace', title: 'Pace', subtitle: 'Running pace & race splits' }
+  ];
+
+  function renderToolsScreen(ctx) {
+    const { state, toolId, toolVars } = ctx;
+    const unit = state.prefs.unit || 'kg';
+
+    if (!toolId) {
+      return `
+        <div class="screen-head row-gap">
+          <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+          <div>
+            <h1 class="h2">Tools</h1>
+            <div class="muted">12 calculators for your training</div>
+          </div>
+        </div>
+        <div class="bento-2">
+          ${ALL_TOOLS.map((t) => `
+            <div class="card card-interactive tool-grid-card" data-action="open-tool" data-id="${t.id}">
+              ${A.toolTileIconSvg(t.id)}
+              <div>
+                <div class="h3">${esc(t.title)}</div>
+                <div class="muted">${esc(t.subtitle)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    const tool = ALL_TOOLS.find((t) => t.id === toolId) || ALL_TOOLS[0];
+    const title = toolId === '1rm' ? '1RM Calculator' : toolId === 'protein' ? 'Daily protein' : `${tool.title} Calculator`;
+    const tv = toolVars;
+
+    let heroVal = '', heroSub = '', bodyHtml = '';
+
+    if (toolId === '1rm') {
+      const est1rm = S.epley1Rm(tv.weightKg, tv.reps);
+      const targetLoad = Math.round((est1rm * tv.pct / 100) * 2) / 2;
+      const pb = S.computeBarbellPlates(targetLoad, 20);
+      const plateTxt = pb.plates.length ? pb.plates.map((p) => `${p.count}×${p.kg}${unit}`).join(' + ') + ' /side' : 'Empty bar (20 kg)';
+      heroVal = `${est1rm.toFixed(1)} ${unit}`;
+      heroSub = 'Estimated 1-rep max (Epley formula)';
+      bodyHtml = `
+        <div class="card col-gap" style="padding:0">
+          ${stepperRowPair('Weight lifted', `${tv.weightKg} ${unit}`, 'weightKg', 2.5)}
+          <div class="divider"></div>
+          ${stepperRowPair('Reps performed', `${tv.reps}`, 'reps', 1)}
+          <div class="divider"></div>
+          ${stepperRowPair('Percentage', `${tv.pct}%`, 'pct', 5)}
+        </div>
+        <div class="card row-between">
+          <div>
+            <div class="h3">${tv.pct}% of your max</div>
+            <div class="muted">${esc(plateTxt)}</div>
+          </div>
+          <div class="h2 mono">${targetLoad.toFixed(1)} ${unit}</div>
+        </div>
+      `;
+    } else if (toolId === 'protein') {
+      const mults = tv.goalIdx === 0 ? [1.8, 2.2] : tv.goalIdx === 1 ? [1.4, 1.8] : [1.6, 2.0];
+      heroVal = `${Math.round(tv.bodyWeightKg * mults[0])}–${Math.round(tv.bodyWeightKg * mults[1])} g`;
+      heroSub = 'Grams a day, spread over your meals';
+      bodyHtml = `
+        <div class="card col-gap" style="padding:0">
+          ${goalSelectorHtml(tv.goalIdx)}
+          <div class="divider"></div>
+          ${stepperRowPair('Weight', `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1)}
+        </div>
+        <div class="muted" style="line-height:1.5">Based on peer-reviewed ISSN resistance training protein recommendations: higher during caloric deficit to protect lean mass.</div>
+      `;
+    } else if (toolId === 'bmi') {
+      const hM = tv.heightCm / 100;
+      const bmi = tv.bodyWeightKg / (hM * hM);
+      heroVal = bmi.toFixed(1);
+      heroSub = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal range' : bmi < 30 ? 'Overweight' : 'High';
+      bodyHtml = `<div class="card col-gap" style="padding:0">
+        ${stepperRowPair('Weight', `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1)}
+        <div class="divider"></div>
+        ${stepperRowPair('Height', `${tv.heightCm} cm`, 'heightCm', 1)}
+      </div>`;
+    } else if (toolId === 'calories') {
+      const bmr = 10 * tv.bodyWeightKg + 6.25 * tv.heightCm - 5 * tv.age + 5;
+      const tdee = Math.round(bmr * 1.55);
+      const target = tv.goalIdx === 0 ? tdee - 400 : tv.goalIdx === 1 ? tdee : tdee + 300;
+      heroVal = `${target} kcal`;
+      heroSub = 'Daily energy target (moderate training)';
+      bodyHtml = `<div class="card col-gap" style="padding:0">
+        ${goalSelectorHtml(tv.goalIdx)}
+        <div class="divider"></div>
+        ${stepperRowPair('Weight', `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1)}
+        <div class="divider"></div>
+        ${stepperRowPair('Height', `${tv.heightCm} cm`, 'heightCm', 1)}
+        <div class="divider"></div>
+        ${stepperRowPair('Age', `${tv.age}`, 'age', 1)}
+      </div>`;
+    } else if (toolId === 'bodyfat') {
+      const diff = Math.max(10, tv.waistCm - tv.neckCm);
+      const bf = Math.max(4, Math.min(50, 495 / (1.0324 - 0.19077 * Math.log10(diff) + 0.15456 * Math.log10(tv.heightCm)) - 450));
+      heroVal = `${bf.toFixed(1)}%`;
+      heroSub = 'US Navy circumference estimate';
+      bodyHtml = `<div class="card col-gap" style="padding:0">
+        ${stepperRowPair('Waist', `${tv.waistCm} cm`, 'waistCm', 1)}
+        <div class="divider"></div>
+        ${stepperRowPair('Neck', `${tv.neckCm} cm`, 'neckCm', 1)}
+        <div class="divider"></div>
+        ${stepperRowPair('Height', `${tv.heightCm} cm`, 'heightCm', 1)}
+      </div>`;
+    } else if (toolId === 'ffmi') {
+      const leanKg = tv.bodyWeightKg * (1 - tv.bodyFatPct / 100);
+      const hM = tv.heightCm / 100;
+      const ffmi = leanKg / (hM * hM) + 6.1 * (1.8 - hM);
+      heroVal = ffmi.toFixed(1);
+      heroSub = 'Normalized Fat-Free Mass Index';
+      bodyHtml = `<div class="card col-gap" style="padding:0">
+        ${stepperRowPair('Weight', `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1)}
+        <div class="divider"></div>
+        ${stepperRowPair('Height', `${tv.heightCm} cm`, 'heightCm', 1)}
+        <div class="divider"></div>
+        ${stepperRowPair('Body fat', `${tv.bodyFatPct}%`, 'bodyFatPct', 1)}
+      </div>`;
+    } else if (toolId === 'plates') {
+      const pb = S.computeBarbellPlates(tv.weightKg, 20);
+      heroVal = pb.plates.length ? pb.plates.map((p) => `${p.count}×${p.kg}${unit}`).join(' + ') : 'Empty bar (20 kg)';
+      heroSub = 'Per side on standard 20 kg bar';
+      bodyHtml = `
+        <div class="card col-gap" style="padding:0">${stepperRowPair('Target weight', `${tv.weightKg} ${unit}`, 'weightKg', 2.5)}</div>
+        ${pb.plates.length ? `<div class="card row-gap" style="justify-content:center;flex-wrap:wrap">
+          <span class="badge-pill">20 kg bar</span>
+          ${pb.plates.map((p) => `<span class="badge-pill good">${p.count} × ${p.kg} ${unit} /side</span>`).join('')}
+        </div>` : ''}
+      `;
+    } else if (toolId === 'warmup') {
+      heroVal = `${tv.weightKg} ${unit}`;
+      heroSub = 'Working weight ramp-up plan';
+      const pcts = [40, 60, 75, 85];
+      bodyHtml = `
+        <div class="card col-gap" style="padding:0">${stepperRowPair('Working weight', `${tv.weightKg} ${unit}`, 'weightKg', 2.5)}</div>
+        <div class="card col-gap">
+          ${pcts.map((p, i) => {
+            const w = Math.round((tv.weightKg * p / 100) / 2.5) * 2.5;
+            return `<div class="row-between"><span>Set ${i + 1} (${p}%)</span><strong style="color:var(--peach)">${w} ${unit} × ${8 - i * 2}</strong></div>`;
+          }).join('')}
+        </div>
+      `;
+    } else if (toolId === 'rpe') {
+      const mult = Math.max(0.45, Math.min(1, 1 - (10 - tv.rpe + tv.reps - 1) * 0.028));
+      const load = Math.round((tv.weightKg * mult) / 2.5) * 2.5;
+      heroVal = `${load.toFixed(1)} ${unit}`;
+      heroSub = `Recommended working load at RPE ${tv.rpe}`;
+      bodyHtml = `<div class="card col-gap" style="padding:0">
+        ${stepperRowPair('Estimated 1RM', `${tv.weightKg} ${unit}`, 'weightKg', 2.5)}
+        <div class="divider"></div>
+        ${stepperRowPair('Target reps', `${tv.reps}`, 'reps', 1)}
+        <div class="divider"></div>
+        ${stepperRowPair('Target RPE', `${tv.rpe}`, 'rpe', 0.5)}
+      </div>`;
+    } else if (toolId === 'dots') {
+      const bw = tv.bodyWeightKg;
+      const denom = Math.max(250, -307.75 + 24.09 * bw - 0.1918 * bw * bw + 0.000739 * bw * bw * bw);
+      const score = Math.round((tv.weightKg * 500) / denom);
+      heroVal = `${score} pts`;
+      heroSub = 'Relative DOTS strength score';
+      bodyHtml = `<div class="card col-gap" style="padding:0">
+        ${stepperRowPair('Total / Lift', `${tv.weightKg} ${unit}`, 'weightKg', 5)}
+        <div class="divider"></div>
+        ${stepperRowPair('Bodyweight', `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1)}
+      </div>`;
+    } else if (toolId === 'ideal') {
+      const low = Math.round(50 + 0.9 * (tv.heightCm - 152) - 4);
+      const high = Math.round(50 + 0.9 * (tv.heightCm - 152) + 8);
+      heroVal = `${low}–${high} kg`;
+      heroSub = 'Athletic frame weight range';
+      bodyHtml = `<div class="card col-gap" style="padding:0">${stepperRowPair('Height', `${tv.heightCm} cm`, 'heightCm', 1)}</div>`;
+    } else {
+      const paceMin = tv.runMinutes / Math.max(0.5, tv.runKm);
+      const pM = Math.floor(paceMin);
+      const pS = Math.round((paceMin - pM) * 60);
+      heroVal = `${pM}:${String(pS).padStart(2, '0')} /km`;
+      heroSub = 'Average running pace';
+      bodyHtml = `<div class="card col-gap" style="padding:0">
+        ${stepperRowPair('Distance', `${tv.runKm.toFixed(1)} km`, 'runKm', 0.5)}
+        <div class="divider"></div>
+        ${stepperRowPair('Time', `${tv.runMinutes} min`, 'runMinutes', 1)}
+      </div>`;
+    }
+
+    return `
+      <div class="screen-head row-gap">
+        <button type="button" class="circle-icon-btn" data-action="close-tool" aria-label="Back">${A.icon('back')}</button>
+        <h1 class="h2">${esc(title)}</h1>
+      </div>
+      <div class="card result-hero">
+        <span class="eyebrow">RESULT</span>
+        <div class="h1 mono">${esc(heroVal)}</div>
+        <div class="muted">${esc(heroSub)}</div>
+      </div>
+      ${bodyHtml}
+    `;
+  }
+
+  function stepperRowPair(label, valText, field, step) {
+    return `<div class="stepper-row">
+      <span class="stepper-lbl">${esc(label)}</span>
+      <div class="row-gap">
+        <button type="button" class="step-sq-btn" data-action="tool-step" data-field="${field}" data-step="${-step}" aria-label="Decrease">${A.icon('minus')}</button>
+        <span class="stepper-val mono">${esc(valText)}</span>
+        <button type="button" class="step-sq-btn" data-action="tool-step" data-field="${field}" data-step="${step}" aria-label="Increase">${A.icon('plus')}</button>
+      </div>
+    </div>`;
+  }
+
+  function goalSelectorHtml(goalIdx) {
+    const labels = ['Lose', 'Hold', 'Gain'];
+    return `<div class="stepper-row">
+      <span class="stepper-lbl">Goal</span>
+      <div class="seg-pills">
+        ${labels.map((l, i) => `<button type="button" class="seg-pill ${goalIdx === i ? 'active' : ''}" data-action="tool-goal" data-idx="${i}">${l}</button>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ===================== NUTRITION SCREEN =====================
+  function renderNutritionScreen(ctx) {
+    const { state, nutrState, foodsCatalog, coachSnap } = ctx;
+    const fa = state.prefs.lang === 'FA';
+    const weekDays = [];
+    const base = new Date();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(base);
+      d.setDate(base.getDate() + i);
+      const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      weekDays.push({
+        offset: i,
+        dow: i === 0 ? (fa ? 'امروز' : 'Today') : d.toLocaleDateString('en-US', { weekday: 'narrow' }),
+        dayNum: d.getDate(),
+        stamp
+      });
+    }
+    const selDay = weekDays[nutrState.dayOffset] || weekDays[0];
+    const dayStamp = selDay.stamp;
+    const dayFoods = state.foodLogs[dayStamp] || [];
+    const dayWater = Number(state.waterLogs[dayStamp] || 0);
+
+    let totalKcal = 0, totalP = 0, totalC = 0, totalF = 0;
+    const totalMicros = {};
+    const slotMicros = { Breakfast: {}, Lunch: {}, Dinner: {}, Snack: {} };
+
+    dayFoods.forEach((f) => {
+      totalKcal += f.kcal || 0;
+      totalP += f.p || 0;
+      totalC += f.c || 0;
+      totalF += f.f || 0;
+      const np = f.nutrients || {};
+      const slot = f.mealType || 'Lunch';
+      if (!slotMicros[slot]) slotMicros[slot] = {};
+      Object.keys(np).forEach((k) => {
+        totalMicros[k] = (totalMicros[k] || 0) + (Number(np[k]) || 0);
+        slotMicros[slot][k] = (slotMicros[slot][k] || 0) + (Number(np[k]) || 0);
+      });
+    });
+
+    const kcalGoal = state.prefs.calorieGoal || coachSnap.energy.targetDailyKcal;
+    const protGoal = state.prefs.proteinGoalG || coachSnap.macros.proteinG;
+    const carbGoal = coachSnap.macros.carbsG;
+    const fatGoal = coachSnap.macros.totalFatG;
+    const waterGoal = state.prefs.waterGoalMl || coachSnap.macros.waterMl || 3000;
+    const remainingKcal = Math.max(0, Math.round(kcalGoal - totalKcal));
+    const kcalProg = Math.min(1, totalKcal / Math.max(1, kcalGoal));
+    const R = 60, C = 2 * Math.PI * R;
+
+    const mealDist = S.planMealDistribution(
+      state.prefs.protocolId,
+      kcalGoal,
+      protGoal,
+      carbGoal,
+      fatGoal
+    );
+
+    const microSource = nutrState.microSlot === null ? totalMicros : (slotMicros[nutrState.microSlot] || {});
+    let evaluatedMicros = S.evaluateMicronutrientStatus(microSource, state.prefs);
+    if (nutrState.microCat !== 'ALL') {
+      evaluatedMicros = evaluatedMicros.filter((m) => m.category === nutrState.microCat);
+    }
+
+    const fiberVal = Math.round(totalMicros.fiberG || dayFoods.reduce((s, f) => s + (f.fiber || 0), 0));
+    const satVal = Math.round(totalMicros.saturatedFatG || 0);
+    const unsatVal = Math.round(totalMicros.unsaturatedFatG || 0);
+    const quickChips = ['Creatine', 'Vitamin D', 'Omega-3', 'Magnesium', 'Multivitamin', 'Caffeine'];
+
+    return `
+      <div class="row-between">
+        <div class="row-gap">
+          <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+          <div>
+            <h1 class="h2">${fa ? 'تغذیه و ریزمغذی‌ها' : 'Nutrition'}</h1>
+            <div class="muted">${nutrState.dayOffset === 0 ? (fa ? 'امروز' : 'Today') : dayStamp}</div>
+          </div>
+        </div>
+        <div class="row-gap">
+          <button type="button" class="circle-icon-btn" data-action="open-recipe-lab" title="Recipe Lab" aria-label="Recipe Lab">📖</button>
+          <button type="button" class="circle-icon-btn" data-action="open-nutr-targets" title="Targets" aria-label="Macro Targets">⚙</button>
+        </div>
+      </div>
+
+      <!-- 7-Day Date Strip -->
+      <div class="week-strip">
+        ${weekDays.map((wd) => `
+          <div class="day-dot-col card-interactive" data-action="nutr-day" data-idx="${wd.offset}">
+            <span class="eyebrow" style="${wd.offset === nutrState.dayOffset ? 'color:var(--ink)' : ''}">${esc(wd.dow)}</span>
+            <div class="day-circle ${wd.offset === nutrState.dayOffset ? 'today selected-day' : ''}">${wd.dayNum}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Circular Calorie Ring + Macros Card -->
+      <div class="card col-gap">
+        <div class="nutr-ring-row">
+          <div class="nutr-side-stat">
+            <span style="color:var(--peach)">🍽</span>
+            <strong class="h2 mono">${Math.round(totalKcal)}</strong>
+            <span class="muted">${fa ? 'مصرفی' : 'Eaten'}</span>
+          </div>
+          <div class="cal-ring-wrap">
+            <svg viewBox="0 0 144 144" class="cal-ring-svg">
+              <circle cx="72" cy="72" r="${R}" fill="none" stroke="var(--card-elevated)" stroke-width="11"/>
+              <circle cx="72" cy="72" r="${R}" fill="none" stroke="var(--peach)" stroke-width="11" stroke-linecap="round"
+                stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - kcalProg)).toFixed(1)}" transform="rotate(-90 72 72)"/>
+            </svg>
+            <div class="cal-ring-center">
+              <span class="eyebrow">${fa ? 'باقیمانده' : 'Remaining'}</span>
+              <span class="h1 mono">${remainingKcal}</span>
+              <span class="muted">of ${kcalGoal} kcal</span>
+            </div>
+          </div>
+          <div class="nutr-side-stat">
+            <span style="color:var(--amber)">${A.icon('flame')}</span>
+            <strong class="h2 mono">${coachSnap.energy.loggedExerciseAvgKcal}</strong>
+            <span class="muted">${fa ? 'تمرین' : 'Exercise'}</span>
+          </div>
+        </div>
+
+        <div class="bento-3">
+          ${macroColHtml(fa ? 'کربو' : 'Carbs', Math.round(totalC), carbGoal, 'var(--amber)')}
+          ${macroColHtml(fa ? 'پروتئین' : 'Protein', Math.round(totalP), protGoal, 'var(--peach)')}
+          ${macroColHtml(fa ? 'چربی' : 'Fat', Math.round(totalF), fatGoal, 'var(--sage)')}
+        </div>
+
+        <div class="row-between" style="font-size:12px">
+          <span style="color:var(--water);font-weight:700">${fa ? `فیبر ${fiberVal}/${coachSnap.macros.fiberG}گ` : `Fiber ${fiberVal}/${coachSnap.macros.fiberG}g`}</span>
+          <span class="muted">Sat ${satVal}&lt;=${coachSnap.macros.maxSaturatedFatG}g · Unsat ${unsatVal}g</span>
+        </div>
+      </div>
+
+      <!-- Protocol Meal Distribution Guide -->
+      <div class="card col-gap">
+        <span class="eyebrow" style="color:var(--peach)">MEAL DISTRIBUTION · ${esc(coachSnap.activeProtoEval ? (fa ? coachSnap.activeProtoEval.spec.titleFa : coachSnap.activeProtoEval.spec.titleEn) : '')}</span>
+        <div class="h-scroll">
+          ${mealDist.map((slot) => `
+            <button type="button" class="meal-slot-card ${nutrState.activeSlot === slot.slotName ? 'active' : ''}" data-action="nutr-slot" data-slot="${esc(slot.slotName)}">
+              <strong>${esc(fa ? slot.slotNameFa : slot.slotName)}</strong>
+              <span class="muted mono">${slot.targetKcal} kcal · P${slot.targetProteinG} C${slot.targetCarbsG} F${slot.targetFatG}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Search Bar + Quick Log CTA -->
+      <div class="row-gap">
+        <div class="search-pill-fake card-interactive" style="flex:1" data-action="open-food-picker">
+          ${A.icon('search')}
+          <span class="muted">${fa ? 'جستجوی غذای ایرانی، بین‌المللی، خام/پخته...' : 'Search Iranian, global, raw/cooked...'}</span>
+        </div>
+        <button type="button" class="circle-icon-btn" style="width:50px;height:50px" data-action="open-food-picker" aria-label="Log food">${A.icon('plus')}</button>
+      </div>
+
+      <div class="card col-gap">
+        <div class="row-between">
+          <span class="muted">${dayFoods.length ? `${dayFoods.length} items logged` : 'Nothing logged yet.'}</span>
+          <div class="row-gap" style="gap:6px">
+            <span class="badge-pill">P ${Math.round(totalP)}g</span>
+            <span class="badge-pill">C ${Math.round(totalC)}g</span>
+            <span class="badge-pill">F ${Math.round(totalF)}g</span>
+          </div>
+        </div>
+        <div class="row-gap">
+          <button type="button" class="pill-btn white-btn" style="flex:1" data-action="open-food-picker">Add to ${esc(nutrState.activeSlot.toLowerCase())}</button>
+          <button type="button" class="pill-btn" data-action="open-recipe-lab">📖 Recipe</button>
+        </div>
+      </div>
+
+      ${state.recipes.length ? `
+        <div class="card col-gap">
+          <span class="eyebrow" style="color:var(--peach)">SAVED RECIPES</span>
+          ${state.recipes.map((r) => `
+            <div class="row-between">
+              <div style="flex:1">
+                <strong>${esc(r.name)}</strong>
+                <div class="muted">${Math.round(r.perServing.calories || 0)} kcal/srv · ${esc(r.summary || '')}</div>
+              </div>
+              <div class="row-gap">
+                <button type="button" class="pill-btn small peach-btn" data-action="log-saved-recipe" data-id="${r.id}">+1 Srv</button>
+                <button type="button" class="circle-icon-btn" data-action="del-saved-recipe" data-id="${r.id}">${A.icon('trash')}</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      <!-- Water Bottle & Varzin Protein Shaker Cards -->
+      <div class="bento-2">
+        <div class="card card-interactive col-gap" data-action="add-water" data-ml="250" data-day="${dayStamp}">
+          <div class="row-between"><span class="eyebrow">${fa ? 'آب' : 'WATER'}</span><span class="muted">•••</span></div>
+          <div style="display:flex;justify-content:center">${A.waterBottleSvg(dayWater / Math.max(1, waterGoal))}</div>
+          <div><strong class="h2 mono">${(dayWater / 1000).toFixed(2)}</strong><span class="muted"> / ${(waterGoal / 1000).toFixed(2)} L</span></div>
+          <div style="color:var(--water);font-size:12px;font-weight:700">${fa ? 'ضربه: +۲۵۰ میلی‌لیتر' : 'Tap glass: +250 ml'}</div>
+        </div>
+        <div class="card card-interactive col-gap" data-action="quick-whey" data-day="${dayStamp}">
+          <div class="row-between"><span class="eyebrow">${fa ? 'پروتئین' : 'PROTEIN'}</span><span class="muted">•••</span></div>
+          <div style="display:flex;justify-content:center">${A.proteinShakerSvg(totalP / Math.max(1, protGoal))}</div>
+          <div><strong class="h2 mono">${Math.round(totalP)}</strong><span class="muted"> / ${protGoal} g</span></div>
+          <div style="color:var(--peach);font-size:12px;font-weight:700">${fa ? 'ضربه: +۱ اسکوپ وی' : 'Tap to log whey scoop'}</div>
+        </div>
+      </div>
+
+      <!-- 21-Micronutrient Breakdown (Daily & Per-Meal) -->
+      <div class="card col-gap">
+        <span class="eyebrow" style="color:var(--peach)">MICRONUTRIENTS (21 DRI TARGETS · DAILY &amp; PER-MEAL)</span>
+        <div class="chip-row">
+          <button type="button" class="chip ${nutrState.microSlot === null ? 'active' : ''}" data-action="micro-slot" data-slot="ALL">Full Day</button>
+          ${['Breakfast', 'Lunch', 'Dinner', 'Snack'].map((s) => `<button type="button" class="chip ${nutrState.microSlot === s ? 'active' : ''}" data-action="micro-slot" data-slot="${s}">${s}</button>`).join('')}
+        </div>
+        <div class="chip-row">
+          ${[['ALL', 'All (21)'], ['VITAMIN', 'Vitamins'], ['MACROMINERAL', 'Macrominerals'], ['TRACE_MINERAL', 'Trace Minerals']].map(([id, lbl]) => `
+            <button type="button" class="chip ${nutrState.microCat === id ? 'active' : ''}" data-action="micro-cat" data-cat="${id}">${lbl}</button>
+          `).join('')}
+        </div>
+        <div class="col-gap" style="gap:8px">
+          ${evaluatedMicros.map((m) => {
+            const c = m.status === 'OPTIMAL' ? 'var(--sage)' : m.status === 'ABOVE_UL' ? 'var(--coral)' : 'var(--amber)';
+            return `<div>
+              <div class="row-between" style="font-size:12px">
+                <span>${esc(fa ? m.nameFa : m.nameEn)}</span>
+                <span class="mono" style="color:${c}">${m.intake}/${m.target} ${m.unit} (${m.pct}%)</span>
+              </div>
+              <div class="bar-track" style="height:4px;margin-top:3px"><div class="bar-fill" style="width:${Math.min(100, m.pct)}%;background:${c}"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Supplements Stack + Quick Chips -->
+      <div class="card col-gap">
+        <div class="row-between">
+          <span class="eyebrow">SUPPLEMENTS</span>
+          <button type="button" class="pill-btn small" data-action="open-add-supp">+ New</button>
+        </div>
+        <div class="chip-row">
+          ${quickChips.map((q) => `<button type="button" class="chip" data-action="quick-supp" data-name="${esc(q)}">+ ${esc(q)}</button>`).join('')}
+        </div>
+        ${state.supplements.map((sup) => {
+          const taken = sup.lastTakenDay === dayStamp;
+          return `<div class="row-between">
+            <label class="row-gap" style="flex:1;cursor:pointer" data-action="toggle-supp" data-id="${sup.id}" data-day="${dayStamp}">
+              <input type="checkbox" ${taken ? 'checked' : ''} style="width:20px;height:20px"/>
+              <div><strong>${esc(sup.name)}</strong><div class="muted">${esc(sup.dose)} · ${sup.stock} left</div></div>
+            </label>
+            <button type="button" class="circle-icon-btn" data-action="del-supp" data-id="${sup.id}">${A.icon('trash')}</button>
+          </div>`;
+        }).join('')}
+      </div>
+
+      ${dayFoods.length ? `
+        <div class="col-gap">
+          <span class="eyebrow">LOGGED TODAY (TAP TO INSPECT MICRONUTRIENTS)</span>
+          ${dayFoods.map((item) => `
+            <div class="card row-between card-interactive" data-action="inspect-food" data-id="${item.id}" data-day="${dayStamp}">
+              <div style="flex:1">
+                <strong>${esc(item.name)}</strong>
+                <div class="muted">${item.kcal} kcal · P${Math.round(item.p)}g C${Math.round(item.c)}g F${Math.round(item.f)}g · ${esc(item.mealType || 'Meal')}</div>
+              </div>
+              <button type="button" class="circle-icon-btn" data-action="del-food-log" data-id="${item.id}" data-day="${dayStamp}">${A.icon('trash')}</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function macroColHtml(label, cur, goal, color) {
+    const pct = Math.min(100, Math.round((cur / Math.max(1, goal)) * 100));
+    return `<div>
+      <div class="row-between" style="font-size:12px;margin-bottom:4px">
+        <span class="muted">${esc(label)}</span>
+        <strong class="mono">${cur}/${goal}g</strong>
+      </div>
+      <div class="bar-track" style="height:6px"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+    </div>`;
+  }
+
+  // ===================== SMART COACH SCREEN (EXACT 4 TABS) =====================
+  function renderCoachScreen(ctx) {
+    const { state, coachTab, coachSnap, foodsCatalog, exercisesCatalog } = ctx;
+    const fa = state.prefs.lang === 'FA';
+    const tabs = [
+      ['plan', fa ? 'برنامه و تحلیل' : 'Plan & Why'],
+      ['assess', fa ? 'ارزیابی‌ها' : 'Assessments'],
+      ['diets', fa ? 'رژیم‌ها' : 'Diets'],
+      ['profile', fa ? 'پروفایل علمی' : 'Profile']
+    ];
+
+    let tabBody = '';
+    if (coachTab === 'plan') {
+      tabBody = renderCoachPlanTab(state, coachSnap, exercisesCatalog, fa);
+    } else if (coachTab === 'assess') {
+      tabBody = renderCoachAssessTab(state, ctx.assessState, fa);
+    } else if (coachTab === 'diets') {
+      tabBody = renderCoachDietsTab(state, coachSnap, fa);
+    } else {
+      tabBody = renderCoachProfileTab(state, fa);
+    }
+
+    return `
+      <div class="row-between">
+        <div class="row-gap">
+          <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+          <div>
+            <h1 class="h2">${fa ? 'مربی هوشمند علمی' : 'Smart Science Coach'}</h1>
+            <div class="muted">${fa ? 'تحلیل تمرینی و تغذیه مبتنی بر شواهد' : 'Personalized training & nutrition engine'}</div>
+          </div>
+        </div>
+        <button type="button" class="pill-btn small" data-action="toggle-lang">${fa ? 'EN' : 'فا'}</button>
+      </div>
+      <div class="chip-row">
+        ${tabs.map(([id, lbl]) => `<button type="button" class="chip ${coachTab === id ? 'active' : ''}" data-action="coach-tab" data-tab="${id}">${esc(lbl)}</button>`).join('')}
+      </div>
+      ${tabBody}
+    `;
+  }
+
+  function renderCoachPlanTab(state, snap, exercisesCatalog, fa) {
+    const { energy, macros, activeProtoEval, plan, progression, auditTrail } = snap;
+    const flags = state.prefs.medicalFlags || [];
+    const showClinical = flags.some((f) => ['PREGNANCY_OR_LACTATION', 'DIABETES_MEDICATION', 'HYPERTENSION_OR_CVD', 'RENAL_OR_HEPATIC_DISEASE', 'EATING_DISORDER_HISTORY', 'UNDER_18'].includes(f));
+    const overload = S.evaluateProgression(state.workouts, state.bodyMetrics, 10);
+
+    return `
+      ${showClinical ? `<div class="card col-gap" style="border-color:var(--coral);background:rgba(217,92,74,0.12)">
+        <strong style="color:var(--coral)">⚠ ${fa ? 'هشدار ایمنی و مشورت پزشکی' : 'Clinical Supervision Notice'}</strong>
+        <div class="muted">${fa ? 'بر اساس سوابق ثبت‌شده، پیش از تغییرات تغذیه یا تمرین پرفشار با پزشک مشورت کنید.' : 'Medical/clinical flags active. Caloric floor protections & diet contraindication screening applied.'}</div>
+      </div>` : ''}
+
+      <div class="card col-gap">
+        <div class="row-between">
+          <div>
+            <span class="eyebrow">${fa ? 'انرژی و هدف روزانه' : 'DAILY ENERGY TARGET'}</span>
+            <div class="h1 mono">${energy.targetDailyKcal} kcal</div>
+          </div>
+          <span class="badge-pill ${energy.safetyFloorApplied ? 'warn' : 'good'}">${esc(energy.formulaUsed)}</span>
+        </div>
+        <div class="muted">BMR ${energy.bmrKcal} kcal · TDEE ${energy.effectiveTdeeKcal} kcal · BMI ${energy.bmi} · Target ${energy.targetWeeklyChangeKg.toFixed(2)} kg/wk</div>
+        <div class="bento-3">
+          <div class="stat-mini"><strong>${macros.proteinG}g</strong><span>Protein</span></div>
+          <div class="stat-mini"><strong>${macros.carbsG}g</strong><span>Carbs</span></div>
+          <div class="stat-mini"><strong>${macros.totalFatG}g</strong><span>Fat</span></div>
+        </div>
+        <div class="muted">Fiber >=${macros.fiberG}g · Sat Fat <=${macros.maxSaturatedFatG}g · Water ${(macros.waterMl / 1000).toFixed(1)} L</div>
+        <div class="muted" style="line-height:1.45">${esc(fa ? energy.explanationFa : energy.explanationEn)}</div>
+        <button type="button" class="pill-btn peach-btn full" data-action="apply-coach-targets">${fa ? 'اعمال خودکار به بخش تغذیه' : 'Apply Targets to Nutrition Log'}</button>
+      </div>
+
+      <div class="card col-gap">
+        <div class="row-between">
+          <span class="eyebrow">${fa ? 'دوره‌بندی تمرین' : 'TRAINING PERIODIZATION'}</span>
+          <span class="badge-pill ${plan.reassessmentRecommended ? 'warn' : 'good'}">${plan.reassessmentRecommended ? 'TEST DUE' : 'CURRENT'}</span>
+        </div>
+        <div class="h3">${esc(fa ? plan.periodization.fa : plan.periodization.en)} · ${plan.daysPerWeek} days/wk</div>
+        <div class="muted">${plan.weeklySets} sets/muscle/wk · ${plan.cardioMinutesPerWeek} min/wk Zone 2 cardio</div>
+        <div class="muted">${esc(fa ? plan.reassessmentReasonFa : plan.reassessmentReasonEn)}</div>
+        <ul class="bullet-list">
+          ${(fa ? plan.adaptationsFa : plan.adaptationsEn).map((x) => `<li>${esc(x)}</li>`).join('')}
+        </ul>
+        <div class="col-gap">
+          ${plan.schedule.map((d) => {
+            const names = d.slugs.map((s) => (exercisesCatalog.find((e) => e.slug === s) || {}).name || s).join(', ');
+            return `<div class="sub-box row-between">
+              <div style="flex:1">
+                <strong>Day ${d.dayNumber}: ${esc(fa ? d.focusFa : d.focusEn)}</strong>
+                <div class="muted">${d.setsPerExercise} sets · ${d.repRange} reps · ${d.rpe} · Rest ${d.restSeconds}s</div>
+                <div class="muted" style="font-size:11px">${esc(names)}</div>
+              </div>
+              <button type="button" class="pill-btn small peach-btn" data-action="start-coach-day" data-dayidx="${d.dayNumber - 1}">▶ Start</button>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      ${overload.length ? `
+        <div class="card col-gap">
+          <span class="eyebrow">AUTO-PROGRESSION &amp; DELOAD (ACSM 2-FOR-2)</span>
+          ${overload.map((o) => `
+            <div class="sub-box col-gap" style="gap:4px">
+              <div class="row-between">
+                <strong>${esc(o.name)}</strong>
+                <span class="badge-pill ${o.action === 'INCREASE_LOAD' ? 'good' : o.action === 'DELOAD_FATIGUE' ? 'bad' : 'warn'}">${esc(fa ? o.actionLabelFa : o.actionLabelEn)}</span>
+              </div>
+              <div class="muted">${esc(fa ? o.reasonFa : o.reasonEn)} ${o.suggestedWeightKg ? `→ ${o.suggestedWeightKg} kg` : ''}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+
+      <div class="card col-gap">
+        <span class="eyebrow">DECISION AUDIT TRAIL (${auditTrail.length} TRACEABLE RULES)</span>
+        ${auditTrail.map((e) => `
+          <details class="audit-details">
+            <summary><strong>${esc(fa ? e.titleFa : e.titleEn)}</strong></summary>
+            <div class="col-gap" style="margin-top:8px;font-size:12px">
+              <div><strong>Inputs:</strong> ${esc(fa ? e.inputsUsedFa : e.inputsUsedEn)}</div>
+              <div><strong>Indicators:</strong> ${esc(fa ? e.indicatorsFa : e.indicatorsEn)}</div>
+              <div class="muted"><strong>Formula / Ref:</strong> ${esc(e.formulaAndCitation)}</div>
+              <div><strong>Adjustment Trigger:</strong> ${esc(fa ? e.triggerRuleFa : e.triggerRuleEn)}</div>
+            </div>
+          </details>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderCoachAssessTab(state, assessState, fa) {
+    const cats = ['ALL', 'STATIC', 'ENDURANCE', 'MOBILITY', 'STRENGTH', 'CARDIO'];
+    const selCat = assessState.cat || 'ALL';
+    const tests = selCat === 'ALL' ? S.FITNESS_TESTS : S.FITNESS_TESTS.filter((t) => t.cat === selCat);
+    const activeTest = S.FITNESS_TESTS.find((t) => t.type === assessState.testType) || tests[0] || S.FITNESS_TESTS[0];
+    const logged = (state.assessments || []).slice().reverse();
+
+    // Latest evaluated baselines
+    const latestByType = {};
+    (state.assessments || []).forEach((a) => {
+      latestByType[a.type] = Object.assign({}, S.evaluateFitnessTest(a.type, a.primaryVal, a.secondaryVal, state.prefs), { saved: a });
+    });
+
+    return `
+      <div class="chip-row">
+        ${cats.map((c) => `<button type="button" class="chip ${selCat === c ? 'active' : ''}" data-action="assess-cat" data-cat="${c}">${c}</button>`).join('')}
+      </div>
+
+      <div class="card col-gap">
+        <span class="eyebrow">${fa ? 'ثبت آزمون جدید (۱۱ پروتکل)' : 'LOG ASSESSMENT (11 PROTOCOLS)'}</span>
+        <select id="assess-type-select" data-action="assess-select">
+          ${tests.map((t) => `<option value="${t.type}" ${t.type === activeTest.type ? 'selected' : ''}>${esc(fa ? t.titleFa : t.titleEn)} (${esc(t.unit)})</option>`).join('')}
+        </select>
+        <div class="muted">${esc(fa ? activeTest.guideFa : activeTest.guideEn)}</div>
+        <div class="row-gap">
+          <div style="flex:1">
+            <label class="field-label">${esc(activeTest.unit)}</label>
+            <input id="assess-primary-input" class="input" type="number" step="0.1" value="${esc(assessState.primaryVal || '')}" placeholder="e.g. 60"/>
+          </div>
+          ${activeTest.hasSecondary ? `
+            <div style="flex:1">
+              <label class="field-label">${esc(fa ? activeTest.secondaryLabelFa : activeTest.secondaryLabelEn)}</label>
+              <input id="assess-secondary-input" class="input" type="number" step="1" value="${esc(assessState.secondaryVal || '')}" placeholder="128"/>
+            </div>
+          ` : ''}
+        </div>
+        <input id="assess-notes-input" class="input" type="text" placeholder="${fa ? 'یادداشت اختیاری...' : 'Optional notes (conditions, fatigue)...'}"/>
+        <button type="button" class="pill-btn peach-btn full" data-action="save-assessment">${fa ? 'ثبت و بروزرسانی برنامه تمرین' : 'Save Score & Update Plan'}</button>
+      </div>
+
+      ${Object.keys(latestByType).length ? `
+        <div class="col-gap">
+          <span class="eyebrow">ACTIVE BASELINE SCORES</span>
+          ${Object.values(latestByType).map((r) => {
+            const def = S.FITNESS_TESTS.find((t) => t.type === r.type) || {};
+            const pillCls = r.tier === 'SUPERIOR' || r.tier === 'EXCELLENT' || r.tier === 'GOOD' ? 'good' : r.tier === 'FAIR' ? 'warn' : 'bad';
+            return `<div class="card col-gap" style="gap:6px">
+              <div class="row-between">
+                <strong>${esc(fa ? def.titleFa : def.titleEn)}</strong>
+                <span class="badge-pill ${pillCls}">${esc(fa ? r.tierLabelFa : r.tierLabelEn)} · P${r.percentileMid}</span>
+              </div>
+              <div class="h3 mono" style="color:var(--peach)">${esc(fa ? r.derivedLabelFa : r.derivedLabelEn)}</div>
+              <div class="muted">${esc(fa ? r.implicationFa : r.implicationEn)}</div>
+              <div class="muted" style="font-size:11px">Ref: ${esc(r.citation)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      ` : `<div class="card muted">${fa ? 'هنوز آزمونی ثبت نشده است.' : 'No assessments logged yet. Log a test above to personalize exercise selection and rest periods.'}</div>`}
+
+      ${logged.length ? `
+        <div class="col-gap">
+          <span class="eyebrow">HISTORY (${logged.length})</span>
+          ${logged.map((a) => `
+            <div class="card row-between">
+              <div>
+                <strong>${esc(a.type)}</strong>
+                <div class="muted">${a.primaryVal}${a.secondaryVal != null ? ` / HR ${a.secondaryVal}` : ''} · ${new Date(a.ts).toLocaleDateString()}</div>
+              </div>
+              <button type="button" class="circle-icon-btn" data-action="del-assessment" data-id="${a.id}">${A.icon('trash')}</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function renderCoachDietsTab(state, snap, fa) {
+    const cycling = S.detectWeightCycling(state.bodyMetrics);
+    return `
+      ${cycling ? `<div class="card col-gap" style="border-color:var(--amber);background:rgba(224,177,90,0.12)">
+        <strong style="color:var(--amber)">⚠ Weight Cycling Detected</strong>
+        <div class="muted">Repeated >=2.5% weight swings observed in 90 days. Mediterranean + 2-week maintenance break prioritized.</div>
+      </div>` : ''}
+      <div class="col-gap">
+        ${snap.protocols.map((ev) => {
+          const sp = ev.spec;
+          const active = state.prefs.protocolId === sp.id;
+          const badgeCls = ev.status === 'RECOMMENDED' ? 'good' : ev.status === 'CONTRAINDICATED' || ev.status === 'EDUCATIONAL_WARNING' ? 'bad' : 'warn';
+          return `<div class="card col-gap" style="${active ? 'border-color:var(--peach)' : ''}">
+            <div class="row-between">
+              <div>
+                <strong>${esc(fa ? sp.titleFa : sp.titleEn)}</strong>
+                <div class="muted">Fit Score: ${ev.fitScore}/100</div>
+              </div>
+              <span class="badge-pill ${badgeCls}">${esc(ev.status.replace(/_/g, ' '))}</span>
+            </div>
+            <div class="muted">${esc(fa ? ev.reasonsFa[0] : ev.reasonsEn[0])}</div>
+            <details>
+              <summary class="muted" style="cursor:pointer;font-weight:700">${fa ? 'جزئیات کامل، منع مصرف و توزیع ماکرو' : 'Full protocol specs, contraindications & macro preview'}</summary>
+              <div class="col-gap" style="margin-top:8px;font-size:12px">
+                <div><strong>Objective:</strong> ${esc(fa ? sp.objectiveFa : sp.objectiveEn)}</div>
+                <div><strong>Population:</strong> ${esc(fa ? sp.targetPopulationFa : sp.targetPopulationEn)}</div>
+                <div><strong>Calorie rule:</strong> ${esc(fa ? sp.calorieRuleFa : sp.calorieRuleEn)}</div>
+                <div><strong>Macros:</strong> ${esc(fa ? sp.macroRuleFa : sp.macroRuleEn)}</div>
+                <div><strong>Timing:</strong> ${esc(fa ? sp.mealTimingFa : sp.mealTimingEn)}</div>
+                <div><strong>Expected outcomes:</strong> ${esc(fa ? sp.expectedOutcomesFa : sp.expectedOutcomesEn)}</div>
+                <div><strong>Monitoring:</strong> ${esc(fa ? sp.monitoringCriteriaFa : sp.monitoringCriteriaEn)}</div>
+                <div style="color:var(--coral)"><strong>Contraindications:</strong> ${(fa ? sp.contraindicationsFa : sp.contraindicationsEn).join(' · ')}</div>
+                <div class="badge-pill">Preview: P ${ev.macroPreview.proteinG}g · C ${ev.macroPreview.carbsG}g · F ${ev.macroPreview.totalFatG}g</div>
+              </div>
+            </details>
+            ${sp.selectable && ev.status !== 'CONTRAINDICATED'
+              ? `<button type="button" class="pill-btn small ${active ? 'peach-btn' : ''}" data-action="select-protocol" data-id="${sp.id}">${active ? '✓ Active Protocol' : 'Activate Protocol'}</button>`
+              : `<div class="badge-pill bad">${sp.selectable ? 'Blocked for safety flags' : 'Educational Warning — Non-Selectable'}</div>`}
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderCoachProfileTab(state, fa) {
+    const p = state.prefs;
+    const rate = p.targetWeeklyChangePct != null ? Number(p.targetWeeklyChangePct) : 0;
+    return `
+      <div class="card col-gap">
+        <span class="eyebrow">ATHLETE BIOMETRICS &amp; SCIENCE CONTROLS</span>
+        <div class="bento-2">
+          <div>
+            <label class="field-label">Sex</label>
+            <select id="cp-sex" data-action="cp-change">
+              <option value="MALE" ${p.sex === 'MALE' ? 'selected' : ''}>Male</option>
+              <option value="FEMALE" ${p.sex === 'FEMALE' ? 'selected' : ''}>Female</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Age (yr)</label>
+            <input id="cp-age" class="input" type="number" value="${p.ageYears}" data-action="cp-change"/>
+          </div>
+          <div>
+            <label class="field-label">Weight (kg)</label>
+            <input id="cp-weight" class="input" type="number" step="0.5" value="${p.weightKg}" data-action="cp-change"/>
+          </div>
+          <div>
+            <label class="field-label">Height (cm)</label>
+            <input id="cp-height" class="input" type="number" value="${p.heightCm}" data-action="cp-change"/>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Body Fat % (optional — enables Katch/Cunningham)</label>
+          <input id="cp-bf" class="input" type="number" step="0.5" value="${p.bodyFatPct != null ? p.bodyFatPct : ''}" placeholder="Leave empty for Mifflin-St Jeor" data-action="cp-change"/>
+        </div>
+        <div>
+          <label class="field-label">Goal</label>
+          <select id="cp-goal" data-action="cp-change">
+            ${Object.entries(S.GOALS).map(([k, v]) => `<option value="${k}" ${p.goal === k ? 'selected' : ''}>${esc(fa ? v.labelFa : v.labelEn)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="bento-2">
+          <div>
+            <label class="field-label">Experience</label>
+            <select id="cp-exp" data-action="cp-change">
+              ${Object.entries(S.EXPERIENCES).map(([k, v]) => `<option value="${k}" ${p.experience === k ? 'selected' : ''}>${esc(fa ? v.labelFa : v.labelEn)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Activity (PAL)</label>
+            <select id="cp-pal" data-action="cp-change">
+              ${Object.entries(S.ACTIVITY_TIERS).map(([k, v]) => `<option value="${k}" ${p.activityTier === k ? 'selected' : ''}>${esc(v.labelEn)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div>
+          <div class="row-between"><label class="field-label">Training days/week</label><strong class="mono">${p.targetDaysPerWeek || 4} d/wk</strong></div>
+          <input id="cp-days" type="range" min="2" max="6" step="1" value="${p.targetDaysPerWeek || 4}" data-action="cp-change"/>
+        </div>
+        <div>
+          <label class="field-label">BMR Formula Mode</label>
+          <select id="cp-formula" data-action="cp-change">
+            <option value="AUTO" ${p.preferredFormula === 'AUTO' ? 'selected' : ''}>Auto-select (Recommended)</option>
+            ${Object.entries(S.BMR_FORMULAS).map(([k, v]) => `<option value="${k}" ${p.preferredFormula === k ? 'selected' : ''}>${esc(v.labelEn)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <div class="row-between">
+            <label class="field-label">Weekly weight rate (% BW/wk)</label>
+            <strong class="mono">${p.targetWeeklyChangePct == null ? 'Auto' : `${rate.toFixed(2)}%/wk`}</strong>
+          </div>
+          <input id="cp-rate" type="range" min="-1.0" max="0.5" step="0.05" value="${rate}" data-action="cp-rate"/>
+          <button type="button" class="pill-btn small" style="margin-top:6px" data-action="cp-rate-auto">Reset Rate to Auto</button>
+        </div>
+      </div>
+
+      <div class="card col-gap">
+        <span class="eyebrow">CLINICAL / PAR-Q+ SAFETY FLAGS</span>
+        ${S.MEDICAL_FLAGS.map((fl) => {
+          const checked = (p.medicalFlags || []).includes(fl.id);
+          return `<label class="row-gap" style="cursor:pointer">
+            <input type="checkbox" ${checked ? 'checked' : ''} data-action="toggle-med-flag" data-flag="${fl.id}" style="width:18px;height:18px"/>
+            <span>${esc(fa ? fl.labelFa : fl.labelEn)}</span>
+          </label>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  // ===================== RECOVERY SCREEN (HEAT/COLD TICK RULER + BREATHING) =====================
+  function renderRecoveryScreen(ctx) {
+    const { state } = ctx;
+    const now = new Date();
+    const dayIdx = (now.getDay() + 6) % 7;
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - dayIdx);
+    weekStart.setHours(0, 0, 0, 0);
+    const weekLogs = (state.recovery || []).filter((r) => r.ts >= weekStart.getTime());
+    const heatMin = Math.floor(weekLogs.filter((r) => r.kind === 'SAUNA' || r.kind === 'CONTRAST').reduce((s, r) => s + r.durSec, 0) / 60);
+    const coldMin = Math.floor(weekLogs.filter((r) => r.kind === 'COLD_PLUNGE' || r.kind === 'CONTRAST').reduce((s, r) => s + r.durSec, 0) / 60);
+
+    const tiles = [
+      { kind: 'SAUNA', title: 'Sauna', sub: 'High heat' },
+      { kind: 'COLD_PLUNGE', title: 'Cold Plunge', sub: 'Cold water' },
+      { kind: 'CONTRAST', title: 'Contrast', sub: 'Hot then cold' },
+      { kind: 'BREATHING', title: 'Breathing', sub: 'Coached pacing' }
+    ];
+
+    return `
+      <div class="row-gap">
+        <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+        <h1 class="h2">Recovery</h1>
+      </div>
+
+      <div class="card col-gap">
+        <div class="bento-2" style="gap:16px">
+          <div class="col-gap" style="gap:6px">
+            <span class="eyebrow">HEAT</span>
+            <div><span class="h1 mono">${heatMin}</span><span class="muted"> min</span></div>
+            <div class="bar-track" style="height:5px"><div class="bar-fill" style="width:${Math.min(100, (heatMin / 60) * 100)}%;background:var(--coral)"></div></div>
+            <span class="muted">of 60 min this week</span>
+          </div>
+          <div class="col-gap" style="gap:6px">
+            <span class="eyebrow">COLD</span>
+            <div><span class="h2 mono">${coldMin}</span><span class="muted"> min</span></div>
+            <div class="bar-track" style="height:5px"><div class="bar-fill" style="width:${Math.min(100, (coldMin / 11) * 100)}%;background:var(--water)"></div></div>
+            <span class="muted">of 11 min this week</span>
+          </div>
+        </div>
+        <div class="week-strip" style="margin-top:4px">
+          ${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => `
+            <div class="day-dot-col"><span style="width:14px;height:3px;border-radius:3px;background:var(--border)"></span><span class="eyebrow" style="${i === dayIdx ? 'color:var(--ink)' : ''}">${d}</span></div>
+          `).join('')}
+        </div>
+      </div>
+
+      <span class="eyebrow">LOG</span>
+      <div class="bento-2">
+        ${tiles.map((t) => `
+          <div class="card card-interactive rec-tile" data-action="open-rec-sheet" data-kind="${t.kind}">
+            ${A.recoveryArtworkSvg(t.kind)}
+            <div><div class="h3">${t.title}</div><div class="muted">${t.sub}</div></div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card card-interactive row-between" data-action="open-stretches">
+        <div class="row-gap">
+          <span class="circle-icon-btn" style="pointer-events:none">🧘</span>
+          <div><div class="h3">Mobility and stretching</div><div class="muted">Open the stretches in the library</div></div>
+        </div>
+        ${A.icon('chevron')}
+      </div>
+
+      <span class="eyebrow">LATEST</span>
+      ${state.recovery.length ? state.recovery.slice().reverse().map((r) => `
+        <div class="card row-between">
+          <div>
+            <strong>${esc(r.kind)} · ${formatClock(r.durSec)}</strong>
+            <div class="muted">${new Date(r.ts).toLocaleDateString()} ${r.rounds > 1 ? `· ${r.rounds} rounds` : ''} ${r.tempC != null ? `· ${r.tempC}°C` : ''} ${r.note ? `· ${esc(r.note)}` : ''}</div>
+          </div>
+          <button type="button" class="circle-icon-btn" data-action="del-recovery" data-id="${r.id}">${A.icon('trash')}</button>
+        </div>
+      `).join('') : '<div class="muted">No recovery sessions logged yet.</div>'}
+    `;
+  }
+
+  // ===================== ROUTES SCREEN (GPX PARSER + CANVAS MINIMAP) =====================
+  function renderRoutesScreen(ctx) {
+    const { state } = ctx;
+    return `
+      <div class="row-between">
+        <div class="row-gap">
+          <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+          <div>
+            <h1 class="h2">Routes</h1>
+            <div class="muted">Outdoor workouts &amp; GPS trails</div>
+          </div>
+        </div>
+        <span class="badge-pill beta">BETA</span>
+      </div>
+
+      <div class="card col-gap">
+        <strong>Import GPX track</strong>
+        <div class="muted">Import outdoor runs, hikes, or rides exported from Strava, Garmin, Apple Watch, or Komoot (.gpx).</div>
+        <label class="pill-btn peach-btn full" style="cursor:pointer">
+          📂 Import .GPX Route File
+          <input type="file" id="gpx-file-input" accept=".gpx,.xml" style="display:none" data-action="import-gpx"/>
+        </label>
+      </div>
+
+      ${state.routes.length ? state.routes.slice().reverse().map((r) => `
+        <div class="card col-gap">
+          <div class="row-between">
+            <div>
+              <strong>${esc(r.name)}</strong>
+              <div class="muted">${r.distKm.toFixed(2)} km · +${Math.round(r.elevM)}m gain · ${new Date(r.ts).toLocaleDateString()}</div>
+            </div>
+            <button type="button" class="circle-icon-btn" data-action="del-route" data-id="${r.id}">${A.icon('trash')}</button>
+          </div>
+          <svg viewBox="0 0 260 80" class="route-svg-preview">
+            ${routePolylineSvg(r.points)}
+          </svg>
+        </div>
+      `).join('') : `
+        <div class="card col-gap" style="text-align:center;padding:28px">
+          <div style="font-size:32px;opacity:0.6">🗺</div>
+          <div class="h3">No routes imported yet</div>
+          <div class="muted">Upload a .gpx file above to inspect distance, elevation gain, and route path offline.</div>
+        </div>
+      `}
+    `;
+  }
+
+  function routePolylineSvg(pts) {
+    if (!Array.isArray(pts) || pts.length < 2) {
+      return '<path d="M16 58 Q 75 18 132 46 T 244 24" fill="none" stroke="var(--peach)" stroke-width="3" stroke-linecap="round"/>';
+    }
+    const minLat = Math.min(...pts.map((p) => p[0])), maxLat = Math.max(...pts.map((p) => p[0]));
+    const minLon = Math.min(...pts.map((p) => p[1])), maxLon = Math.max(...pts.map((p) => p[1]));
+    const dLat = Math.max(0.0001, maxLat - minLat);
+    const dLon = Math.max(0.0001, maxLon - minLon);
+    const d = pts.map((p, i) => {
+      const x = 14 + ((p[1] - minLon) / dLon) * 232;
+      const y = 68 - ((p[0] - minLat) / dLat) * 56;
+      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    return `<path d="${d}" fill="none" stroke="var(--peach)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+
+  // ===================== JOURNAL SCREEN =====================
+  function renderJournalScreen(ctx) {
+    const { state } = ctx;
+    const moods = ['Strong', 'Dialed', 'Tired', 'Sore'];
+    return `
+      <div class="row-gap">
+        <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+        <div>
+          <h1 class="h2">Training Journal</h1>
+          <div class="muted">Form cues, energy &amp; reflections</div>
+        </div>
+      </div>
+
+      <div class="card col-gap">
+        <span class="eyebrow">NEW ENTRY</span>
+        <input id="j-title" class="input" type="text" placeholder="Title (e.g. Heavy Squats felt fast)"/>
+        <div class="chip-row" id="j-mood-row">
+          ${moods.map((m, i) => `<button type="button" class="chip ${i === 0 ? 'active' : ''}" data-action="pick-mood" data-mood="${m}">${m}</button>`).join('')}
+        </div>
+        <textarea id="j-body" rows="3" placeholder="Notes on sleep, joints, cues..."></textarea>
+        <button type="button" class="pill-btn peach-btn full" data-action="save-journal">Save Entry</button>
+      </div>
+
+      ${state.journal.slice().reverse().map((j) => `
+        <div class="card col-gap" style="gap:6px">
+          <div class="row-between">
+            <strong>${esc(j.title)}</strong>
+            <div class="row-gap">
+              <span class="badge-pill">${esc(j.mood || 'Strong')}</span>
+              <button type="button" class="circle-icon-btn" data-action="del-journal" data-id="${j.id}">${A.icon('trash')}</button>
+            </div>
+          </div>
+          <div class="muted" style="line-height:1.45">${esc(j.body)}</div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  // ===================== GPX PARSER =====================
+  function parseGpxXml(xmlText, filename) {
+    const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+    const nameEl = doc.querySelector('trk > name') || doc.querySelector('metadata > name');
+    const name = (nameEl && nameEl.textContent.trim()) || filename.replace(/\.gpx$/i, '');
+    const trkpts = [...doc.querySelectorAll('trkpt')];
+    const pts = trkpts.map((el) => {
+      const lat = parseFloat(el.getAttribute('lat'));
+      const lon = parseFloat(el.getAttribute('lon'));
+      const eleEl = el.querySelector('ele');
+      const ele = eleEl ? parseFloat(eleEl.textContent) : null;
+      return isNaN(lat) || isNaN(lon) ? null : [lat, lon, ele];
+    }).filter(Boolean);
+
+    let distKm = 0, elevM = 0;
+    const R = 6371;
+    for (let i = 1; i < pts.length; i++) {
+      const [la1, lo1, el1] = pts[i - 1], [la2, lo2, el2] = pts[i];
+      const dLat = (la2 - la1) * Math.PI / 180;
+      const dLon = (lo2 - lo1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(la1 * Math.PI / 180) * Math.cos(la2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      distKm += R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      if (el1 != null && el2 != null && el2 > el1) elevM += (el2 - el1);
+    }
+
+    // Downsample points to keep localStorage tiny
+    const step = Math.max(1, Math.floor(pts.length / 80));
+    const sampled = pts.filter((_, idx) => idx % step === 0 || idx === pts.length - 1).map((p) => [Number(p[0].toFixed(5)), Number(p[1].toFixed(5))]);
+    return { name, distKm: Number(distKm.toFixed(2)), elevM: Math.round(elevM), pointCount: pts.length, points: sampled };
+  }
+
+  root.VarzinExtraScreens = {
+    ALL_TOOLS,
+    renderToolsScreen,
+    renderNutritionScreen,
+    renderCoachScreen,
+    renderRecoveryScreen,
+    renderRoutesScreen,
+    renderJournalScreen,
+    parseGpxXml
+  };
+})(window);
