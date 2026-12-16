@@ -4,7 +4,7 @@ A free, offline-first strength tracker, workout logger, and science-based person
 
 ## Project Structure
 
-- `app/` — Native Android application (Kotlin, Jetpack Compose, Material 3, Room, DataStore)
+- `app/` — Native Android application (Kotlin, Jetpack Compose, Material 3, Atomic JSON Local Storage, DataStore)
 - `pwa/` — Zero-build, offline-first Progressive Web App for iOS (`Add to Home Screen`), desktop, and server deployment
 
 ## Features
@@ -19,7 +19,8 @@ A free, offline-first strength tracker, workout logger, and science-based person
   - Dietary protocol screening & contraindications (Intermittent Fasting, Ketogenic, Mediterranean, Atkins, Carb Cycling, Balanced Performance, plus Yo-Yo Dieting risk warnings).
   - Iranian & International Food Database + Live Recipe Nutrition Calculator & Substitutions.
   - Transparent Decision Audit Trail explaining every formula, target, and safety guardrail.
-- **Progress, Journal & Offline Backups**: 16-week activity heatmap, muscle volume distribution, bodyweight trend sparkline, workout history, unlockable medals, and full JSON/CSV backup export & import.
+- **Dual-Role Local Studio (Coach & Athlete)**: Offline on-device Register & Login with selectable **Coach** and **Athlete** roles, client & program management, progress photos, and private device media storage.
+- **100% Offline Pure Local Storage & ZIP Backups**: Atomic JSON storage on Android and IndexedDB + Blob media storage on PWA, 16-week activity heatmap, muscle volume distribution, unlockable medals, and cross-platform ZIP archive backup export & restore.
 
 ## Deploying the PWA (for iOS & Web Server)
 
@@ -45,6 +46,9 @@ npx serve pwa -l 8080
 
 ## Credits & License
 
-- Based on **GymMane** by InlitX (GPL-3.0 with [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md)).
+- **Varzin** original additions and modifications are licensed under the **European Union Public Licence v. 1.2 (`EUPL-1.2`)** — see [LICENSE](LICENSE) (`Licensed under the EUPL`).
+- Based on **GymMane** by InlitX (licensed under GNU GPL-3.0 with [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md); full GPL-3.0 text preserved in [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt) per EUPL Article 5 Compatibility Clause).
 - Exercise illustrations from Workout Guide (Bryl Lim) and Everkinetic under CC BY-SA 4.0 ([CREDITS.md](CREDITS.md)).
 - Typography: Nunito (SIL Open Font License).
+- Release history: see [CHANGELOG.md](CHANGELOG.md).
+
