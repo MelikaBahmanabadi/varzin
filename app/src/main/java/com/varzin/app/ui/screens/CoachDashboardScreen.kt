@@ -1,0 +1,610 @@
+package com.varzin.app.ui.screens
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.varzin.app.data.model.*
+import com.varzin.app.domain.science.AppLanguage
+import com.varzin.app.ui.components.ExerciseArtView
+import com.varzin.app.ui.components.GymCard
+import com.varzin.app.ui.components.LocalMediaImage
+import com.varzin.app.ui.components.formatStorageSize
+import com.varzin.app.ui.theme.PeachAccent
+import com.varzin.app.ui.theme.SageFresh
+import com.varzin.app.ui.theme.WaterBlue
+import com.varzin.app.ui.viewmodel.GymUiState
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
+
+@Composable
+fun CoachDashboardScreen(
+    state: GymUiState,
+    resolveMedia: (MediaFolder, String?) -> File?,
+    onOpenClients: () -> Unit,
+    onOpenClientDetail: (String) -> Unit,
+    onOpenPrograms: () -> Unit,
+    onOpenSmartCoach: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onLogout: () -> Unit,
+    onSaveClient: (ClientRecord) -> Unit,
+    onSaveProgram: (WorkoutProgram) -> Unit,
+    onExportZip: () -> Unit
+) {
+    val fa = state.prefs.appLanguage == AppLanguage.FA
+    val coach = state.currentCoachProfile
+    val activeClients = state.clients.filter { it.status == ClientStatus.ACTIVE }
+    val activeAssignments = state.assignments.filter { it.status == AssignmentStatus.ACTIVE }
+    val scheduledSessions = state.sessions.filter { it.session.status == SessionStatus.SCHEDULED }
+    var showAddClient by remember { mutableStateOf(false) }
+    var showNewProgram by remember { mutableStateOf(false) }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 108.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (fa) "داشبورد مربی" else "COACH WORKSPACE",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = PeachAccent,
+                        letterSpacing = 1.4.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = coach?.displayName ?: state.currentAccount?.displayName ?: "Coach",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    coach?.specialty?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    IconButton(onClick = onOpenSettings, modifier = Modifier.testTag("coach_settings_btn")) {
+                        Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                    }
+                    IconButton(onClick = onLogout, modifier = Modifier.testTag("coach_logout_btn")) {
+                        Icon(Icons.Rounded.Logout, contentDescription = "Logout")
+                    }
+                }
+            }
+        }
+
+        // KPI Stats Grid
+        item {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CoachStatTile(
+                    value = "${activeClients.size}",
+                    label = if (fa) "شاگرد فعال" else "Active Clients",
+                    tint = PeachAccent,
+                    modifier = Modifier.weight(1f).clickable { onOpenClients() }
+                )
+                CoachStatTile(
+                    value = "${state.programs.size}",
+                    label = if (fa) "برنامه تمرینی" else "Programs",
+                    tint = SageFresh,
+                    modifier = Modifier.weight(1f).clickable { onOpenPrograms() }
+                )
+                CoachStatTile(
+                    value = "${activeAssignments.size}",
+                    label = if (fa) "انتساب فعال" else "Assigned",
+                    tint = WaterBlue,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        // Quick Actions Bar
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                item {
+                    FilledTonalButton(
+                        onClick = { showAddClient = true },
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("coach_quick_add_client")
+                    ) {
+                        Icon(Icons.Rounded.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (fa) "شاگرد جدید" else "Add Client")
+                    }
+                }
+                item {
+                    FilledTonalButton(
+                        onClick = { showNewProgram = true },
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("coach_quick_new_program")
+                    ) {
+                        Icon(Icons.Rounded.PlaylistAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (fa) "برنامه جدید" else "New Program")
+                    }
+                }
+                item {
+                    FilledTonalButton(
+                        onClick = onOpenSmartCoach,
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                    ) {
+                        Icon(Icons.Rounded.Psychology, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (fa) "مربی علمی" else "Science Lab")
+                    }
+                }
+            }
+        }
+
+        // Offline Storage & ZIP Backup Status Card
+        item {
+            GymCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.FolderZip, contentDescription = null, tint = PeachAccent)
+                            Text(if (fa) "وضعیت ذخیره محلی و بکاپ" else "Local Vault & Backup Status", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        }
+                        Text(
+                            formatStorageSize(state.storageUsage.totalBytes),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = PeachAccent
+                        )
+                    }
+                    val lastText = state.appMeta.lastBackupAt?.let {
+                        val fmt = SimpleDateFormat("MMM d, HH:mm", Locale.ENGLISH).format(Date(it))
+                        "${state.appMeta.lastBackupStatus} · $fmt"
+                    } ?: state.appMeta.lastBackupStatus
+                    Text(
+                        text = lastText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = if (fa) {
+                            "داده‌ها: ${formatStorageSize(state.storageUsage.dataBytes)} · رسانه‌ها: ${formatStorageSize(state.storageUsage.mediaBytes)} (${state.storageUsage.mediaFileCount} فایل)"
+                        } else {
+                            "JSON Data: ${formatStorageSize(state.storageUsage.dataBytes)} · Media: ${formatStorageSize(state.storageUsage.mediaBytes)} (${state.storageUsage.mediaFileCount} files)"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = onExportZip,
+                            colors = ButtonDefaults.buttonColors(containerColor = PeachAccent, contentColor = Color(0xFF0E0E0E)),
+                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("coach_dash_zip_backup")
+                        ) {
+                            Icon(Icons.Rounded.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (fa) "بکاپ ZIP" else "Backup ZIP")
+                        }
+                        OutlinedButton(
+                            onClick = onOpenSettings,
+                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
+                        ) {
+                            Text(if (fa) "مدیریت و بازیابی" else "Restore / Manage")
+                        }
+                    }
+                }
+            }
+        }
+
+        // Scheduled Client Sessions
+        if (scheduledSessions.isNotEmpty()) {
+            item {
+                Text(
+                    text = if (fa) "جلسات زمان‌بندی‌شده" else "Scheduled Sessions",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            items(scheduledSessions.take(4)) { full ->
+                val clientName = state.clients.firstOrNull { it.id == full.session.clientId }?.displayName ?: "Client"
+                val dateTxt = full.session.scheduledFor?.let {
+                    SimpleDateFormat("EEE, MMM d · HH:mm", Locale.ENGLISH).format(Date(it))
+                } ?: ""
+                GymCard(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(full.session.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text("$clientName · $dateTxt", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Surface(color = WaterBlue.copy(alpha = 0.18f), shape = CircleShape) {
+                            Text(
+                                "${full.exercises.size} ex",
+                                color = WaterBlue,
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Clients Preview
+        item {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(if (fa) "شاگردان" else "Recent Clients", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                TextButton(onClick = onOpenClients) { Text(if (fa) "مشاهده همه" else "See all") }
+            }
+        }
+
+        if (state.clients.isEmpty()) {
+            item {
+                GymCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.Groups, contentDescription = null, modifier = Modifier.size(36.dp), tint = PeachAccent)
+                        Text(if (fa) "هنوز شاگردی ثبت نشده است" else "No clients yet", fontWeight = FontWeight.Bold)
+                        Button(onClick = { showAddClient = true }) { Text(if (fa) "افزودن اولین شاگرد" else "Add First Client") }
+                    }
+                }
+            }
+        } else {
+            items(state.clients.take(4)) { client ->
+                val activeProgCount = state.assignments.count { it.clientId == client.id && it.status == AssignmentStatus.ACTIVE }
+                GymCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { onOpenClientDetail(client.id) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        LocalMediaImage(
+                            file = resolveMedia(MediaFolder.CLIENTS, client.avatarMediaId),
+                            contentDescription = client.displayName,
+                            modifier = Modifier.size(48.dp).clip(CircleShape).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(client.displayName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(
+                                "${client.goal} · $activeProgCount active plan(s)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+
+    if (showAddClient) {
+        ClientEditorDialog(
+            initial = null,
+            coachId = coach?.id ?: "",
+            onDismiss = { showAddClient = false },
+            onSave = {
+                onSaveClient(it)
+                showAddClient = false
+            }
+        )
+    }
+
+    if (showNewProgram) {
+        ProgramBuilderDialog(
+            coachId = coach?.id ?: "",
+            allExercises = state.exercises,
+            onDismiss = { showNewProgram = false },
+            onSave = {
+                onSaveProgram(it)
+                showNewProgram = false
+            }
+        )
+    }
+}
+
+@Composable
+fun CoachProgramsScreen(
+    state: GymUiState,
+    onSaveProgram: (WorkoutProgram) -> Unit,
+    onDeleteProgram: (String) -> Unit,
+    onAssignProgram: (programId: String, clientId: String, notes: String) -> Unit
+) {
+    val fa = state.prefs.appLanguage == AppLanguage.FA
+    val coach = state.currentCoachProfile
+    var showBuilder by remember { mutableStateOf(false) }
+    var assignTargetProgram by remember { mutableStateOf<WorkoutProgram?>(null) }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 108.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text(if (fa) "برنامه‌های تمرینی" else "PROGRAMS", style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = 1.2.sp)
+                    Text(if (fa) "طراحی و انتساب برنامه" else "Workout Programs", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                }
+                Button(
+                    onClick = { showBuilder = true },
+                    colors = ButtonDefaults.buttonColors(containerColor = PeachAccent, contentColor = Color(0xFF0E0E0E)),
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("create_program_btn")
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (fa) "جدید" else "New")
+                }
+            }
+        }
+
+        if (state.programs.isEmpty()) {
+            item {
+                GymCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.FitnessCenter, contentDescription = null, modifier = Modifier.size(36.dp), tint = PeachAccent)
+                        Text(if (fa) "هنوز برنامه‌ای نساخته‌اید" else "No workout programs created yet", fontWeight = FontWeight.Bold)
+                        Button(onClick = { showBuilder = true }) { Text(if (fa) "ساخت برنامه" else "Build First Program") }
+                    }
+                }
+            }
+        } else {
+            items(state.programs, key = { it.id }) { prog ->
+                val assignedCount = state.assignments.count { it.programId == prog.id && it.status == AssignmentStatus.ACTIVE }
+                GymCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(prog.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "${prog.goal} · ${prog.weeksCount}w · ${prog.days.size} days · $assignedCount assigned",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = PeachAccent
+                                )
+                                if (prog.description.isNotBlank()) {
+                                    Text(prog.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            IconButton(onClick = { onDeleteProgram(prog.id) }) {
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete program", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+
+                        prog.days.forEach { day ->
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("Day ${day.dayNumber}: ${day.title}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                    day.exercises.take(4).forEach { ex ->
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            ExerciseArtView(slug = ex.exerciseSlug, animate = false, modifier = Modifier.size(28.dp))
+                                            Text(
+                                                "${ex.exerciseName} · ${ex.sets.size}×${ex.sets.firstOrNull()?.targetReps ?: 10}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        OutlinedButton(
+                            onClick = { assignTargetProgram = prog },
+                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
+                        ) {
+                            Icon(Icons.Rounded.PersonAddAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (fa) "انتساب به شاگرد" else "Assign to Client")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showBuilder) {
+        ProgramBuilderDialog(
+            coachId = coach?.id ?: "",
+            allExercises = state.exercises,
+            onDismiss = { showBuilder = false },
+            onSave = {
+                onSaveProgram(it)
+                showBuilder = false
+            }
+        )
+    }
+
+    assignTargetProgram?.let { prog ->
+        var selectedClientId by remember { mutableStateOf(state.clients.firstOrNull()?.id ?: "") }
+        var notes by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { assignTargetProgram = null },
+            title = { Text("Assign ${prog.name}") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (state.clients.isEmpty()) {
+                        Text("Create a client first in the Clients tab.")
+                    } else {
+                        Text("Select Client", style = MaterialTheme.typography.labelLarge)
+                        state.clients.forEach { cli ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().clickable { selectedClientId = cli.id }.padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = selectedClientId == cli.id, onClick = { selectedClientId = cli.id })
+                                Text("${cli.displayName} (${cli.goal})")
+                            }
+                        }
+                        OutlinedTextField(
+                            value = notes,
+                            onValueChange = { notes = it },
+                            label = { Text("Coaching Cues / Notes") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = selectedClientId.isNotBlank(),
+                    onClick = {
+                        onAssignProgram(prog.id, selectedClientId, notes)
+                        assignTargetProgram = null
+                    }
+                ) { Text("Assign") }
+            },
+            dismissButton = {
+                TextButton(onClick = { assignTargetProgram = null }) { Text("Cancel") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun CoachStatTile(value: String, label: String, tint: Color, modifier: Modifier = Modifier) {
+    GymCard(modifier = modifier) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = tint)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+fun ProgramBuilderDialog(
+    coachId: String,
+    allExercises: List<ExerciseDefinition>,
+    onDismiss: () -> Unit,
+    onSave: (WorkoutProgram) -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var desc by remember { mutableStateOf("") }
+    var goal by remember { mutableStateOf("HYPERTROPHY") }
+    var weeks by remember { mutableStateOf("4") }
+    var dayTitle by remember { mutableStateOf("Day 1 — Full Body") }
+    var query by remember { mutableStateOf("") }
+    val pickedSlugs = remember { mutableStateListOf<String>() }
+
+    val filtered = remember(allExercises, query) {
+        allExercises.filter {
+            query.isBlank() || it.name.contains(query, ignoreCase = true) || it.primaryMuscle.label.contains(query, ignoreCase = true)
+        }.take(25)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("New Workout Program") },
+        text = {
+            Column(modifier = Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Program Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("Description") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = goal, onValueChange = { goal = it }, label = { Text("Goal") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = weeks, onValueChange = { weeks = it.filter(Char::isDigit) }, label = { Text("Weeks") }, singleLine = true, modifier = Modifier.width(90.dp))
+                }
+                OutlinedTextField(value = dayTitle, onValueChange = { dayTitle = it }, label = { Text("Day 1 Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Pick Exercises (${pickedSlugs.size} selected)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                LazyColumn(modifier = Modifier.height(160.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    items(filtered, key = { it.slug }) { ex ->
+                        val selected = pickedSlugs.contains(ex.slug)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    if (selected) pickedSlugs.remove(ex.slug) else pickedSlugs.add(ex.slug)
+                                }
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(ex.name, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Checkbox(checked = selected, onCheckedChange = {
+                                if (selected) pickedSlugs.remove(ex.slug) else pickedSlugs.add(ex.slug)
+                            })
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = name.isNotBlank() && pickedSlugs.isNotEmpty(),
+                onClick = {
+                    val now = System.currentTimeMillis()
+                    val progId = "prog_${UUID.randomUUID().toString().take(10)}"
+                    val dayId = "day_${UUID.randomUUID().toString().take(10)}"
+                    val bySlug = allExercises.associateBy { it.slug }
+                    val items = pickedSlugs.mapIndexed { idx, slug ->
+                        val exId = "wex_${UUID.randomUUID().toString().take(8)}"
+                        WorkoutExerciseItem(
+                            id = exId,
+                            dayId = dayId,
+                            exerciseSlug = slug,
+                            exerciseName = bySlug[slug]?.name ?: slug,
+                            orderIndex = idx,
+                            restSeconds = 90,
+                            sets = (1..3).map { s ->
+                                ExerciseSetTarget("set_${UUID.randomUUID().toString().take(8)}", exId, s, "NORMAL", 10, 20.0, null, now, now)
+                            },
+                            createdAt = now,
+                            updatedAt = now
+                        )
+                    }
+                    onSave(
+                        WorkoutProgram(
+                            id = progId,
+                            coachId = coachId,
+                            name = name.trim(),
+                            description = desc.trim(),
+                            goal = goal.trim().uppercase().ifBlank { "HYPERTROPHY" },
+                            weeksCount = weeks.toIntOrNull()?.coerceIn(1, 52) ?: 4,
+                            days = listOf(
+                                WorkoutDay(
+                                    id = dayId,
+                                    programId = progId,
+                                    dayNumber = 1,
+                                    title = dayTitle.trim().ifBlank { "Day 1" },
+                                    exercises = items,
+                                    createdAt = now,
+                                    updatedAt = now
+                                )
+                            ),
+                            createdAt = now,
+                            updatedAt = now
+                        )
+                    )
+                }
+            ) { Text("Save Program") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
+}

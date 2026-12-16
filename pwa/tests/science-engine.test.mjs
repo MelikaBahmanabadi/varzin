@@ -124,8 +124,34 @@ test('PWA catalog integrity, 473 compressed exercise SVG animations, audio & sw.
 
   const swText = fs.readFileSync(path.resolve('pwa/sw.js'), 'utf8');
   const matches = [...swText.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);
-  assert.ok(matches.length >= 55);
+  assert.ok(matches.length >= 58);
   for (const rel of matches) {
     assert.ok(fs.existsSync(path.resolve('pwa', rel)), `Missing SW cached asset: pwa/${rel}`);
   }
 });
+
+test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE archives', async () => {
+  const Zip = require('../js/zip-backup.js');
+  const sampleManifest = JSON.stringify({ appName: 'Varzin', schemaVersion: 1, platform: 'pwa', createdAt: 1700000000000 });
+  const sampleClients = JSON.stringify([{ id: 'c1', fullName: 'سارا احمدی', status: 'ACTIVE' }]);
+  const fakeJpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 0xff, 0xd9]);
+
+  const archive = Zip.buildZip([
+    { name: 'manifest.json', data: sampleManifest },
+    { name: 'data/clients.json', data: sampleClients },
+    { name: 'media/clients/c1.jpg', data: fakeJpg }
+  ]);
+
+  const parsed = await Zip.parseZip(archive);
+  assert.equal(Zip.decodeUtf8(parsed.get('manifest.json')), sampleManifest);
+  assert.equal(JSON.parse(Zip.decodeUtf8(parsed.get('data/clients.json')))[0].fullName, 'سارا احمدی');
+  assert.deepEqual(Array.from(parsed.get('media/clients/c1.jpg')), Array.from(fakeJpg));
+
+  // Verify pure-local storage boundaries (no primary localStorage DB writes in app.js)
+  const appText = fs.readFileSync(path.resolve('pwa/js/app.js'), 'utf8');
+  assert.equal(appText.includes('varzin_pwa_state_v2'), false);
+  const repoText = fs.readFileSync(path.resolve('pwa/js/db-repository.js'), 'utf8');
+  assert.ok(repoText.includes('varzin_local_db'));
+  assert.ok(repoText.includes('navigator.storage.persist'));
+});
+

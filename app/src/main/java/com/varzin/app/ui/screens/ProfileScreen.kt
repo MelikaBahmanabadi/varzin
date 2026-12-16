@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.varzin.app.data.local.ProgressPhotoEntity
 import com.varzin.app.data.model.BadgeDefinition
 import com.varzin.app.ui.components.*
 import com.varzin.app.ui.theme.AmberWarm
@@ -45,6 +46,7 @@ import com.varzin.app.ui.theme.PeachAccent
 import com.varzin.app.ui.theme.SageFresh
 import com.varzin.app.ui.theme.WaterBlue
 import com.varzin.app.ui.viewmodel.GymUiState
+import java.io.File
 import java.util.Calendar
 import kotlin.math.roundToInt
 
@@ -55,15 +57,29 @@ fun ProfileScreen(
     onUpdateProfile: (String, String, Int, Int) -> Unit,
     onAddProgressPhoto: (String) -> Unit,
     onAddGymPass: (String, String) -> Unit,
-    onDeleteGymPass: (Long) -> Unit
+    onDeleteGymPass: (Long) -> Unit,
+    resolveMediaAny: (String?) -> File? = { null },
+    onReplaceProgressPhoto: (Long, String) -> Unit = { _, _ -> },
+    onDeleteProgressPhoto: (Long) -> Unit = {},
+    onLogout: () -> Unit = {}
 ) {
     var showEditProfile by remember { mutableStateOf(false) }
     var showAllMedals by remember { mutableStateOf(false) }
     var showPassDialog by remember { mutableStateOf(false) }
+    var inspectedPhoto by remember { mutableStateOf<ProgressPhotoEntity?>(null) }
+    var replacePhotoId by remember { mutableStateOf<Long?>(null) }
     var selectedBadge by remember { mutableStateOf<BadgeDefinition?>(state.badges.firstOrNull()) }
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-        uri?.let { onAddProgressPhoto(it.toString()) }
+        uri?.let {
+            val rid = replacePhotoId
+            if (rid != null) {
+                onReplaceProgressPhoto(rid, it.toString())
+                replacePhotoId = null
+            } else {
+                onAddProgressPhoto(it.toString())
+            }
+        }
     }
 
     val completed = remember(state.sessions) { state.sessions.filter { it.session.finishedAt != null } }
@@ -115,15 +131,25 @@ fun ProfileScreen(
                         tint = Color.White.copy(alpha = 0.06f),
                         modifier = Modifier.align(Alignment.CenterEnd).padding(end = 28.dp).size(110.dp)
                     )
-                    CircleIconBtn(
-                        icon = Icons.Rounded.Settings,
-                        contentDescription = "Settings",
-                        onClick = onOpenSettings,
+                    Row(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(16.dp)
-                            .testTag("settings_button")
-                    )
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        CircleIconBtn(
+                            icon = Icons.Rounded.Logout,
+                            contentDescription = "Switch Account",
+                            onClick = onLogout,
+                            modifier = Modifier.testTag("profile_logout_button")
+                        )
+                        CircleIconBtn(
+                            icon = Icons.Rounded.Settings,
+                            contentDescription = "Settings",
+                            onClick = onOpenSettings,
+                            modifier = Modifier.testTag("settings_button")
+                        )
+                    }
 
                     Row(
                         modifier = Modifier
@@ -257,7 +283,21 @@ fun ProfileScreen(
         // PHOTOS Section (Photo 10)
         item {
             Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("PHOTOS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("PHOTOS (${state.progressPhotos.size})", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                    SmallPillButton(
+                        text = if (state.progressPhotos.isEmpty()) "Add photo" else "+ Add",
+                        icon = Icons.Rounded.PhotoCamera,
+                        onClick = {
+                            replacePhotoId = null
+                            photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }
+                    )
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -271,7 +311,9 @@ fun ProfileScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        repeat(4) {
+                        repeat(4) { idx ->
+                            val photo = state.progressPhotos.getOrNull(idx)
+                            val photoFile = photo?.let { resolveMediaAny(it.mediaId ?: it.uriString) }
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
@@ -279,15 +321,41 @@ fun ProfileScreen(
                                     .clip(RoundedCornerShape(14.dp))
                                     .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
                                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                            )
+                                    .clickable {
+                                        if (photo != null) {
+                                            inspectedPhoto = photo
+                                        } else {
+                                            replacePhotoId = null
+                                            photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                        }
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (photo != null) {
+                                    LocalMediaImage(
+                                        file = photoFile,
+                                        contentDescription = "Progress photo",
+                                        modifier = Modifier.fillMaxSize(),
+                                        fallbackIcon = Icons.Rounded.PhotoCamera
+                                    )
+                                } else {
+                                    Icon(
+                                        Icons.Rounded.AddAPhoto,
+                                        contentDescription = "Add progress photo",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                            }
                         }
                     }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (state.progressPhotos.isEmpty()) {
                         GymPillButton(
-                            text = if (state.progressPhotos.isEmpty()) "Add a photo" else "Add photo (${state.progressPhotos.size})",
+                            text = "Add a photo",
                             icon = Icons.Rounded.PhotoCamera,
                             height = 46.dp,
                             onClick = {
+                                replacePhotoId = null
                                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                             }
                         )
@@ -529,6 +597,52 @@ fun ProfileScreen(
                 }) { Text("Add") }
             },
             dismissButton = { TextButton(onClick = { showPassDialog = false }) { Text("Close") } }
+        )
+    }
+
+    inspectedPhoto?.let { photo ->
+        AlertDialog(
+            onDismissRequest = { inspectedPhoto = null },
+            title = { Text("Progress Photo") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(240.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                    ) {
+                        LocalMediaImage(
+                            file = resolveMediaAny(photo.mediaId ?: photo.uriString),
+                            contentDescription = "Progress photo preview",
+                            modifier = Modifier.fillMaxSize(),
+                            fallbackIcon = Icons.Rounded.Photo
+                        )
+                    }
+                    if (photo.note.isNotBlank()) {
+                        Text(photo.note, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    replacePhotoId = photo.id
+                    inspectedPhoto = null
+                    photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }) { Text("Replace") }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = {
+                            onDeleteProgressPhoto(photo.id)
+                            inspectedPhoto = null
+                        },
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    ) { Text("Delete") }
+                    TextButton(onClick = { inspectedPhoto = null }) { Text("Close") }
+                }
+            }
         )
     }
 }

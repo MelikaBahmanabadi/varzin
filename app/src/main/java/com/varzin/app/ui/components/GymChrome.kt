@@ -397,6 +397,91 @@ fun FloatingPillNavBar(
 }
 
 @Composable
+fun CoachFloatingPillNavBar(
+    selectedIndex: Int,
+    onSelectTab: (Int) -> Unit,
+    onQuickActionClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 460.dp)
+                .height(68.dp)
+                .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.9f), RoundedCornerShape(36.dp)),
+            shape = RoundedCornerShape(36.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.96f),
+            tonalElevation = 8.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                NavIconSlot(
+                    selected = selectedIndex == 0,
+                    icon = Icons.Rounded.SpaceDashboard,
+                    contentDescription = "Dashboard",
+                    testTag = "coach_nav_dashboard",
+                    onClick = { onSelectTab(0) }
+                )
+                NavIconSlot(
+                    selected = selectedIndex == 1,
+                    icon = Icons.Rounded.Groups,
+                    contentDescription = "Clients",
+                    testTag = "coach_nav_clients",
+                    onClick = { onSelectTab(1) }
+                )
+
+                Surface(
+                    modifier = Modifier
+                        .size(54.dp)
+                        .clip(CircleShape)
+                        .clickable { onQuickActionClick() }
+                        .testTag("coach_nav_fab"),
+                    shape = CircleShape,
+                    color = PeachAccent,
+                    shadowElevation = 6.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = "New program",
+                            tint = Color(0xFF0E0E0E),
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
+                }
+
+                NavIconSlot(
+                    selected = selectedIndex == 2,
+                    icon = Icons.Rounded.Assignment,
+                    contentDescription = "Programs",
+                    testTag = "coach_nav_programs",
+                    onClick = { onSelectTab(2) }
+                )
+                NavIconSlot(
+                    selected = selectedIndex == 3,
+                    icon = Icons.Rounded.FitnessCenter,
+                    contentDescription = "Exercises",
+                    testTag = "coach_nav_library",
+                    onClick = { onSelectTab(3) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun NavIconSlot(
     selected: Boolean,
     icon: ImageVector,

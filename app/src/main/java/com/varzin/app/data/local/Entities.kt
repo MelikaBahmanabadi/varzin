@@ -1,63 +1,45 @@
 package com.varzin.app.data.local
 
-import androidx.room.Entity
-import androidx.room.ForeignKey
-import androidx.room.Index
-import androidx.room.PrimaryKey
+import com.varzin.app.data.model.SessionStatus
 import kotlinx.serialization.Serializable
 
 @Serializable
-@Entity(tableName = "workout_sessions")
 data class WorkoutSessionEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
+    val clientId: String? = null,
+    val programId: String? = null,
+    val dayId: String? = null,
     val title: String,
     val startedAt: Long,
     val finishedAt: Long? = null,
+    val scheduledFor: Long? = null,
+    val status: SessionStatus = SessionStatus.IN_PROGRESS,
     val durationSeconds: Long = 0,
     val notes: String = "",
     val isDeload: Boolean = false,
-    val placeName: String = "Commercial Gym"
+    val placeName: String = "Commercial Gym",
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
 )
 
 @Serializable
-@Entity(
-    tableName = "workout_exercises",
-    foreignKeys = [
-        ForeignKey(
-            entity = WorkoutSessionEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["sessionId"],
-            onDelete = ForeignKey.CASCADE
-        )
-    ],
-    indices = [Index("sessionId")]
-)
 data class WorkoutExerciseEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
     val sessionId: Long,
     val exerciseSlug: String,
     val exerciseName: String,
     val orderIndex: Int,
     val supersetGroup: String? = null,
     val restSeconds: Int = 90,
-    val notes: String = ""
+    val notes: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
 )
 
 @Serializable
-@Entity(
-    tableName = "workout_sets",
-    foreignKeys = [
-        ForeignKey(
-            entity = WorkoutExerciseEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["workoutExerciseId"],
-            onDelete = ForeignKey.CASCADE
-        )
-    ],
-    indices = [Index("workoutExerciseId")]
-)
 data class WorkoutSetEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
     val workoutExerciseId: Long,
     val setNumber: Int,
     val setType: String = "NORMAL",
@@ -65,52 +47,70 @@ data class WorkoutSetEntity(
     val reps: Int = 0,
     val rpe: Float? = null,
     val isCompleted: Boolean = false,
-    val completedAt: Long? = null
+    val completedAt: Long? = null,
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
 )
 
 @Serializable
-@Entity(tableName = "routines")
+data class WorkoutExerciseWithSets(
+    val exercise: WorkoutExerciseEntity,
+    val sets: List<WorkoutSetEntity> = emptyList()
+)
+
+@Serializable
+data class WorkoutSessionFull(
+    val session: WorkoutSessionEntity,
+    val exercises: List<WorkoutExerciseWithSets> = emptyList()
+)
+
+@Serializable
 data class RoutineEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
     val name: String,
     val description: String = "",
     val scheduledDaysCsv: String = "",
     val exerciseSlugsCsv: String = "",
-    val defaultRestSeconds: Int = 90
+    val defaultRestSeconds: Int = 90,
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
 )
 
 @Serializable
-@Entity(tableName = "custom_exercises")
 data class CustomExerciseEntity(
-    @PrimaryKey val slug: String,
+    val slug: String,
     val name: String,
     val primaryMuscle: String,
     val secondaryMusclesCsv: String = "",
     val equipment: String,
     val difficulty: String = "INTERMEDIATE",
-    val instructions: String = ""
+    val instructions: String = "",
+    val mediaId: String? = null,
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
 )
 
 @Serializable
-@Entity(tableName = "favorite_exercises")
 data class FavoriteExerciseEntity(
-    @PrimaryKey val slug: String,
+    val slug: String,
     val addedAt: Long = System.currentTimeMillis()
 )
 
 @Serializable
-@Entity(tableName = "exercise_configs")
 data class ExerciseConfigEntity(
-    @PrimaryKey val slug: String,
+    val slug: String,
     val restSeconds: Int = 90,
     val logByTime: Boolean = false,
-    val notes: String = ""
+    val notes: String = "",
+    val mediaId: String? = null
 )
 
 @Serializable
-@Entity(tableName = "body_metrics")
 data class BodyMetricEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
+    val clientId: String? = null,
     val timestamp: Long = System.currentTimeMillis(),
     val weightKg: Double? = null,
     val bodyFatPct: Double? = null,
@@ -121,13 +121,15 @@ data class BodyMetricEntity(
     val steps: Int? = null,
     val sleepHours: Double? = null,
     val restingHr: Int? = null,
-    val notes: String = ""
+    val notes: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
 )
 
 @Serializable
-@Entity(tableName = "food_logs")
 data class FoodLogEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
     val dayStamp: String,
     val name: String,
     val calories: Int,
@@ -141,18 +143,18 @@ data class FoodLogEntity(
 )
 
 @Serializable
-@Entity(tableName = "water_logs")
 data class WaterLogEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
     val dayStamp: String,
     val amountMl: Int,
     val timestamp: Long = System.currentTimeMillis()
 )
 
 @Serializable
-@Entity(tableName = "supplements")
 data class SupplementEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
     val name: String,
     val dose: String,
     val stockCount: Int,
@@ -160,9 +162,9 @@ data class SupplementEntity(
 )
 
 @Serializable
-@Entity(tableName = "journal_entries")
 data class JournalEntryEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
     val timestamp: Long = System.currentTimeMillis(),
     val title: String,
     val content: String,
@@ -170,19 +172,18 @@ data class JournalEntryEntity(
 )
 
 @Serializable
-@Entity(tableName = "places")
 data class PlaceEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
     val name: String,
     val equipmentCsv: String,
     val isActive: Boolean = false
 )
 
 @Serializable
-@Entity(tableName = "recovery_logs")
 data class RecoveryLogEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val kind: String, // SAUNA, COLD_PLUNGE, CONTRAST, BREATHING
+    val id: Long = 0,
+    val ownerAccountId: String = "",
+    val kind: String,
     val durationSeconds: Int,
     val restSeconds: Int = 0,
     val temperatureC: Int? = null,
@@ -192,9 +193,9 @@ data class RecoveryLogEntity(
 )
 
 @Serializable
-@Entity(tableName = "routes")
 data class RouteEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
     val name: String,
     val activityType: String = "Run",
     val distanceKm: Double,
@@ -205,27 +206,33 @@ data class RouteEntity(
 )
 
 @Serializable
-@Entity(tableName = "gym_passes")
 data class GymPassEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
     val gymName: String,
     val memberCode: String,
     val createdAt: Long = System.currentTimeMillis()
 )
 
 @Serializable
-@Entity(tableName = "progress_photos")
 data class ProgressPhotoEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
+    val clientId: String? = null,
+    val mediaId: String = "",
     val uriString: String,
     val note: String = "",
-    val timestamp: Long = System.currentTimeMillis()
+    val category: String = "FRONT",
+    val timestamp: Long = System.currentTimeMillis(),
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
 )
 
 @Serializable
-@Entity(tableName = "fitness_assessments")
 data class FitnessAssessmentEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
+    val clientId: String? = null,
     val timestamp: Long = System.currentTimeMillis(),
     val testTypeName: String,
     val primaryValue: Double,
@@ -236,12 +243,43 @@ data class FitnessAssessmentEntity(
 )
 
 @Serializable
-@Entity(tableName = "custom_recipes")
 data class CustomRecipeEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val id: Long = 0,
+    val ownerAccountId: String = "",
     val name: String,
     val servingsCount: Int = 2,
     val ingredientsSummary: String,
     val perServingNutrientsJson: String,
     val createdAt: Long = System.currentTimeMillis()
+)
+
+@Serializable
+data class WorkoutStoreBundle(
+    val sessions: List<WorkoutSessionFull> = emptyList(),
+    val routines: List<RoutineEntity> = emptyList()
+)
+
+@Serializable
+data class ExerciseStoreBundle(
+    val customExercises: List<CustomExerciseEntity> = emptyList(),
+    val favorites: List<FavoriteExerciseEntity> = emptyList(),
+    val configs: List<ExerciseConfigEntity> = emptyList()
+)
+
+@Serializable
+data class NutritionStoreBundle(
+    val foodLogs: List<FoodLogEntity> = emptyList(),
+    val waterLogs: List<WaterLogEntity> = emptyList(),
+    val supplements: List<SupplementEntity> = emptyList(),
+    val recipes: List<CustomRecipeEntity> = emptyList()
+)
+
+@Serializable
+data class ExtraStoreBundle(
+    val journal: List<JournalEntryEntity> = emptyList(),
+    val places: List<PlaceEntity> = emptyList(),
+    val recoveryLogs: List<RecoveryLogEntity> = emptyList(),
+    val routes: List<RouteEntity> = emptyList(),
+    val gymPasses: List<GymPassEntity> = emptyList(),
+    val assessments: List<FitnessAssessmentEntity> = emptyList()
 )

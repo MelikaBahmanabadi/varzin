@@ -28,7 +28,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.varzin.app.data.local.RoutineEntity
+import com.varzin.app.data.model.AssignmentStatus
 import com.varzin.app.data.model.ExerciseDefinition
+import com.varzin.app.data.model.SessionStatus
+import com.varzin.app.data.model.WorkoutDay
+import com.varzin.app.data.model.WorkoutProgram
 import com.varzin.app.data.repository.GymRepository
 import com.varzin.app.ui.components.*
 import com.varzin.app.ui.theme.*
@@ -55,7 +59,9 @@ fun TodayScreen(
     onOpenNutrition: () -> Unit,
     onOpenRecovery: () -> Unit,
     onOpenRoutes: () -> Unit,
-    onOpenCoach: () -> Unit
+    onOpenCoach: () -> Unit,
+    onStartProgramDay: (WorkoutProgram, WorkoutDay) -> Unit = { _, _ -> },
+    onStartScheduledSession: (Long) -> Unit = {}
 ) {
     val todayLabel = remember {
         SimpleDateFormat("EEEE, MMM d", Locale.ENGLISH).format(Date())
@@ -186,6 +192,66 @@ fun TodayScreen(
                             )
                         }
                         GymPillButton(text = "Resume", icon = Icons.Rounded.PlayArrow, onClick = onResumeActive, height = 42.dp)
+                    }
+                }
+            }
+        }
+
+        // Coach Assigned Programs, Scheduled Sessions & Pinned Coach Notes for Athlete
+        val linkedClient = state.currentClientRecord
+        val athleteAssignments = linkedClient?.let { cli ->
+            state.assignments.filter { it.clientId == cli.id && it.status == AssignmentStatus.ACTIVE }
+        }.orEmpty()
+        val athleteNotes = linkedClient?.let { cli ->
+            state.coachNotes.filter { it.clientId == cli.id }
+        }.orEmpty()
+        val scheduledForAthlete = linkedClient?.let { cli ->
+            state.sessions.filter { it.session.clientId == cli.id && it.session.status == SessionStatus.SCHEDULED }
+        }.orEmpty()
+
+        if (athleteAssignments.isNotEmpty() || athleteNotes.isNotEmpty() || scheduledForAthlete.isNotEmpty()) {
+            item {
+                GymCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.AssignmentInd, contentDescription = null, tint = PeachAccent)
+                            Text("COACH PLAN & NOTES", style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = 1.sp)
+                        }
+                        athleteAssignments.forEach { asgn ->
+                            val prog = state.programs.firstOrNull { it.id == asgn.programId }
+                            if (prog != null) {
+                                Text(prog.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                if (asgn.notes.isNotBlank()) {
+                                    Text(asgn.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(prog.days) { day ->
+                                        FilledTonalButton(
+                                            onClick = { onStartProgramDay(prog, day) },
+                                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                        ) {
+                                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("D${day.dayNumber}: ${day.title}")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        scheduledForAthlete.take(2).forEach { sess ->
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("Scheduled: ${sess.session.title}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { onStartScheduledSession(sess.session.id) }) { Text("Start") }
+                            }
+                        }
+                        athleteNotes.filter { it.pinned }.take(2).forEach { note ->
+                            Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(10.dp)) {
+                                    Text(note.title.ifBlank { "Coach Cue" }, style = MaterialTheme.typography.labelLarge, color = PeachAccent)
+                                    Text(note.content, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
                     }
                 }
             }

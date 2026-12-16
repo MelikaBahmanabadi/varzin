@@ -4,8 +4,8 @@
   const S = window.VarzinScience;
   const A = window.VarzinArt;
   const X = window.VarzinExtraScreens;
-  const STORAGE_KEY = 'varzin_pwa_state_v2';
-  const LEGACY_KEY = 'varzin_pwa_state_v1';
+  const Repo = window.VarzinRepo;
+  const C = window.VarzinCoachUI;
 
   const I18N = {
     EN: {
@@ -84,143 +84,32 @@
       .replace(/"/g, '&quot;');
   }
 
-  function defaultState() {
-    const today = todayStr();
-    return {
-      prefs: {
-        theme: 'dark', // 'dark' | 'light' | 'system'
-        lang: 'EN',
-        unit: 'kg',
-        snow: true,
-        weeklyGoal: 4,
-        defaultRestSec: 90,
-        soundEnabled: true,
-        vibrationEnabled: true,
-        showNutritionOnHome: true,
-        calorieGoal: null,
-        proteinGoalG: null,
-        waterGoalMl: null,
-        displayName: 'Athlete',
-        username: 'varzin',
-        sex: 'MALE',
-        ageYears: 28,
-        weightKg: 75,
-        heightCm: 178,
-        bodyFatPct: null,
-        activityTier: 'MODERATE',
-        experience: 'INTERMEDIATE',
-        goal: 'RECOMPOSITION',
-        preferredFormula: 'AUTO',
-        targetDaysPerWeek: 4,
-        targetWeeklyChangePct: null,
-        medicalFlags: [],
-        protocolId: 'BALANCED_PERFORMANCE',
-        restDays: [5],
-        activeGymPlaceId: null
-      },
-      routines: [
-        { id: 'r_pull', name: 'Pull Day', desc: 'Vertical pulling, heavy rows, rear delts, biceps', days: [1, 4], slugs: ['pull-up', 'barbell-bent-over-row', 'lat-pulldown', 'face-pull', 'barbell-curl'] },
-        { id: 'r_push', name: 'Push Day', desc: 'Horizontal press, incline volume, shoulders & triceps', days: [2, 5], slugs: ['barbell-bench-press', 'dumbbell-incline-bench-press', 'overhead-press', 'lateral-raise', 'tricep-pushdown'] },
-        { id: 'r_leg', name: 'Leg Day', desc: 'Squat pattern, hinge pattern, unilateral drive & calves', days: [3, 6], slugs: ['squat', 'romanian-deadlift', 'bulgarian-split-squat', 'leg-curl', 'standing-calf-raise'] }
-      ],
-      workouts: [],
-      bodyMetrics: [{ id: 'bm_init', date: today, timestampMs: Date.now(), weightKg: 75 }],
-      waterLogs: {},
-      foodLogs: {},
-      recipes: [],
-      assessments: [],
-      journal: [],
-      recovery: [],
-      routes: [],
-      supplements: [
-        { id: 'sup_creatine', name: 'Creatine Monohydrate', dose: '5g daily', stock: 60, lastTakenDay: null },
-        { id: 'sup_vitd', name: 'Vitamin D3', dose: '2000 IU', stock: 90, lastTakenDay: null },
-        { id: 'sup_omega', name: 'Omega-3', dose: '2 caps', stock: 45, lastTakenDay: null }
-      ],
-      gymPlaces: [
-        { id: 'gp_full', name: 'Commercial Gym', equipment: ['BARBELL', 'DUMBBELL', 'MACHINE', 'CABLE', 'KETTLEBELL', 'BAND', 'BODYWEIGHT'] },
-        { id: 'gp_home', name: 'Home Dumbbells', equipment: ['DUMBBELL', 'BAND', 'BODYWEIGHT'] }
-      ],
-      customExercises: [],
-      favourites: [],
-      exerciseMeta: {},
-      photos: [],
-      gymPasses: [],
-      activeSession: null
-    };
-  }
+  let state = Repo.defaultAthleteAppState();
+  let meta = Repo.defaultMeta();
+  let accounts = [];
+  let activeAccount = null;
+  let coachProfiles = [];
+  let clients = [];
+  let programs = [];
+  let assignments = [];
+  let coachNotes = [];
+  let storageInfo = null;
+  let pendingZipInspection = null;
+  const exShowCustomPhoto = {};
 
-  function migrateFoodEntry(f, idx) {
-    const kcal = f.kcal != null ? f.kcal : (f.calories || 0);
-    const p = f.p != null ? f.p : (f.proteinG || 0);
-    const c = f.c != null ? f.c : (f.carbsG || 0);
-    const fat = f.f != null ? f.f : (f.totalFatG || 0);
-    return Object.assign({
-      id: f.id || `fl_${Date.now()}_${idx}`,
-      name: f.name || 'Food',
-      kcal, p, c, f: fat,
-      fiber: f.fiber || (f.nutrients && f.nutrients.fiberG) || 0,
-      mealType: f.mealType || 'Lunch',
-      grams: f.grams || 100,
-      nutrients: f.nutrients || { calories: kcal, proteinG: p, carbsG: c, totalFatG: fat }
-    }, f, { kcal, p, c, f: fat });
-  }
-
-  function migrateWorkout(w) {
-    const startedAt = w.startedAt || (w.startedAtMs || (w.finishedAtMs ? w.finishedAtMs - 3600000 : Date.now()));
-    const finishedAt = w.finishedAt || w.finishedAtMs || startedAt;
-    const exercises = (w.exercises || []).map((ex) => ({
-      slug: ex.slug,
-      name: ex.name,
-      restSec: ex.restSec || 90,
-      supersetGroup: ex.supersetGroup || null,
-      sets: (ex.sets || []).map((st) => ({
-        kg: st.kg != null ? Number(st.kg) : Number(st.weightKg || 0),
-        reps: Number(st.reps || 0),
-        kind: st.kind || 'NORMAL',
-        done: st.done !== false,
-        rpe: st.rpe || null
-      }))
-    }));
-    return Object.assign({}, w, { startedAt, finishedAt, durationSec: w.durationSec || Math.max(60, Math.round((finishedAt - startedAt) / 1000)), exercises });
-  }
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
-      if (!raw) return defaultState();
-      const parsed = JSON.parse(raw);
-      const base = defaultState();
-      const merged = Object.assign(base, parsed, {
-        prefs: Object.assign(base.prefs, parsed.prefs || {})
-      });
-      merged.workouts = (merged.workouts || []).map(migrateWorkout);
-      const fl = {};
-      Object.keys(merged.foodLogs || {}).forEach((d) => {
-        fl[d] = (merged.foodLogs[d] || []).map((f, i) => migrateFoodEntry(f, i));
-      });
-      merged.foodLogs = fl;
-      merged.recipes = (merged.recipes || []).map((r) => {
-        if (r.perServing) return r;
-        const ps = r.perServingNutrients || {};
-        return Object.assign({}, r, { perServing: ps });
-      });
-      return merged;
-    } catch {
-      return defaultState();
-    }
-  }
-
-  let state = loadState();
   let exercisesCatalog = [];
   let foodsCatalog = [];
 
   // UI View State
+  let authMode = 'login';
+  let authRole = 'USER';
+  let authError = '';
+  let coachClientQuery = '';
   let currentTab = 'today';
   let navStack = []; // history of { tab, subRoute }
-  let subRoute = null; // null | 'train' | 'nutrition' | 'coach' | 'tools' | 'journal' | 'recovery' | 'routes' | 'settings' | 'pick-workout' | 'session' | 'exercise:<slug>'
-  let coachTab = 'plan'; // 'plan' | 'assess' | 'diets' | 'profile'
-  let trainTab = 'focus'; // 'focus' | 'routines'
+  let subRoute = null;
+  let coachTab = 'plan';
+  let trainTab = 'focus';
   let toolId = null;
   let libQuery = '';
   let libMuscle = 'ALL';
@@ -229,7 +118,7 @@
   let pickSelected = new Set();
   let selectedMuscles = new Set();
   let trainDeload = false;
-  let progMapMode = 'WEEK'; // 'WEEK' | 'THIRTY_DAYS' | 'RECOVERY' | 'UNTRAINED'
+  let progMapMode = 'WEEK';
   let progSelectedMuscle = null;
   let settingsQuery = '';
 
@@ -248,8 +137,44 @@
   let restPaused = false;
   let sessionPaused = false;
 
+  function applyRepoSnap(snap) {
+    if (!snap) return;
+    meta = snap.meta || Repo.defaultMeta();
+    state = Object.assign(Repo.defaultAthleteAppState(), snap.appState || {}, {
+      prefs: Object.assign(Repo.defaultAthleteAppState().prefs, (snap.appState && snap.appState.prefs) || {})
+    });
+    accounts = snap.accounts || [];
+    activeAccount = snap.activeAccount || null;
+    coachProfiles = snap.coachProfiles || [];
+    clients = snap.clients || [];
+    programs = snap.programs || [];
+    assignments = snap.assignments || [];
+    coachNotes = snap.notes || [];
+
+    if (activeAccount) {
+      const isCoach = activeAccount.role === 'COACH';
+      const validCoachTabs = ['coach-dashboard', 'coach-clients', 'coach-programs', 'library'];
+      const validUserTabs = ['today', 'progress', 'library', 'profile'];
+      if (isCoach && !validCoachTabs.includes(currentTab)) currentTab = 'coach-dashboard';
+      if (!isCoach && !validUserTabs.includes(currentTab)) currentTab = 'today';
+    }
+  }
+
+  function refreshStorageInfo() {
+    Repo.getStorageBreakdown().then((info) => {
+      storageInfo = info;
+      const el = document.getElementById('settings-storage-summary');
+      if (el) {
+        el.textContent = `Data: ${Repo.formatBytes(info.dataBytes)} · Media (${info.mediaCount}): ${Repo.formatBytes(info.mediaBytes)}${info.quotaBytes ? ` · Device Quota: ${Repo.formatBytes(info.quotaBytes)}` : ''}`;
+      }
+    }).catch(() => {});
+  }
+
   function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* quota */ }
+    Repo.saveAppState(state).catch((err) => {
+      toast(err && err.message ? err.message : 'Storage write failed');
+    });
+    refreshStorageInfo();
   }
 
   function isFa() { return state.prefs.lang === 'FA'; }
@@ -482,30 +407,89 @@
     navigateTo('session');
   }
 
+  function updateBottomNav() {
+    const bottomNav = document.getElementById('bottom-nav');
+    const inSession = subRoute === 'session';
+    if (!activeAccount || inSession) {
+      bottomNav.classList.add('hidden');
+      return;
+    }
+    bottomNav.classList.remove('hidden');
+    const isCoach = activeAccount.role === 'COACH';
+    const tabs = isCoach
+      ? [
+          { tab: 'coach-dashboard', ico: 'home', label: isFa() ? 'داشبورد' : 'Dashboard' },
+          { tab: 'coach-clients', ico: 'clients', label: isFa() ? 'شاگردان' : 'Clients' },
+          { tab: 'coach-programs', ico: 'programs', label: isFa() ? 'برنامه‌ها' : 'Programs' },
+          { tab: 'library', ico: 'dumbbell', label: t('nav_library') }
+        ]
+      : [
+          { tab: 'today', ico: 'home', label: t('nav_today') },
+          { tab: 'progress', ico: 'trending', label: t('nav_progress') },
+          { tab: 'library', ico: 'dumbbell', label: t('nav_library') },
+          { tab: 'profile', ico: 'person', label: t('nav_profile') }
+        ];
+
+    tabs.forEach((cfg, idx) => {
+      const btn = document.getElementById(`nav-tab-${idx}`);
+      if (!btn) return;
+      btn.setAttribute('data-tab', cfg.tab);
+      btn.dataset.tab = cfg.tab;
+      btn.setAttribute('aria-label', cfg.label);
+      btn.querySelector('.nav-ico').innerHTML = A.icon(cfg.ico);
+      btn.querySelector('.nav-lbl').textContent = cfg.label;
+      btn.classList.toggle('active', !subRoute && currentTab === cfg.tab);
+    });
+
+    const fab = document.getElementById('nav-start-btn');
+    if (fab) {
+      fab.innerHTML = A.icon(isCoach ? 'plus' : 'play');
+      fab.setAttribute('aria-label', isCoach ? 'Quick Coach Action' : 'Start Workout');
+    }
+  }
+
   // ===================== MAIN RENDER LOOP =====================
   function render() {
     applyThemeAndLang();
-
-    const bottomNav = document.getElementById('bottom-nav');
-    const inSession = subRoute === 'session';
-    bottomNav.classList.toggle('hidden', inSession);
-
-    document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.classList.toggle('active', !subRoute && btn.getAttribute('data-tab') === currentTab);
-    });
+    updateBottomNav();
 
     const activeBar = document.getElementById('active-session-bar');
-    if (state.activeSession && !inSession) {
+    const inSession = subRoute === 'session';
+    if (activeAccount && state.activeSession && !inSession) {
       activeBar.classList.remove('hidden');
       document.getElementById('active-session-title').textContent = state.activeSession.title;
     } else {
       activeBar.classList.add('hidden');
     }
 
-    const coachSnap = computeCoachSnapshot();
     const main = document.getElementById('main-content');
+    if (!activeAccount) {
+      main.innerHTML = C.renderAuthScreen({
+        authMode,
+        authRole,
+        authError,
+        accounts,
+        meta,
+        appState: state
+      });
+      bindDynamicEvents();
+      return;
+    }
+
+    const coachSnap = computeCoachSnapshot();
     const ctx = {
       state,
+      appState: state,
+      meta,
+      accounts,
+      activeAccount,
+      coachProfiles,
+      clients,
+      programs,
+      assignments,
+      notes: coachNotes,
+      storageInfo,
+      coachClientQuery,
       toolId,
       toolVars,
       nutrState,
@@ -527,6 +511,10 @@
     else if (subRoute === 'session') main.innerHTML = renderSessionScreen();
     else if (subRoute === 'settings') main.innerHTML = renderSettingsScreen();
     else if (subRoute && subRoute.startsWith('exercise:')) main.innerHTML = renderExerciseDetailScreen(subRoute.slice(9));
+    else if (subRoute && subRoute.startsWith('coach-client:')) main.innerHTML = C.renderCoachClientDetail(subRoute.slice(13), ctx);
+    else if (currentTab === 'coach-dashboard') main.innerHTML = C.renderCoachDashboard(ctx);
+    else if (currentTab === 'coach-clients') main.innerHTML = C.renderCoachClients(ctx);
+    else if (currentTab === 'coach-programs') main.innerHTML = C.renderCoachPrograms(ctx);
     else if (currentTab === 'today') main.innerHTML = renderTodayScreen(coachSnap);
     else if (currentTab === 'progress') main.innerHTML = renderProgressScreen();
     else if (currentTab === 'library') main.innerHTML = renderLibraryScreen();
@@ -579,6 +567,11 @@
     const todayWater = state.waterLogs[today] || 0;
     const waterGoal = state.prefs.waterGoalMl || snap.macros.waterMl;
 
+    const linkedClientId = (activeAccount && activeAccount.linkedProfileId) || (clients[0] && clients[0].id) || null;
+    const myAsgn = assignments.filter((a) => a.status === 'ACTIVE' && (!linkedClientId || a.clientId === linkedClientId));
+    const myNotes = coachNotes.filter((n) => !linkedClientId || n.clientId === linkedClientId).slice(0, 3);
+    const mySched = (state.scheduledSessions || []).filter((s) => s.status === 'SCHEDULED' && (!linkedClientId || s.clientId === linkedClientId));
+
     return `
       <div class="row-between">
         <div>
@@ -595,6 +588,32 @@
         <div class="card card-interactive row-between" style="border-color:var(--peach);background:rgba(217,161,132,0.12)" data-action="nav" data-route="session">
           <div><span class="badge-pill warn">LIVE WORKOUT</span> <strong style="margin-inline-start:6px">${esc(state.activeSession.title)}</strong></div>
           <span class="pill-btn small peach-btn">${t('resume_workout')}</span>
+        </div>
+      ` : ''}
+
+      ${(myAsgn.length || mySched.length || myNotes.length) ? `
+        <div class="card col-gap" style="border-color:rgba(143,163,119,0.45)">
+          <span class="eyebrow" style="color:var(--sage)">${fa ? 'برنامه و نکات مربی' : 'COACH PLAN & NOTES'}</span>
+          ${myAsgn.map((a) => {
+            const prog = programs.find((p) => p.id === a.programId);
+            if (!prog) return '';
+            return `<div class="sub-box col-gap">
+              <strong>${esc(prog.title)}</strong>
+              <div class="muted">${esc(a.notes || prog.goal)}</div>
+              <div class="chip-row">${(prog.days || []).map((d) => `
+                <button type="button" class="chip active" data-action="start-program-day" data-pid="${esc(prog.id)}" data-did="${esc(d.id)}" data-cid="${esc(a.clientId)}">▶ ${esc(d.title)}</button>
+              `).join('')}</div>
+            </div>`;
+          }).join('')}
+          ${mySched.map((s) => `
+            <div class="sub-box row-between">
+              <div><strong>${esc(s.title)}</strong><div class="muted">${new Date(s.scheduledForMs).toLocaleDateString()}</div></div>
+              <button type="button" class="pill-btn small peach-btn" data-action="start-scheduled" data-id="${esc(s.id)}">Start</button>
+            </div>
+          `).join('')}
+          ${myNotes.map((n) => `
+            <div class="muted" style="font-size:12px">• <strong>${esc(n.title)}:</strong> ${esc(n.body)}</div>
+          `).join('')}
         </div>
       ` : ''}
 
@@ -1150,10 +1169,24 @@
       </div>
 
       <div class="card col-gap" style="text-align:center">
-        ${A.exerciseArtHtml(slug, { animate: true, cls: 'ex-detail-hero' })}
+        ${(() => {
+          const customUrl = meta.mediaId ? Repo.getMediaUrl(meta.mediaId) : null;
+          if (customUrl && exShowCustomPhoto[slug] !== false) {
+            return `<img src="${customUrl}" alt="${esc(ex.name)}" class="ex-custom-photo-hero"/>`;
+          }
+          return A.exerciseArtHtml(slug, { animate: true, cls: 'ex-detail-hero' });
+        })()}
         <div class="ex-frame-dots" data-ex-frame-dots="1"><span class="active"></span><span></span><span></span></div>
-        <div style="display:flex;justify-content:center">
+        <div class="row-gap" style="justify-content:center;flex-wrap:wrap">
           <button type="button" class="pill-btn small" data-action="toggle-ex-anim" data-slug="${slug}">${A.isArtPaused(slug) ? `${A.icon('play')} Play Animation` : `${A.icon('pause')} Pause Animation`}</button>
+          <label class="pill-btn small" style="cursor:pointer">
+            ${meta.mediaId ? 'Replace Photo' : '+ Media Photo'}
+            <input type="file" accept="image/*" style="display:none" data-action="upload-ex-media" data-slug="${slug}"/>
+          </label>
+          ${meta.mediaId ? `
+            <button type="button" class="pill-btn small" data-action="toggle-ex-photo" data-slug="${slug}">${exShowCustomPhoto[slug] !== false ? 'Show 3D Art' : 'Show Photo'}</button>
+            <button type="button" class="pill-btn small danger-btn" data-action="del-ex-media" data-slug="${slug}">✕</button>
+          ` : ''}
         </div>
         <h1 class="h2">${esc(ex.name)}</h1>
         <div class="ex-3col">
@@ -1268,6 +1301,7 @@
             </div>
             <div class="row-gap" style="margin-top:8px">
               <button type="button" class="pill-btn small" data-action="open-edit-profile">Edit profile</button>
+              <button type="button" class="circle-icon-btn" data-action="auth-logout" title="Switch Account">${A.icon('logout')}</button>
               <button type="button" class="circle-icon-btn" data-action="nav" data-route="settings">${A.icon('settings')}</button>
             </div>
           </div>
@@ -1312,7 +1346,8 @@
         <div class="photo-grid-4">
           ${[0, 1, 2, 3].map((idx) => {
             const ph = state.photos[idx];
-            if (ph) return `<div class="photo-slot" data-action="inspect-photo" data-idx="${idx}"><img src="${ph.dataUrl}" alt="Progress"/></div>`;
+            const url = ph ? (Repo.getMediaUrl(ph.mediaId) || ph.dataUrl) : null;
+            if (ph && url) return `<div class="photo-slot" data-action="inspect-photo-id" data-id="${esc(ph.id)}"><img src="${url}" alt="Progress"/></div>`;
             return `<label class="photo-slot" style="cursor:pointer">${A.icon('camera')}<span>Photo</span><input type="file" accept="image/*" style="display:none" data-action="upload-photo"/></label>`;
           }).join('')}
         </div>
@@ -1363,6 +1398,20 @@
       </div>
 
       <input id="settings-search" class="input" type="search" placeholder="Filter settings..." value="${esc(settingsQuery)}"/>
+
+      <div class="card col-gap">
+        <span class="eyebrow">LOCAL ACCOUNT</span>
+        <div class="row-between">
+          <div>
+            <strong>${esc(activeAccount ? activeAccount.displayName : 'Guest')}</strong>
+            <div class="muted">@${esc(activeAccount ? activeAccount.username : '')} · ${activeAccount && activeAccount.role === 'COACH' ? 'Coach Studio' : 'Athlete'}</div>
+          </div>
+          <button type="button" class="pill-btn small" data-action="auth-logout">Switch / Logout</button>
+        </div>
+        ${activeAccount && activeAccount.role === 'COACH' ? `
+          <button type="button" class="pill-btn small full" data-action="open-edit-coach-profile">Edit Coach Profile</button>
+        ` : ''}
+      </div>
 
       ${matchQ('christmas snow theme') ? `
         <div class="card row-between">
@@ -1436,14 +1485,25 @@
         </div>
       ` : ''}
 
-      ${matchQ('backup export import csv json reset') ? `
+      ${matchQ('backup export import zip csv json reset storage demo') ? `
         <div class="card col-gap">
-          <span class="eyebrow">BACKUP &amp; DATA</span>
-          <div class="bento-2">
-            <button type="button" class="pill-btn" data-action="export-json">Export JSON</button>
-            <button type="button" class="pill-btn" data-action="export-csv">Export CSV</button>
+          <span class="eyebrow">ZIP BACKUP &amp; LOCAL INDEXEDDB</span>
+          <div class="sub-box col-gap" style="gap:4px">
+            <strong>${meta.lastBackupAt ? `Last Backup: ${new Date(meta.lastBackupAt).toLocaleString()}` : 'Not backed up yet'}</strong>
+            <div class="muted">${esc(meta.lastBackupStatus || '')}</div>
+            <div id="settings-storage-summary" class="muted" style="font-size:11px">
+              ${storageInfo ? `Data: ${Repo.formatBytes(storageInfo.dataBytes)} · Media (${storageInfo.mediaCount}): ${Repo.formatBytes(storageInfo.mediaBytes)}` : 'Calculating local IndexedDB usage...'}
+            </div>
           </div>
-          <label class="pill-btn full" style="cursor:pointer">Import JSON Backup<input type="file" accept=".json" style="display:none" data-action="import-json"/></label>
+          <div class="bento-2">
+            <button type="button" class="pill-btn peach-btn" data-action="export-zip">Export ZIP</button>
+            <label class="pill-btn" style="cursor:pointer">Restore ZIP<input type="file" accept=".zip" style="display:none" data-action="import-zip"/></label>
+          </div>
+          <div class="bento-2">
+            <button type="button" class="pill-btn small" data-action="export-json">Export JSON</button>
+            <button type="button" class="pill-btn small" data-action="export-csv">Export CSV</button>
+          </div>
+          ${!meta.demoRemoved ? `<button type="button" class="pill-btn small full" data-action="remove-demo-data">Remove Seeded Demo Data</button>` : ''}
           <button type="button" class="pill-btn danger-btn full" data-action="wipe-all">Wipe All Local Data</button>
         </div>
       ` : ''}
@@ -2295,35 +2355,76 @@
         }
         bindModalEvents(); break;
       }
-      case 'upload-photo': {
+      case 'upload-photo': case 'upload-client-photo': {
         const f = el.files && el.files[0];
         if (!f) break;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const maxDim = 480;
-            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-            const c = document.createElement('canvas');
-            c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            state.photos.unshift({ id: `ph_${Date.now()}`, ts: Date.now(), dataUrl: c.toDataURL('image/jpeg', 0.72) });
-            if (state.photos.length > 8) state.photos = state.photos.slice(0, 8);
-            saveState(); render(); toast('Photo saved locally');
-          };
-          img.src = String(reader.result);
-        };
-        reader.readAsDataURL(f); break;
+        const cid = act === 'upload-client-photo' ? el.dataset.cid : null;
+        const photoId = Repo.makeId('ph');
+        Repo.saveMediaBlob('progress', photoId, f).then((saved) => {
+          state.photos.unshift({ id: photoId, ts: Date.now(), mediaId: saved.mediaId, clientId: cid || null });
+          saveState(); render(); toast('Photo saved to IndexedDB');
+        }).catch((err) => toast(err.message));
+        break;
       }
-      case 'inspect-photo': {
-        const ph = state.photos[Number(el.dataset.idx)];
+      case 'inspect-photo-id': {
+        const ph = state.photos.find((p) => p.id === el.dataset.id);
         if (ph) {
-          openModal(`<div class="row-between"><h2 class="h2">Progress Photo</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div><img src="${ph.dataUrl}" style="width:100%;border-radius:16px"/><button type="button" class="pill-btn danger-btn full" data-action="del-photo" data-id="${ph.id}">Delete Photo</button>`);
+          const url = Repo.getMediaUrl(ph.mediaId) || ph.dataUrl || '';
+          openModal(`
+            <div class="row-between"><h2 class="h2">Progress Photo</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+            ${url ? `<img src="${url}" style="width:100%;border-radius:16px"/>` : ''}
+            <div class="bento-2">
+              <label class="pill-btn" style="cursor:pointer">Replace<input type="file" accept="image/*" style="display:none" data-action="replace-photo-file" data-id="${esc(ph.id)}"/></label>
+              <button type="button" class="pill-btn danger-btn" data-action="del-photo" data-id="${esc(ph.id)}">Delete Photo</button>
+            </div>
+          `);
           bindModalEvents();
         }
         break;
       }
-      case 'del-photo': state.photos = state.photos.filter((p) => p.id !== el.dataset.id); saveState(); closeModal(); render(); break;
+      case 'replace-photo-file': {
+        const f = el.files && el.files[0];
+        const ph = state.photos.find((p) => p.id === el.dataset.id);
+        if (!f || !ph) break;
+        Repo.saveMediaBlob('progress', ph.mediaId || ph.id, f).then((saved) => {
+          ph.mediaId = saved.mediaId;
+          ph.ts = Date.now();
+          delete ph.dataUrl;
+          saveState(); closeModal(); render(); toast('Photo replaced');
+        }).catch((err) => toast(err.message));
+        break;
+      }
+      case 'del-photo': {
+        const ph = state.photos.find((p) => p.id === el.dataset.id);
+        state.photos = state.photos.filter((p) => p.id !== el.dataset.id);
+        saveState();
+        if (ph && ph.mediaId) Repo.deleteMedia(ph.mediaId).catch(() => {});
+        closeModal(); render(); break;
+      }
+      case 'upload-ex-media': {
+        const f = el.files && el.files[0];
+        const slug = el.dataset.slug;
+        if (!f || !slug) break;
+        Repo.saveMediaBlob('exercises', slug, f).then((saved) => {
+          state.exerciseMeta[slug] = Object.assign({ restSec: 90, logBy: 'REPS', note: '' }, state.exerciseMeta[slug], { mediaId: saved.mediaId });
+          exShowCustomPhoto[slug] = true;
+          saveState(); render(); toast('Exercise media saved');
+        }).catch((err) => toast(err.message));
+        break;
+      }
+      case 'toggle-ex-photo': {
+        const slug = el.dataset.slug;
+        exShowCustomPhoto[slug] = !(exShowCustomPhoto[slug] !== false);
+        render(); break;
+      }
+      case 'del-ex-media': {
+        const slug = el.dataset.slug;
+        const m = state.exerciseMeta[slug];
+        if (m && m.mediaId) Repo.deleteMedia(m.mediaId).catch(() => {});
+        if (m) delete m.mediaId;
+        exShowCustomPhoto[slug] = false;
+        saveState(); render(); toast('Exercise media removed'); break;
+      }
       case 'open-gym-pass': {
         const gp = state.gymPasses[0];
         openModal(`
@@ -2343,7 +2444,379 @@
       }
       case 'del-gym-pass': state.gymPasses = []; saveState(); closeModal(); render(); break;
 
-      // Settings
+      // Auth & Local Roles
+      case 'auth-toggle-lang': state.prefs.lang = isFa() ? 'EN' : 'FA'; saveState(); render(); break;
+      case 'auth-toggle-theme': state.prefs.theme = effectiveIsDark() ? 'light' : 'dark'; saveState(); render(); break;
+      case 'auth-mode': authMode = el.dataset.mode; authError = ''; render(); break;
+      case 'auth-role': authRole = el.dataset.role; authError = ''; render(); break;
+      case 'auth-submit-register': {
+        const displayName = document.getElementById('auth-reg-name')?.value || '';
+        const username = document.getElementById('auth-reg-user')?.value || '';
+        const password = document.getElementById('auth-reg-pass')?.value || '';
+        const extra = document.getElementById('auth-reg-extra')?.value || '';
+        Repo.registerAccount({ displayName, username, password, role: authRole, specialtyOrGoal: extra })
+          .then(() => Repo.init())
+          .then((snap) => {
+            authError = '';
+            applyRepoSnap(snap);
+            state.prefs.displayName = activeAccount.displayName;
+            state.prefs.username = activeAccount.username;
+            saveState();
+            navStack = []; subRoute = null;
+            refreshStorageInfo();
+            render();
+            toast(`Welcome, ${activeAccount.displayName}!`);
+          }).catch((err) => { authError = err.message || 'Registration failed'; render(); });
+        break;
+      }
+      case 'auth-submit-login': {
+        const username = document.getElementById('auth-login-user')?.value || '';
+        const password = document.getElementById('auth-login-pass')?.value || '';
+        Repo.loginAccount(username, password)
+          .then(() => Repo.init())
+          .then((snap) => {
+            authError = '';
+            applyRepoSnap(snap);
+            navStack = []; subRoute = null;
+            refreshStorageInfo();
+            render();
+          }).catch((err) => { authError = err.message || 'Invalid credentials'; render(); });
+        break;
+      }
+      case 'auth-quick-login': {
+        Repo.quickLogin(el.dataset.id)
+          .then(() => Repo.init())
+          .then((snap) => {
+            authError = '';
+            applyRepoSnap(snap);
+            navStack = []; subRoute = null;
+            refreshStorageInfo();
+            render();
+          }).catch((err) => toast(err.message));
+        break;
+      }
+      case 'auth-logout': {
+        Repo.logout().then(() => {
+          activeAccount = null;
+          navStack = [];
+          subRoute = null;
+          render();
+        });
+        break;
+      }
+
+      // Coach Workspace Actions
+      case 'open-edit-coach-profile': {
+        const cp = coachProfiles.find((c) => c.id === activeAccount?.linkedProfileId) || coachProfiles[0] || { id: Repo.makeId('coach'), displayName: activeAccount?.displayName || 'Coach', specialty: '', bio: '', certifications: '' };
+        openModal(`
+          <div class="row-between"><h2 class="h2">Edit Coach Profile</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+          <label class="field-label">Display Name</label><input id="ecp-name" class="input" value="${esc(cp.displayName)}"/>
+          <label class="field-label">Specialty</label><input id="ecp-spec" class="input" value="${esc(cp.specialty || '')}"/>
+          <label class="field-label">Certifications</label><input id="ecp-cert" class="input" value="${esc(cp.certifications || '')}"/>
+          <label class="field-label">Bio</label><textarea id="ecp-bio" rows="2">${esc(cp.bio || '')}</textarea>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-coach-profile" data-id="${esc(cp.id)}">Save Coach Profile</button>
+        `);
+        bindModalEvents(); break;
+      }
+      case 'save-coach-profile': {
+        const existing = coachProfiles.find((c) => c.id === el.dataset.id) || { id: el.dataset.id, avatarMediaId: null };
+        const updated = Object.assign({}, existing, {
+          displayName: (document.getElementById('ecp-name').value || '').trim() || 'Coach',
+          specialty: (document.getElementById('ecp-spec').value || '').trim(),
+          certifications: (document.getElementById('ecp-cert').value || '').trim(),
+          bio: (document.getElementById('ecp-bio').value || '').trim()
+        });
+        Repo.saveEntity(Repo.STORES.COACHES, updated).then((saved) => {
+          coachProfiles = coachProfiles.filter((c) => c.id !== saved.id).concat([saved]);
+          closeModal(); render(); toast('Coach profile updated');
+        });
+        break;
+      }
+      case 'open-client-modal': case 'open-edit-client': {
+        const cl = act === 'open-edit-client' ? clients.find((c) => c.id === el.dataset.id) : null;
+        openModal(`
+          <div class="row-between"><h2 class="h2">${cl ? 'Edit Client' : 'New Client'}</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+          <label class="field-label">Full Name</label><input id="cl-name" class="input" value="${cl ? esc(cl.fullName) : ''}"/>
+          <label class="field-label">Goal</label><input id="cl-goal" class="input" value="${cl ? esc(cl.goal) : ''}" placeholder="Strength & Recomp"/>
+          <div class="bento-3">
+            <div><label class="field-label">Age</label><input id="cl-age" class="input" type="number" value="${cl ? cl.age : 28}"/></div>
+            <div><label class="field-label">Height cm</label><input id="cl-ht" class="input" type="number" value="${cl ? cl.heightCm : 175}"/></div>
+            <div><label class="field-label">Weight kg</label><input id="cl-wt" class="input" type="number" value="${cl ? cl.startingWeightKg : 75}"/></div>
+          </div>
+          <select id="cl-status">
+            <option value="ACTIVE" ${!cl || cl.status === 'ACTIVE' ? 'selected' : ''}>ACTIVE</option>
+            <option value="PAUSED" ${cl && cl.status === 'PAUSED' ? 'selected' : ''}>PAUSED</option>
+          </select>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-client" data-id="${cl ? esc(cl.id) : ''}">Save Client</button>
+        `);
+        bindModalEvents(); break;
+      }
+      case 'save-client': {
+        const cid = el.dataset.id || Repo.makeId('client');
+        const old = clients.find((c) => c.id === cid) || {};
+        const name = (document.getElementById('cl-name').value || '').trim();
+        if (!name) { toast('Client name required'); break; }
+        const rec = Object.assign({}, old, {
+          id: cid,
+          coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
+          fullName: name,
+          goal: (document.getElementById('cl-goal').value || '').trim() || 'Fitness',
+          age: Number(document.getElementById('cl-age').value) || 28,
+          heightCm: Number(document.getElementById('cl-ht').value) || 175,
+          startingWeightKg: Number(document.getElementById('cl-wt').value) || 75,
+          status: document.getElementById('cl-status').value || 'ACTIVE',
+          tags: old.tags || []
+        });
+        Repo.saveEntity(Repo.STORES.CLIENTS, rec).then((saved) => {
+          clients = clients.filter((c) => c.id !== saved.id).concat([saved]);
+          closeModal(); render(); toast('Client saved');
+        });
+        break;
+      }
+      case 'del-client': {
+        e && e.stopPropagation();
+        const cid = el.dataset.id;
+        Repo.deleteEntity(Repo.STORES.CLIENTS, cid).then(() => {
+          clients = clients.filter((c) => c.id !== cid);
+          render(); toast('Client removed');
+        });
+        break;
+      }
+      case 'upload-client-avatar': {
+        const f = el.files && el.files[0];
+        const cid = el.dataset.cid;
+        const cl = clients.find((c) => c.id === cid);
+        if (!f || !cl) break;
+        Repo.saveMediaBlob('clients', cid, f).then((saved) => {
+          cl.avatarMediaId = saved.mediaId;
+          return Repo.saveEntity(Repo.STORES.CLIENTS, cl);
+        }).then(() => { refreshStorageInfo(); render(); toast('Client photo saved'); })
+          .catch((err) => toast(err.message));
+        break;
+      }
+      case 'del-client-avatar': {
+        const cl = clients.find((c) => c.id === el.dataset.cid);
+        if (!cl || !cl.avatarMediaId) break;
+        Repo.deleteMedia(cl.avatarMediaId).then(() => {
+          cl.avatarMediaId = null;
+          return Repo.saveEntity(Repo.STORES.CLIENTS, cl);
+        }).then(() => { refreshStorageInfo(); render(); toast('Client photo removed'); });
+        break;
+      }
+      case 'open-program-modal': {
+        const cat = allExercises().slice(0, 120);
+        openModal(`
+          <div class="row-between"><h2 class="h2">Create Program</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+          <input id="pr-title" class="input" placeholder="Program title (e.g. 4-Day Hypertrophy)"/>
+          <div class="bento-2">
+            <input id="pr-goal" class="input" placeholder="Goal (Strength)"/>
+            <input id="pr-weeks" class="input" type="number" min="1" value="6" placeholder="Weeks"/>
+          </div>
+          <input id="pr-day1-title" class="input" value="Day 1 — Full Split"/>
+          <label class="field-label">Select Day 1 Exercises</label>
+          <select id="pr-day1-slugs" multiple style="height:140px">${cat.map((ex) => `<option value="${ex.slug}">${esc(ex.name)}</option>`).join('')}</select>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-program">Save Program</button>
+        `);
+        bindModalEvents(); break;
+      }
+      case 'save-program': {
+        const title = (document.getElementById('pr-title').value || '').trim() || 'Coaching Split';
+        const goal = (document.getElementById('pr-goal').value || '').trim() || 'Hypertrophy';
+        const weeks = Math.max(1, Number(document.getElementById('pr-weeks').value) || 4);
+        const dayTitle = (document.getElementById('pr-day1-title').value || '').trim() || 'Day 1';
+        const selSlugs = [...document.getElementById('pr-day1-slugs').selectedOptions].map((o) => o.value);
+        const slugs = selSlugs.length ? selSlugs : ['squat', 'barbell-bench-press', 'barbell-bent-over-row'];
+        const cat = allExercises();
+        const prog = {
+          id: Repo.makeId('prog'),
+          coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
+          title,
+          goal,
+          durationWeeks: weeks,
+          description: '',
+          days: [{
+            id: Repo.makeId('day'),
+            dayNumber: 1,
+            title: dayTitle,
+            notes: '',
+            exercises: slugs.map((slug) => {
+              const ex = cat.find((c) => c.slug === slug);
+              return { id: Repo.makeId('pex'), slug, exerciseName: ex ? ex.name : slug, restSeconds: 90, notes: '', sets: [{ setNumber: 1, targetReps: 8, targetWeightKg: 40 }, { setNumber: 2, targetReps: 8, targetWeightKg: 40 }, { setNumber: 3, targetReps: 8, targetWeightKg: 40 }] };
+            })
+          }]
+        };
+        Repo.saveEntity(Repo.STORES.PROGRAMS, prog).then((saved) => {
+          programs.push(saved);
+          closeModal(); render(); toast('Program created');
+        });
+        break;
+      }
+      case 'del-program': {
+        const pid = el.dataset.id;
+        Repo.deleteEntity(Repo.STORES.PROGRAMS, pid).then(() => {
+          programs = programs.filter((p) => p.id !== pid);
+          render(); toast('Program deleted');
+        });
+        break;
+      }
+      case 'open-assign-program': case 'open-assign-program-pick': {
+        const fixedCid = el.dataset.cid || '';
+        const fixedPid = el.dataset.pid || '';
+        if (!programs.length || !clients.length) { toast('Need at least 1 client & 1 program'); break; }
+        openModal(`
+          <div class="row-between"><h2 class="h2">Assign Program</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+          <label class="field-label">Client</label>
+          <select id="asg-cid">${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === fixedCid ? 'selected' : ''}>${esc(c.fullName)}</option>`).join('')}</select>
+          <label class="field-label">Program</label>
+          <select id="asg-pid">${programs.map((p) => `<option value="${esc(p.id)}" ${p.id === fixedPid ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select>
+          <label class="field-label">Coach Notes</label>
+          <input id="asg-notes" class="input" placeholder="Tempo, RPE or focus cues..."/>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-assignment">Assign</button>
+        `);
+        bindModalEvents(); break;
+      }
+      case 'save-assignment': {
+        const asg = {
+          id: Repo.makeId('asgn'),
+          coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
+          clientId: document.getElementById('asg-cid').value,
+          programId: document.getElementById('asg-pid').value,
+          startDateMs: Date.now(),
+          status: 'ACTIVE',
+          notes: (document.getElementById('asg-notes').value || '').trim()
+        };
+        Repo.saveEntity(Repo.STORES.ASSIGNMENTS, asg).then((saved) => {
+          assignments.push(saved);
+          closeModal(); render(); toast('Program assigned');
+        });
+        break;
+      }
+      case 'del-assignment': {
+        const id = el.dataset.id;
+        Repo.deleteEntity(Repo.STORES.ASSIGNMENTS, id).then(() => {
+          assignments = assignments.filter((a) => a.id !== id);
+          render();
+        });
+        break;
+      }
+      case 'start-program-day': {
+        const prog = programs.find((p) => p.id === el.dataset.pid);
+        const day = prog && (prog.days || []).find((d) => d.id === el.dataset.did);
+        if (day) startWorkout(`${prog.title}: ${day.title}`, (day.exercises || []).map((e) => e.slug));
+        break;
+      }
+      case 'open-schedule-session': {
+        const cid = el.dataset.cid;
+        openModal(`
+          <div class="row-between"><h2 class="h2">Schedule Session</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+          <label class="field-label">Title</label><input id="sch-title" class="input" value="Coached Strength Session"/>
+          <label class="field-label">Days from today</label><input id="sch-days" class="input" type="number" min="0" value="1"/>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-scheduled" data-cid="${esc(cid)}">Schedule</button>
+        `);
+        bindModalEvents(); break;
+      }
+      case 'save-scheduled': {
+        const days = Math.max(0, Number(document.getElementById('sch-days').value) || 0);
+        const title = (document.getElementById('sch-title').value || '').trim() || 'Coached Session';
+        if (!state.scheduledSessions) state.scheduledSessions = [];
+        state.scheduledSessions.push({
+          id: Repo.makeId('sch'),
+          clientId: el.dataset.cid,
+          title,
+          scheduledForMs: Date.now() + days * 86400000,
+          slugs: ['squat', 'barbell-bench-press', 'barbell-bent-over-row'],
+          status: 'SCHEDULED'
+        });
+        saveState(); closeModal(); render(); toast('Session scheduled');
+        break;
+      }
+      case 'start-scheduled': {
+        const sch = (state.scheduledSessions || []).find((s) => s.id === el.dataset.id);
+        if (sch) {
+          sch.status = 'IN_PROGRESS';
+          saveState();
+          startWorkout(sch.title, sch.slugs);
+        }
+        break;
+      }
+      case 'del-scheduled': {
+        state.scheduledSessions = (state.scheduledSessions || []).filter((s) => s.id !== el.dataset.id);
+        saveState(); render(); break;
+      }
+      case 'open-client-measure': {
+        const cid = el.dataset.cid;
+        openModal(`
+          <div class="row-between"><h2 class="h2">Client Measurements</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+          <label class="field-label">Weight (kg)</label><input id="cm-w" class="input" type="number" step="0.1" value="75"/>
+          <div class="bento-2">
+            <div><label class="field-label">Body Fat (%)</label><input id="cm-bf" class="input" type="number" step="0.1"/></div>
+            <div><label class="field-label">Waist (cm)</label><input id="cm-wst" class="input" type="number" step="0.1"/></div>
+          </div>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-client-measure" data-cid="${esc(cid)}">Save</button>
+        `);
+        bindModalEvents(); break;
+      }
+      case 'save-client-measure': {
+        state.bodyMetrics.push({
+          id: Repo.makeId('bm'),
+          clientId: el.dataset.cid,
+          date: todayStr(),
+          timestampMs: Date.now(),
+          weightKg: Number(document.getElementById('cm-w').value) || null,
+          bodyFatPct: document.getElementById('cm-bf').value ? Number(document.getElementById('cm-bf').value) : null,
+          waistCm: document.getElementById('cm-wst').value ? Number(document.getElementById('cm-wst').value) : null
+        });
+        saveState(); closeModal(); render(); toast('Measurement logged');
+        break;
+      }
+      case 'open-coach-note': {
+        const cid = el.dataset.cid;
+        openModal(`
+          <div class="row-between"><h2 class="h2">New Coach Note</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+          <select id="cn-cat"><option>Form Cue</option><option>Check-in</option><option>Nutrition</option><option>Recovery</option></select>
+          <input id="cn-title" class="input" placeholder="Note title"/>
+          <textarea id="cn-body" rows="3" placeholder="Coaching feedback or adjustment..."></textarea>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-coach-note" data-cid="${esc(cid)}">Save Note</button>
+        `);
+        bindModalEvents(); break;
+      }
+      case 'save-coach-note': {
+        const title = (document.getElementById('cn-title').value || '').trim();
+        const body = (document.getElementById('cn-body').value || '').trim();
+        if (!title && !body) break;
+        const note = {
+          id: Repo.makeId('note'),
+          coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
+          clientId: el.dataset.cid,
+          category: document.getElementById('cn-cat').value || 'Check-in',
+          title: title || 'Coaching Note',
+          body,
+          pinned: true
+        };
+        Repo.saveEntity(Repo.STORES.NOTES, note).then((saved) => {
+          coachNotes.unshift(saved);
+          closeModal(); render(); toast('Note saved');
+        });
+        break;
+      }
+      case 'toggle-note-pin': {
+        const n = coachNotes.find((x) => x.id === el.dataset.id);
+        if (n) {
+          n.pinned = !n.pinned;
+          Repo.saveEntity(Repo.STORES.NOTES, n).then(() => render());
+        }
+        break;
+      }
+      case 'del-coach-note': {
+        const id = el.dataset.id;
+        Repo.deleteEntity(Repo.STORES.NOTES, id).then(() => {
+          coachNotes = coachNotes.filter((n) => n.id !== id);
+          render();
+        });
+        break;
+      }
+
+      // Settings & ZIP Backup
       case 'toggle-pref': state.prefs[el.dataset.key] = el.checked; saveState(); render(); break;
       case 'set-pref': state.prefs[el.dataset.key] = el.dataset.val; saveState(); render(); break;
       case 'range-pref': state.prefs[el.dataset.key] = Number(el.value); saveState(); render(); break;
@@ -2368,8 +2841,53 @@
         }
         break;
       }
+      case 'export-zip': {
+        Repo.exportZipBackup().then((res) => {
+          meta = res.meta;
+          refreshStorageInfo();
+          render();
+          toast(`ZIP backup exported (${Repo.formatBytes(res.byteLength)})`);
+        }).catch((err) => toast(err.message || 'ZIP export failed'));
+        break;
+      }
+      case 'import-zip': {
+        const file = el.files && el.files[0];
+        if (!file) break;
+        Repo.inspectZipBackup(file).then((insp) => {
+          pendingZipInspection = insp;
+          const m = insp.manifest;
+          const rc = m.recordCounts || {};
+          openModal(`
+            <div class="row-between"><h2 class="h2">Confirm ZIP Restore</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+            <div class="sub-box col-gap">
+              <strong>Valid Varzin Archive (${esc(m.platform || 'local')} · v${m.schemaVersion})</strong>
+              <div class="muted">Created: ${new Date(m.createdAt).toLocaleString()}</div>
+              <div class="muted">Clients: ${rc.clients || 0} · Programs: ${rc.programs || 0} · Workouts: ${rc.workouts || 0} · Media Blobs: ${insp.mediaEntries.length}</div>
+            </div>
+            <div class="auth-error-box">Warning: Restoring this archive will replace all existing local data and media on this device.</div>
+            <div class="bento-2">
+              <button type="button" class="pill-btn" data-action="close-modal">Cancel</button>
+              <button type="button" class="pill-btn danger-btn" data-action="confirm-restore-zip">Replace &amp; Restore</button>
+            </div>
+          `);
+          bindModalEvents();
+        }).catch((err) => toast(err.message || 'Invalid ZIP archive'));
+        break;
+      }
+      case 'confirm-restore-zip': {
+        if (!pendingZipInspection) break;
+        Repo.applyValidatedZipBackup(pendingZipInspection).then((snap) => {
+          pendingZipInspection = null;
+          applyRepoSnap(snap);
+          closeModal();
+          refreshStorageInfo();
+          render();
+          toast('ZIP backup restored cleanly');
+        }).catch((err) => toast(err.message || 'Restore failed'));
+        break;
+      }
       case 'export-json': {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ meta, accounts, coachProfiles, clients, programs, assignments, coachNotes, appState: state }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `varzin-backup-${todayStr()}.json`; a.click(); break;
       }
       case 'export-csv': {
@@ -2380,23 +2898,26 @@
         const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `varzin-workouts-${todayStr()}.csv`; a.click(); break;
       }
-      case 'import-json': {
-        const file = el.files && el.files[0];
-        if (!file) break;
-        const r = new FileReader();
-        r.onload = () => {
-          try {
-            const parsed = JSON.parse(String(r.result));
-            state = Object.assign(defaultState(), parsed);
-            saveState(); render(); toast('Backup restored');
-          } catch { toast('Invalid JSON backup'); }
-        };
-        r.readAsText(file); break;
+      case 'remove-demo-data': {
+        if (window.confirm('Remove pre-seeded demo accounts, clients, programs & notes?')) {
+          Repo.removeDemoData().then((snap) => {
+            applyRepoSnap(snap);
+            refreshStorageInfo();
+            render();
+            toast('Demo data removed');
+          });
+        }
+        break;
       }
       case 'wipe-all': {
-        if (window.confirm('Erase all workouts, nutrition, and profile history on this device?')) {
-          localStorage.removeItem(STORAGE_KEY);
-          state = defaultState(); saveState(); render(); toast('All local data wiped');
+        if (window.confirm('Erase ALL accounts, clients, workouts, nutrition, media blobs and backup history on this device?')) {
+          Repo.wipeAllData().then((snap) => {
+            applyRepoSnap(snap);
+            navStack = []; subRoute = null;
+            refreshStorageInfo();
+            render();
+            toast('All local data wiped');
+          });
         }
         break;
       }
@@ -2483,7 +3004,20 @@
     document.querySelectorAll('.nav-tab').forEach((btn) => {
       btn.addEventListener('click', () => { navStack = []; subRoute = null; currentTab = btn.dataset.tab; render(); });
     });
-    document.getElementById('nav-start-btn').addEventListener('click', () => { openStartWorkoutModal(); bindModalEvents(); });
+    document.getElementById('nav-start-btn').addEventListener('click', () => {
+      if (activeAccount && activeAccount.role === 'COACH') {
+        openModal(`
+          <div class="row-between"><h2 class="h2">Coach Studio</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+          <div class="card card-interactive row-between" data-action="open-client-modal"><div><strong>+ New Client</strong><div class="muted">Create an athlete profile</div></div>${A.icon('chevron')}</div>
+          <div class="card card-interactive row-between" data-action="open-program-modal"><div><strong>+ New Program</strong><div class="muted">Build multi-day workout split</div></div>${A.icon('chevron')}</div>
+          <div class="card card-interactive row-between" data-action="export-zip"><div><strong>Export ZIP Backup</strong><div class="muted">Save all data &amp; media blobs offline</div></div>${A.icon('chevron')}</div>
+        `);
+        bindModalEvents();
+      } else {
+        openStartWorkoutModal();
+        bindModalEvents();
+      }
+    });
     document.getElementById('resume-session-btn').addEventListener('click', () => navigateTo('session'));
     document.getElementById('modal-backdrop').addEventListener('click', (e) => { if (e.target.id === 'modal-backdrop') closeModal(); });
 
@@ -2497,8 +3031,20 @@
         settingsQuery = e.target.value; render();
         const el = document.getElementById('settings-search');
         if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      } else if (e.target.id === 'coach-client-search') {
+        coachClientQuery = e.target.value; render();
+        const el = document.getElementById('coach-client-search');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
       }
     });
+
+    try {
+      const snap = await Repo.init();
+      applyRepoSnap(snap);
+      refreshStorageInfo();
+    } catch (e) {
+      toast('IndexedDB initialization fallback active');
+    }
 
     try {
       const [exRes, foodRes] = await Promise.all([fetch('./data/exercises.json'), fetch('./data/foods.json')]);

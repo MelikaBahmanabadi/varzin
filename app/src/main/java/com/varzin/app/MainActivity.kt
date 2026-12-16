@@ -29,9 +29,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.varzin.app.data.model.AccountRole
 import com.varzin.app.data.model.MuscleGroup
 import com.varzin.app.data.model.ThemeMode
 import com.varzin.app.ui.components.BilingualScope
+import com.varzin.app.ui.components.CoachFloatingPillNavBar
 import com.varzin.app.ui.components.DotMatrixContainer
 import com.varzin.app.ui.components.FloatingPillNavBar
 import com.varzin.app.ui.components.StartWorkoutModalSheet
@@ -41,6 +43,7 @@ import com.varzin.app.ui.screens.*
 import com.varzin.app.ui.theme.VarzinTheme
 import com.varzin.app.ui.theme.PeachAccent
 import com.varzin.app.ui.viewmodel.GymViewModel
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable object TodayRoute
@@ -58,6 +61,10 @@ import kotlinx.serialization.Serializable
 @Serializable object SessionRoute
 @Serializable object SettingsRoute
 @Serializable object CoachRoute
+@Serializable object CoachDashboardRoute
+@Serializable object CoachClientsRoute
+@Serializable data class CoachClientDetailRoute(val clientId: String)
+@Serializable object CoachProgramsRoute
 
 private data class RailTab(
     val index: Int,
@@ -91,11 +98,9 @@ class MainActivity : ComponentActivity() {
             }
 
             VarzinTheme(darkTheme = darkTheme) {
-                val navController = rememberNavController()
-                val backStackEntry by navController.currentBackStackEntryAsState()
-                val currentDest = backStackEntry?.destination
+                val activeAccount = state.currentAccount
                 val snackbarHostState = remember { SnackbarHostState() }
-                var showStartSheet by remember { mutableStateOf(false) }
+                val appScope = rememberCoroutineScope()
 
                 LaunchedEffect(bannerMsg) {
                     bannerMsg?.let {
@@ -104,40 +109,103 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                val selectedTopIndex = when {
-                    currentDest?.hasRoute<TodayRoute>() == true -> 0
-                    currentDest?.hasRoute<ProgressRoute>() == true -> 1
-                    currentDest?.hasRoute<LibraryRoute>() == true -> 2
-                    currentDest?.hasRoute<ProfileRoute>() == true -> 3
-                    else -> -1
-                }
-                val isTopLevel = selectedTopIndex >= 0
-
-                val navigateTopTab: (Int) -> Unit = { idx ->
-                    val target: Any = when (idx) {
-                        0 -> TodayRoute
-                        1 -> ProgressRoute
-                        2 -> LibraryRoute()
-                        else -> ProfileRoute
-                    }
-                    navController.navigate(target) {
-                        popUpTo<TodayRoute> { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
-
-                val railTabs = remember {
-                    listOf(
-                        RailTab(0, "Home", Icons.Rounded.Home, Icons.Outlined.Home, "nav_home"),
-                        RailTab(1, "Progress", Icons.Rounded.ShowChart, Icons.Outlined.ShowChart, "nav_progress"),
-                        RailTab(2, "Exercises", Icons.Rounded.FitnessCenter, Icons.Outlined.FitnessCenter, "nav_exercises"),
-                        RailTab(3, "Profile", Icons.Rounded.AccountCircle, Icons.Outlined.AccountCircle, "nav_profile")
-                    )
-                }
-
                 BilingualScope(language = state.prefs.appLanguage) {
                 DotMatrixContainer(christmasSnow = state.prefs.christmasMode) {
+                    if (activeAccount == null) {
+                        Scaffold(
+                            containerColor = Color.Transparent,
+                            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                            contentWindowInsets = WindowInsets.safeDrawing
+                        ) { padding ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(padding),
+                                contentAlignment = Alignment.TopCenter
+                            ) {
+                                AuthScreen(
+                                    accounts = state.accounts,
+                                    language = state.prefs.appLanguage,
+                                    themeMode = state.prefs.themeMode,
+                                    onToggleLanguage = vm::setAppLanguage,
+                                    onToggleTheme = vm::setThemeMode,
+                                    onLogin = vm::loginAccount,
+                                    onRegister = vm::registerAccount,
+                                    onQuickLogin = vm::quickLoginAccount
+                                )
+                            }
+                        }
+                    } else key(activeAccount.id, activeAccount.role) {
+                    val isCoachRole = activeAccount.role == AccountRole.COACH
+                    val navController = rememberNavController()
+                    val backStackEntry by navController.currentBackStackEntryAsState()
+                    val currentDest = backStackEntry?.destination
+                    var showStartSheet by remember { mutableStateOf(false) }
+
+                    val selectedTopIndex = if (isCoachRole) {
+                        when {
+                            currentDest?.hasRoute<CoachDashboardRoute>() == true -> 0
+                            currentDest?.hasRoute<CoachClientsRoute>() == true -> 1
+                            currentDest?.hasRoute<CoachProgramsRoute>() == true -> 2
+                            currentDest?.hasRoute<LibraryRoute>() == true -> 3
+                            else -> -1
+                        }
+                    } else {
+                        when {
+                            currentDest?.hasRoute<TodayRoute>() == true -> 0
+                            currentDest?.hasRoute<ProgressRoute>() == true -> 1
+                            currentDest?.hasRoute<LibraryRoute>() == true -> 2
+                            currentDest?.hasRoute<ProfileRoute>() == true -> 3
+                            else -> -1
+                        }
+                    }
+                    val isTopLevel = selectedTopIndex >= 0
+
+                    val navigateTopTab: (Int) -> Unit = { idx ->
+                        val target: Any = if (isCoachRole) {
+                            when (idx) {
+                                0 -> CoachDashboardRoute
+                                1 -> CoachClientsRoute
+                                2 -> CoachProgramsRoute
+                                else -> LibraryRoute()
+                            }
+                        } else {
+                            when (idx) {
+                                0 -> TodayRoute
+                                1 -> ProgressRoute
+                                2 -> LibraryRoute()
+                                else -> ProfileRoute
+                            }
+                        }
+                        navController.navigate(target) {
+                            if (isCoachRole) {
+                                popUpTo<CoachDashboardRoute> { saveState = true }
+                            } else {
+                                popUpTo<TodayRoute> { saveState = true }
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+
+                    val railTabs = remember(isCoachRole) {
+                        if (isCoachRole) {
+                            listOf(
+                                RailTab(0, "Dashboard", Icons.Rounded.SpaceDashboard, Icons.Outlined.SpaceDashboard, "coach_nav_dashboard"),
+                                RailTab(1, "Clients", Icons.Rounded.Groups, Icons.Outlined.Groups, "coach_nav_clients"),
+                                RailTab(2, "Programs", Icons.Rounded.Assignment, Icons.Outlined.Assignment, "coach_nav_programs"),
+                                RailTab(3, "Exercises", Icons.Rounded.FitnessCenter, Icons.Outlined.FitnessCenter, "coach_nav_library")
+                            )
+                        } else {
+                            listOf(
+                                RailTab(0, "Home", Icons.Rounded.Home, Icons.Outlined.Home, "nav_home"),
+                                RailTab(1, "Progress", Icons.Rounded.ShowChart, Icons.Outlined.ShowChart, "nav_progress"),
+                                RailTab(2, "Exercises", Icons.Rounded.FitnessCenter, Icons.Outlined.FitnessCenter, "nav_exercises"),
+                                RailTab(3, "Profile", Icons.Rounded.AccountCircle, Icons.Outlined.AccountCircle, "nav_profile")
+                            )
+                        }
+                    }
+
                     Scaffold(
                         containerColor = Color.Transparent,
                         snackbarHost = {
@@ -158,13 +226,18 @@ class MainActivity : ComponentActivity() {
                                     NavigationRail(containerColor = Color.Transparent) {
                                         Spacer(Modifier.height(12.dp))
                                         FloatingActionButton(
-                                            onClick = { showStartSheet = true },
+                                            onClick = {
+                                                if (isCoachRole) navigateTopTab(2) else showStartSheet = true
+                                            },
                                             shape = CircleShape,
                                             containerColor = PeachAccent,
                                             contentColor = Color(0xFF0E0E0E),
                                             modifier = Modifier.testTag("nav_start_fab")
                                         ) {
-                                            Icon(Icons.Rounded.PlayArrow, contentDescription = "Start workout")
+                                            Icon(
+                                                imageVector = if (isCoachRole) Icons.Rounded.Add else Icons.Rounded.PlayArrow,
+                                                contentDescription = if (isCoachRole) "Programs" else "Start workout"
+                                            )
                                         }
                                         Spacer(Modifier.height(16.dp))
                                         railTabs.forEach { tab ->
@@ -188,12 +261,69 @@ class MainActivity : ComponentActivity() {
                                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                                     NavHost(
                                         navController = navController,
-                                        startDestination = TodayRoute,
+                                        startDestination = if (isCoachRole) CoachDashboardRoute else TodayRoute,
                                         modifier = Modifier
                                             .widthIn(max = 840.dp)
                                             .align(Alignment.TopCenter)
                                             .fillMaxSize()
                                     ) {
+                                        composable<CoachDashboardRoute> {
+                                            CoachDashboardScreen(
+                                                state = state,
+                                                resolveMedia = vm::resolveMediaFile,
+                                                onOpenClients = { navigateTopTab(1) },
+                                                onOpenClientDetail = { cid -> navController.navigate(CoachClientDetailRoute(cid)) },
+                                                onOpenPrograms = { navigateTopTab(2) },
+                                                onOpenSmartCoach = { navController.navigate(CoachRoute) },
+                                                onOpenSettings = { navController.navigate(SettingsRoute) },
+                                                onLogout = vm::logout,
+                                                onSaveClient = vm::saveClient,
+                                                onSaveProgram = vm::saveProgram,
+                                                onExportZip = { appScope.launch { vm.exportZipBackup() } }
+                                            )
+                                        }
+
+                                        composable<CoachClientsRoute> {
+                                            CoachClientsScreen(
+                                                state = state,
+                                                resolveMedia = vm::resolveMediaFile,
+                                                onOpenClientDetail = { cid -> navController.navigate(CoachClientDetailRoute(cid)) },
+                                                onSaveClient = vm::saveClient,
+                                                onDeleteClient = vm::deleteClient
+                                            )
+                                        }
+
+                                        composable<CoachClientDetailRoute> { entry ->
+                                            val route = entry.toRoute<CoachClientDetailRoute>()
+                                            CoachClientDetailScreen(
+                                                clientId = route.clientId,
+                                                state = state,
+                                                resolveMedia = vm::resolveMediaFile,
+                                                resolveMediaAny = vm::resolveMediaFileAny,
+                                                onBack = { navController.popBackStack() },
+                                                onSaveClient = vm::saveClient,
+                                                onUpdateAvatar = vm::updateClientAvatar,
+                                                onDeleteAvatar = vm::deleteClientAvatar,
+                                                onAssignProgram = vm::assignProgram,
+                                                onDeleteAssignment = vm::deleteAssignment,
+                                                onScheduleSession = vm::scheduleClientSession,
+                                                onLogMeasurement = vm::logClientMeasurement,
+                                                onAddClientPhoto = vm::addProgressPhoto,
+                                                onDeletePhoto = vm::deleteProgressPhoto,
+                                                onSaveNote = vm::saveCoachNote,
+                                                onDeleteNote = vm::deleteCoachNote
+                                            )
+                                        }
+
+                                        composable<CoachProgramsRoute> {
+                                            CoachProgramsScreen(
+                                                state = state,
+                                                onSaveProgram = vm::saveProgram,
+                                                onDeleteProgram = vm::deleteProgram,
+                                                onAssignProgram = vm::assignProgram
+                                            )
+                                        }
+
                                         composable<TodayRoute> {
                                             TodayScreen(
                                                 state = state,
@@ -216,7 +346,17 @@ class MainActivity : ComponentActivity() {
                                                 onOpenNutrition = { navController.navigate(NutritionRoute) },
                                                 onOpenRecovery = { navController.navigate(RecoveryRoute) },
                                                 onOpenRoutes = { navController.navigate(RoutesRoute) },
-                                                onOpenCoach = { navController.navigate(CoachRoute) }
+                                                onOpenCoach = { navController.navigate(CoachRoute) },
+                                                onStartProgramDay = { prog, day ->
+                                                    vm.startSessionFromProgramDay(prog, day) {
+                                                        navController.navigate(SessionRoute)
+                                                    }
+                                                },
+                                                onStartScheduledSession = { sid ->
+                                                    vm.startScheduledSession(sid) {
+                                                        navController.navigate(SessionRoute)
+                                                    }
+                                                }
                                             )
                                         }
 
@@ -271,7 +411,10 @@ class MainActivity : ComponentActivity() {
                                                     },
                                                     onSelectExercise = { other ->
                                                         navController.navigate(ExerciseDetailRoute(other.slug))
-                                                    }
+                                                    },
+                                                    resolveMedia = vm::resolveMediaFile,
+                                                    onSaveExerciseMedia = vm::saveExerciseMedia,
+                                                    onDeleteExerciseMedia = vm::deleteExerciseMedia
                                                 )
                                             } else {
                                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -287,7 +430,11 @@ class MainActivity : ComponentActivity() {
                                                 onUpdateProfile = vm::updateProfile,
                                                 onAddProgressPhoto = vm::addProgressPhoto,
                                                 onAddGymPass = vm::addGymPass,
-                                                onDeleteGymPass = vm::deleteGymPass
+                                                onDeleteGymPass = vm::deleteGymPass,
+                                                resolveMediaAny = vm::resolveMediaFileAny,
+                                                onReplaceProgressPhoto = vm::replaceProgressPhoto,
+                                                onDeleteProgressPhoto = vm::deleteProgressPhoto,
+                                                onLogout = vm::logout
                                             )
                                         }
 
@@ -457,7 +604,13 @@ class MainActivity : ComponentActivity() {
                                                 onGenerateCsvExport = vm::generateCsvExport,
                                                 onImportJsonBackup = vm::importJsonBackup,
                                                 onWipeAllData = vm::wipeAllData,
-                                                onSetLanguage = vm::setAppLanguage
+                                                onSetLanguage = vm::setAppLanguage,
+                                                onLogout = vm::logout,
+                                                onUpdateCoachProfile = vm::updateCoachProfile,
+                                                onExportZipBackup = vm::exportZipBackup,
+                                                onInspectZipBackup = vm::inspectZipBackupUri,
+                                                onApplyZipBackup = vm::applyValidatedZipBackup,
+                                                onRemoveDemoData = vm::removeDemoData
                                             )
                                         }
                                     }
@@ -465,43 +618,52 @@ class MainActivity : ComponentActivity() {
                             }
 
                             if (isTopLevel && !useRail) {
-                                FloatingPillNavBar(
-                                    selectedIndex = selectedTopIndex,
-                                    onSelectTab = navigateTopTab,
-                                    onStartWorkoutClick = { showStartSheet = true },
-                                    modifier = Modifier.align(Alignment.BottomCenter)
-                                )
+                                if (isCoachRole) {
+                                    CoachFloatingPillNavBar(
+                                        selectedIndex = selectedTopIndex,
+                                        onSelectTab = navigateTopTab,
+                                        onQuickActionClick = { navigateTopTab(2) },
+                                        modifier = Modifier.align(Alignment.BottomCenter)
+                                    )
+                                } else {
+                                    FloatingPillNavBar(
+                                        selectedIndex = selectedTopIndex,
+                                        onSelectTab = navigateTopTab,
+                                        onStartWorkoutClick = { showStartSheet = true },
+                                        modifier = Modifier.align(Alignment.BottomCenter)
+                                    )
+                                }
                             }
                         }
                     }
-                }
-                }
-
-                if (showStartSheet) {
-                    StartWorkoutModalSheet(
-                        routines = state.routines,
-                        onDismiss = { showStartSheet = false },
-                        onPickExercises = {
-                            showStartSheet = false
-                            navController.navigate(PickExercisesRoute)
-                        },
-                        onChooseFocus = {
-                            showStartSheet = false
-                            navController.navigate(TrainRoute(initialTab = 0))
-                        },
-                        onStartRoutine = { routine ->
-                            showStartSheet = false
-                            vm.startWorkoutFromRoutine(routine) {
-                                navController.navigate(SessionRoute)
+                    if (showStartSheet) {
+                        StartWorkoutModalSheet(
+                            routines = state.routines,
+                            onDismiss = { showStartSheet = false },
+                            onPickExercises = {
+                                showStartSheet = false
+                                navController.navigate(PickExercisesRoute)
+                            },
+                            onChooseFocus = {
+                                showStartSheet = false
+                                navController.navigate(TrainRoute(initialTab = 0))
+                            },
+                            onStartRoutine = { routine ->
+                                showStartSheet = false
+                                vm.startWorkoutFromRoutine(routine) {
+                                    navController.navigate(SessionRoute)
+                                }
+                            },
+                            onStartFreestyle = {
+                                showStartSheet = false
+                                vm.startWorkoutFromMuscles(emptySet(), false) {
+                                    navController.navigate(SessionRoute)
+                                }
                             }
-                        },
-                        onStartFreestyle = {
-                            showStartSheet = false
-                            vm.startWorkoutFromMuscles(emptySet(), false) {
-                                navController.navigate(SessionRoute)
-                            }
-                        }
-                    )
+                        )
+                    }
+                    }
+                }
                 }
 
                 // Workout Summary & PR Celebration Dialog

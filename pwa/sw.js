@@ -1,4 +1,4 @@
-const CACHE_NAME = 'varzin-pwa-v3';
+const CACHE_NAME = 'varzin-pwa-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -6,6 +6,9 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './js/science-engine.js',
   './js/art-and-svg.js',
+  './js/zip-backup.js',
+  './js/db-repository.js',
+  './js/coach-ui.js',
   './js/screens-extra.js',
   './js/app.js',
   './data/exercises.json',

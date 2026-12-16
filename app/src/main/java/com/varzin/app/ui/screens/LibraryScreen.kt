@@ -1,7 +1,11 @@
 package com.varzin.app.ui.screens
 
 import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,11 +36,13 @@ import com.varzin.app.data.local.RoutineEntity
 import com.varzin.app.data.model.Difficulty
 import com.varzin.app.data.model.Equipment
 import com.varzin.app.data.model.ExerciseDefinition
+import com.varzin.app.data.model.MediaFolder
 import com.varzin.app.data.model.MuscleGroup
 import com.varzin.app.ui.components.*
 import com.varzin.app.ui.theme.EspressoInk
 import com.varzin.app.ui.theme.PeachAccent
 import com.varzin.app.ui.viewmodel.GymUiState
+import java.io.File
 import kotlinx.coroutines.delay
 
 @Composable
@@ -335,12 +341,24 @@ fun ExerciseDetailScreen(
     onSaveConfig: (String, Int, Boolean, String) -> Unit,
     onAddToRoutine: (RoutineEntity, String) -> Unit,
     onAddToActiveSession: (ExerciseDefinition) -> Unit,
-    onSelectExercise: (ExerciseDefinition) -> Unit
+    onSelectExercise: (ExerciseDefinition) -> Unit,
+    resolveMedia: (MediaFolder, String?) -> File? = { _, _ -> null },
+    onSaveExerciseMedia: (String, String) -> Unit = { _, _ -> },
+    onDeleteExerciseMedia: (String) -> Unit = {}
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val isFav = state.favoriteSlugs.contains(exercise.slug)
     val config = state.exerciseConfigs[exercise.slug] ?: ExerciseConfigEntity(exercise.slug, state.prefs.defaultRestSeconds, exercise.primaryMuscle == MuscleGroup.CARDIO, "")
+    val customMediaFile = remember(config.mediaId) { resolveMedia(MediaFolder.EXERCISES, config.mediaId) }
+    var showCustomMedia by remember(config.mediaId) { mutableStateOf(customMediaFile != null && customMediaFile.exists()) }
+
+    val exMediaPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+        uri?.let {
+            onSaveExerciseMedia(exercise.slug, it.toString())
+            showCustomMedia = true
+        }
+    }
 
     var howToExpanded by remember { mutableStateOf(true) }
     var similarExpanded by remember { mutableStateOf(false) }
@@ -414,14 +432,53 @@ fun ExerciseDetailScreen(
                     .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(24.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainer)
             ) {
-                ExerciseArtView(
-                    slug = exercise.slug,
-                    animate = true,
-                    containerColor = Color.Transparent,
+                if (showCustomMedia && customMediaFile != null && customMediaFile.exists()) {
+                    LocalMediaImage(
+                        file = customMediaFile,
+                        contentDescription = exercise.name,
+                        modifier = Modifier.fillMaxSize(),
+                        fallbackIcon = Icons.Rounded.FitnessCenter
+                    )
+                } else {
+                    ExerciseArtView(
+                        slug = exercise.slug,
+                        animate = true,
+                        containerColor = Color.Transparent,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(18.dp)
+                    )
+                }
+
+                Row(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(18.dp)
-                )
+                        .align(Alignment.BottomStart)
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CircleIconBtn(
+                        icon = Icons.Rounded.AddAPhoto,
+                        contentDescription = "Attach exercise photo",
+                        onClick = {
+                            exMediaPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }
+                    )
+                    if (customMediaFile != null && customMediaFile.exists()) {
+                        SmallPillButton(
+                            text = if (showCustomMedia) "3D Art" else "Photo",
+                            onClick = { showCustomMedia = !showCustomMedia }
+                        )
+                        CircleIconBtn(
+                            icon = Icons.Rounded.DeleteOutline,
+                            contentDescription = "Remove exercise photo",
+                            onClick = {
+                                onDeleteExerciseMedia(exercise.slug)
+                                showCustomMedia = false
+                            }
+                        )
+                    }
+                }
+
                 CircleIconBtn(
                     icon = Icons.Rounded.IosShare,
                     contentDescription = "Share exercise",

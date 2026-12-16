@@ -26,15 +26,23 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.varzin.app.data.model.AccountRole
+import com.varzin.app.data.model.BackupManifest
 import com.varzin.app.data.model.Equipment
 import com.varzin.app.data.model.ThemeMode
 import com.varzin.app.data.model.WeightUnit
+import com.varzin.app.data.storage.ZipInspectionResult
 import com.varzin.app.domain.science.AppLanguage
 import com.varzin.app.ui.components.CircleBackBtn
 import com.varzin.app.ui.components.GymCard
+import com.varzin.app.ui.components.formatStorageSize
 import com.varzin.app.ui.theme.PeachAccent
+import com.varzin.app.ui.theme.SageFresh
 import com.varzin.app.ui.viewmodel.GymUiState
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun SettingsScreen(
@@ -57,7 +65,13 @@ fun SettingsScreen(
     onGenerateCsvExport: suspend () -> String,
     onImportJsonBackup: (String) -> Unit,
     onWipeAllData: () -> Unit,
-    onSetLanguage: (AppLanguage) -> Unit
+    onSetLanguage: (AppLanguage) -> Unit,
+    onLogout: () -> Unit = {},
+    onUpdateCoachProfile: (String, String, String, String) -> Unit = { _, _, _, _ -> },
+    onExportZipBackup: suspend (Uri?) -> Result<BackupManifest> = { Result.failure(IllegalStateException()) },
+    onInspectZipBackup: (Uri) -> ZipInspectionResult = { ZipInspectionResult(false) },
+    onApplyZipBackup: (ZipInspectionResult) -> Unit = {},
+    onRemoveDemoData: () -> Unit = {}
 ) {
     BackHandler(onBack = onBack)
 
@@ -67,8 +81,29 @@ fun SettingsScreen(
     var expandedSection by remember { mutableStateOf<String?>(null) }
     var showCreatePlace by remember { mutableStateOf(false) }
     var showWipeConfirm by remember { mutableStateOf(false) }
+    var pendingZipInspection by remember { mutableStateOf<ZipInspectionResult?>(null) }
+    var showCoachProfileDialog by remember { mutableStateOf(false) }
     var exportMessage by remember { mutableStateOf<String?>(null) }
 
+    val zipExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                val res = onExportZipBackup(uri)
+                res.onSuccess { m -> exportMessage = "ZIP backup exported (${m.mediaCount} media files)" }
+                    .onFailure { err -> exportMessage = "ZIP backup failed: ${err.message}" }
+            }
+        }
+    }
+    val zipImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) {
+            val inspected = onInspectZipBackup(uri)
+            if (inspected.isValid) {
+                pendingZipInspection = inspected
+            } else {
+                exportMessage = inspected.errorMessage ?: "Invalid backup archive"
+            }
+        }
+    }
     val jsonExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri != null) {
             scope.launch {
@@ -139,6 +174,40 @@ fun SettingsScreen(
             item {
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Text(msg, modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.labelLarge, color = PeachAccent)
+                }
+            }
+        }
+
+        // Active Local Account & Role Card
+        state.currentAccount?.let { acc ->
+            item {
+                GymCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("LOCAL ACCOUNT (${acc.role.name})", style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = 1.sp)
+                                Text("${acc.displayName} (@${acc.username})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            }
+                            Surface(color = SageFresh.copy(alpha = 0.2f), shape = CircleShape) {
+                                Text("Offline", color = SageFresh, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (acc.role == AccountRole.COACH) {
+                                OutlinedButton(onClick = { showCoachProfileDialog = true }, modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)) {
+                                    Text("Edit Coach Profile")
+                                }
+                            }
+                            Button(
+                                onClick = onLogout,
+                                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("settings_logout_btn")
+                            ) {
+                                Icon(Icons.Rounded.SwitchAccount, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Switch / Logout")
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -288,24 +357,46 @@ fun SettingsScreen(
             }
         }
 
-        if (matches("beta", "recovery", "routes", "backup", "export", "csv", "json", "delete")) {
+        if (matches("beta", "recovery", "routes", "backup", "export", "csv", "json", "zip", "restore", "storage", "demo", "delete")) {
             item {
                 SettingsRowCard(
-                    icon = Icons.Rounded.Science,
-                    title = "Beta & Backup",
+                    icon = Icons.Rounded.FolderZip,
+                    title = "ZIP Backup, Restore & Storage",
                     expanded = expandedSection == "beta" || search.isNotBlank(),
                     onToggle = { expandedSection = if (expandedSection == "beta") null else "beta" }
                 ) {
-                    Text("Recovery & Routes are included on your Home dashboard. All workout logs and nutrition stay strictly offline.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val lastBackupText = state.appMeta.lastBackupAt?.let {
+                        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).format(Date(it))
+                    } ?: "Never"
+                    Text(
+                        "Status: ${state.appMeta.lastBackupStatus}\nLast Backup: $lastBackupText\nStorage Used: ${formatStorageSize(state.storageUsage.totalBytes)} (JSON ${formatStorageSize(state.storageUsage.dataBytes)} · Media ${formatStorageSize(state.storageUsage.mediaBytes)} across ${state.storageUsage.mediaFileCount} files)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = { zipExportLauncher.launch("varzin_backup_${System.currentTimeMillis()}.zip") },
+                        colors = ButtonDefaults.buttonColors(containerColor = PeachAccent, contentColor = Color(0xFF0E0E0E)),
+                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("export_zip_button")
+                    ) { Text("Export Full ZIP Backup (JSON + Media)") }
+                    OutlinedButton(
+                        onClick = { zipImportLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
+                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("import_zip_button")
+                    ) { Text("Restore from ZIP Backup") }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { jsonExportLauncher.launch("varzin_backup.json") }, modifier = Modifier.weight(1f).testTag("export_json_button")) { Text("Export JSON") }
                         OutlinedButton(onClick = { csvExportLauncher.launch("varzin_workouts.csv") }, modifier = Modifier.weight(1f).testTag("export_csv_button")) { Text("Export CSV") }
                     }
-                    OutlinedButton(onClick = { jsonImportLauncher.launch(arrayOf("application/json")) }, modifier = Modifier.fillMaxWidth()) { Text("Import JSON Backup") }
+                    OutlinedButton(onClick = { jsonImportLauncher.launch(arrayOf("application/json")) }, modifier = Modifier.fillMaxWidth()) { Text("Import Legacy JSON") }
+                    if (state.hasDemoData) {
+                        OutlinedButton(
+                            onClick = onRemoveDemoData,
+                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("remove_demo_button")
+                        ) { Text("Remove Seeded Demo Data") }
+                    }
                     Button(
                         onClick = { showWipeConfirm = true },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                        modifier = Modifier.fillMaxWidth().testTag("wipe_data_button")
+                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("wipe_data_button")
                     ) { Text("Delete all local data") }
                 }
             }
@@ -346,7 +437,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showWipeConfirm = false },
             title = { Text("Delete Everything?") },
-            text = { Text("All workouts, routines, metrics, nutrition, and recovery logs will be permanently erased.") },
+            text = { Text("All workouts, routines, clients, programs, media, and recovery logs will be permanently erased.") },
             confirmButton = {
                 Button(colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error), onClick = {
                     onWipeAllData()
@@ -354,6 +445,53 @@ fun SettingsScreen(
                 }) { Text("Delete All") }
             },
             dismissButton = { TextButton(onClick = { showWipeConfirm = false }) { Text("Cancel") } }
+        )
+    }
+
+    pendingZipInspection?.let { inspected ->
+        val m = inspected.manifest
+        AlertDialog(
+            onDismissRequest = { pendingZipInspection = null },
+            title = { Text("Replace Data with Backup?") },
+            text = {
+                Text(
+                    "Archive validated (schema v${m?.schemaVersion}, ${inspected.jsonFiles.size} JSON files, ${inspected.mediaFiles.size} media files, created ${m?.createdAt?.let { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).format(Date(it)) }}). Restoring will replace all current device data."
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onApplyZipBackup(inspected)
+                    pendingZipInspection = null
+                }) { Text("Restore Backup") }
+            },
+            dismissButton = { TextButton(onClick = { pendingZipInspection = null }) { Text("Cancel") } }
+        )
+    }
+
+    if (showCoachProfileDialog) {
+        val cp = state.currentCoachProfile
+        var dName by remember { mutableStateOf(cp?.displayName ?: "") }
+        var spec by remember { mutableStateOf(cp?.specialty ?: "") }
+        var bio by remember { mutableStateOf(cp?.bio ?: "") }
+        var certs by remember { mutableStateOf(cp?.certifications ?: "") }
+        AlertDialog(
+            onDismissRequest = { showCoachProfileDialog = false },
+            title = { Text("Edit Coach Profile") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = dName, onValueChange = { dName = it }, label = { Text("Display Name") }, singleLine = true)
+                    OutlinedTextField(value = spec, onValueChange = { spec = it }, label = { Text("Specialty") }, singleLine = true)
+                    OutlinedTextField(value = certs, onValueChange = { certs = it }, label = { Text("Certifications") }, singleLine = true)
+                    OutlinedTextField(value = bio, onValueChange = { bio = it }, label = { Text("Bio") }, minLines = 2)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onUpdateCoachProfile(dName, spec, bio, certs)
+                    showCoachProfileDialog = false
+                }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { showCoachProfileDialog = false }) { Text("Cancel") } }
         )
     }
 }

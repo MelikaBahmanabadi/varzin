@@ -3,6 +3,7 @@ package com.varzin.app.ui.viewmodel
 import android.app.Application
 import android.content.Context
 import android.media.MediaPlayer
+import android.net.Uri
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -14,6 +15,7 @@ import com.varzin.app.data.local.*
 import com.varzin.app.data.model.*
 import com.varzin.app.data.preferences.UserPreferences
 import com.varzin.app.data.repository.GymRepository
+import com.varzin.app.data.storage.ZipInspectionResult
 import com.varzin.app.domain.audit.DecisionAuditEngine
 import com.varzin.app.domain.audit.DecisionTraceEntry
 import com.varzin.app.domain.nutrition.*
@@ -23,6 +25,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.Calendar
 import kotlin.math.*
 
@@ -62,6 +65,15 @@ data class SmartCoachState(
 )
 
 data class GymUiState(
+    val currentAccount: LocalAccount? = null,
+    val accounts: List<LocalAccount> = emptyList(),
+    val coachProfiles: List<CoachProfile> = emptyList(),
+    val clients: List<ClientRecord> = emptyList(),
+    val programs: List<WorkoutProgram> = emptyList(),
+    val assignments: List<ProgramAssignment> = emptyList(),
+    val coachNotes: List<CoachNote> = emptyList(),
+    val appMeta: AppMetaState = AppMetaState(),
+    val storageUsage: StorageUsageInfo = StorageUsageInfo(),
     val prefs: UserPreferences = UserPreferences(),
     val sessions: List<WorkoutSessionFull> = emptyList(),
     val activeSession: WorkoutSessionFull? = null,
@@ -87,6 +99,16 @@ data class GymUiState(
     val coach: SmartCoachState = SmartCoachState()
 ) {
     val activePlace: PlaceEntity? get() = places.firstOrNull { it.isActive } ?: places.firstOrNull()
+    val currentCoachProfile: CoachProfile?
+        get() = currentAccount?.let { acc ->
+            coachProfiles.firstOrNull { it.accountId == acc.id || it.id == acc.linkedProfileId }
+        } ?: coachProfiles.firstOrNull()
+    val currentClientRecord: ClientRecord?
+        get() = currentAccount?.let { acc ->
+            clients.firstOrNull { it.accountId == acc.id || it.id == acc.linkedProfileId }
+        }
+    val hasDemoData: Boolean
+        get() = accounts.any { it.isDemo } || clients.any { it.isDemo } || programs.any { it.isDemo }
 }
 
 class GymViewModel(application: Application) : AndroidViewModel(application) {
@@ -157,13 +179,46 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         CoachBundle(assessments, recipes)
     }
 
-    val uiState: StateFlow<GymUiState> = combine(
+    private val roleBaseFlow = combine(
+        repo.currentAccount,
+        repo.accounts,
+        repo.coachProfiles,
+        repo.clients,
+        repo.programs
+    ) { cur, accs, profiles, clients, progs ->
+        RoleBaseBundle(cur, accs, profiles, clients, progs)
+    }
+
+    private val roleExtraFlow = combine(
+        repo.assignments,
+        repo.coachNotes,
+        repo.appMeta,
+        repo.storageUsage
+    ) { asgn, notes, meta, storage ->
+        RoleExtraBundle(asgn, notes, meta, storage)
+    }
+
+    private val athleteMergedFlow = combine(
         coreFlow,
         secondaryFlow,
         nutritionFlow,
         extrasFlow,
         coachFlow
     ) { core, sec, nut, ext, coachData ->
+        AthleteMergedBundle(core, sec, nut, ext, coachData)
+    }
+
+    val uiState: StateFlow<GymUiState> = combine(
+        athleteMergedFlow,
+        roleBaseFlow,
+        roleExtraFlow
+    ) { athlete, roleBase, roleExtra ->
+        val core = athlete.core
+        val sec = athlete.sec
+        val nut = athlete.nut
+        val ext = athlete.ext
+        val coachData = athlete.coachData
+
         val completed = core.sessions.filter { it.session.finishedAt != null }
         val weekStart = Calendar.getInstance().apply {
             firstDayOfWeek = Calendar.MONDAY
@@ -196,6 +251,15 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         )
 
         GymUiState(
+            currentAccount = roleBase.currentAccount,
+            accounts = roleBase.accounts,
+            coachProfiles = roleBase.coachProfiles,
+            clients = roleBase.clients,
+            programs = roleBase.programs,
+            assignments = roleExtra.assignments,
+            coachNotes = roleExtra.coachNotes,
+            appMeta = roleExtra.appMeta,
+            storageUsage = roleExtra.storageUsage,
             prefs = core.prefs,
             sessions = core.sessions,
             activeSession = core.active,
@@ -1101,15 +1165,175 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repo.deleteGymPass(id) }
     }
 
-    fun addProgressPhoto(uriString: String) {
+    fun addProgressPhoto(uriString: String, note: String = "", clientId: String? = null) {
         viewModelScope.launch {
-            repo.addProgressPhoto(uriString)
-            _statusBanner.value = "Progress photo saved"
+            repo.addProgressPhoto(uriString, note, clientId)
+            _statusBanner.value = "Progress photo saved to private storage"
+        }
+    }
+
+    fun replaceProgressPhoto(photoId: Long, newUriString: String) {
+        viewModelScope.launch {
+            repo.replaceProgressPhoto(photoId, newUriString)
+            _statusBanner.value = "Progress photo replaced"
         }
     }
 
     fun deleteProgressPhoto(id: Long) {
         viewModelScope.launch { repo.deleteProgressPhoto(id) }
+    }
+
+    fun saveExerciseMedia(slug: String, uriString: String) {
+        viewModelScope.launch {
+            val ref = repo.saveExerciseMedia(slug, uriString)
+            _statusBanner.value = if (ref != null) "Exercise media saved locally" else "Could not save media"
+        }
+    }
+
+    fun deleteExerciseMedia(slug: String) {
+        viewModelScope.launch {
+            repo.deleteExerciseMedia(slug)
+            _statusBanner.value = "Exercise media removed"
+        }
+    }
+
+    fun resolveMediaFile(folder: MediaFolder, mediaId: String?): File? = repo.resolveMediaFile(folder, mediaId)
+    fun resolveMediaFileAny(pathOrId: String?): File? = repo.resolveMediaFileAny(pathOrId)
+
+    // ---- Auth & Dual Role Actions ----
+
+    fun registerAccount(
+        displayName: String,
+        username: String,
+        password: String,
+        role: AccountRole,
+        specialtyOrGoal: String,
+        onError: (String) -> Unit
+    ) {
+        val res = repo.registerLocalAccount(displayName, username, password, role, specialtyOrGoal)
+        res.onSuccess { acc ->
+            viewModelScope.launch { repo.prefs.setProfile(acc.displayName, acc.username, 75, 175) }
+            _statusBanner.value = "Welcome, ${acc.displayName}!"
+        }.onFailure { err ->
+            onError(err.message ?: "Registration failed")
+        }
+    }
+
+    fun loginAccount(username: String, password: String, onError: (String) -> Unit) {
+        val res = repo.loginLocalAccount(username, password)
+        res.onSuccess { acc ->
+            _statusBanner.value = "Signed in as ${acc.displayName}"
+        }.onFailure { err ->
+            onError(err.message ?: "Invalid credentials")
+        }
+    }
+
+    fun quickLoginAccount(accountId: String) {
+        if (repo.loginWithAccountId(accountId)) {
+            _statusBanner.value = "Switched local account"
+        }
+    }
+
+    fun logout() {
+        repo.logout()
+        _statusBanner.value = "Signed out"
+    }
+
+    // ---- Coach Workspace Actions ----
+
+    fun updateCoachProfile(displayName: String, specialty: String, bio: String, certifications: String) {
+        repo.updateCoachProfile(displayName, specialty, bio, certifications)
+        _statusBanner.value = "Coach profile updated"
+    }
+
+    fun saveClient(client: ClientRecord) {
+        repo.saveClient(client)
+        _statusBanner.value = "Client saved"
+    }
+
+    fun deleteClient(clientId: String) {
+        repo.deleteClient(clientId)
+        _statusBanner.value = "Client removed"
+    }
+
+    fun updateClientAvatar(clientId: String, uriString: String) {
+        viewModelScope.launch {
+            val ref = repo.updateClientAvatar(clientId, uriString)
+            _statusBanner.value = if (ref != null) "Client photo saved" else "Failed to save photo"
+        }
+    }
+
+    fun deleteClientAvatar(clientId: String) {
+        repo.deleteClientAvatar(clientId)
+        _statusBanner.value = "Client photo removed"
+    }
+
+    fun saveProgram(program: WorkoutProgram) {
+        repo.saveProgram(program)
+        _statusBanner.value = "Program saved"
+    }
+
+    fun deleteProgram(programId: String) {
+        repo.deleteProgram(programId)
+        _statusBanner.value = "Program deleted"
+    }
+
+    fun assignProgram(programId: String, clientId: String, notes: String) {
+        repo.assignProgram(programId, clientId, notes)
+        _statusBanner.value = "Program assigned to client"
+    }
+
+    fun updateAssignmentStatus(assignmentId: String, status: AssignmentStatus) {
+        repo.updateAssignmentStatus(assignmentId, status)
+    }
+
+    fun deleteAssignment(assignmentId: String) {
+        repo.deleteAssignment(assignmentId)
+    }
+
+    fun saveCoachNote(note: CoachNote) {
+        repo.saveCoachNote(note)
+        _statusBanner.value = "Note saved"
+    }
+
+    fun deleteCoachNote(noteId: String) {
+        repo.deleteCoachNote(noteId)
+    }
+
+    fun scheduleClientSession(clientId: String, title: String, exerciseSlugs: List<String>, scheduledForMs: Long) {
+        repo.scheduleClientSession(clientId, title, exerciseSlugs, scheduledForMs)
+        _statusBanner.value = "Session scheduled"
+    }
+
+    fun logClientMeasurement(clientId: String, weightKg: Double?, bodyFatPct: Double?, waistCm: Double?, notes: String) {
+        viewModelScope.launch {
+            repo.saveBodyMetric(
+                BodyMetricEntity(
+                    clientId = clientId,
+                    weightKg = weightKg,
+                    bodyFatPct = bodyFatPct,
+                    waistCm = waistCm,
+                    notes = notes
+                )
+            )
+            _statusBanner.value = "Measurement logged"
+        }
+    }
+
+    fun startSessionFromProgramDay(program: WorkoutProgram, day: WorkoutDay, clientId: String? = null, onStarted: (Long) -> Unit) {
+        viewModelScope.launch {
+            val id = repo.startSessionFromProgramDay(program, day, clientId)
+            _sessionPaused.value = false
+            onStarted(id)
+        }
+    }
+
+    fun startScheduledSession(sessionId: Long, onStarted: (Long) -> Unit) {
+        viewModelScope.launch {
+            repo.startScheduledSession(sessionId)
+            _sessionPaused.value = false
+            onStarted(sessionId)
+        }
     }
 
     fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { repo.prefs.setThemeMode(mode) }
@@ -1126,6 +1350,20 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     fun updateProfile(name: String, username: String, weightKg: Int, heightCm: Int) =
         viewModelScope.launch { repo.prefs.setProfile(name, username, weightKg, heightCm) }
 
+    suspend fun exportZipBackup(destinationUri: Uri? = null): Result<BackupManifest> {
+        val res = repo.exportZipBackup(destinationUri)
+        res.onSuccess { m -> _statusBanner.value = "ZIP backup created (${m.mediaCount} media)" }
+            .onFailure { err -> _statusBanner.value = "Backup failed: ${err.message}" }
+        return res
+    }
+
+    fun inspectZipBackupUri(uri: Uri): ZipInspectionResult = repo.inspectZipBackupUri(uri)
+
+    fun applyValidatedZipBackup(inspection: ZipInspectionResult) {
+        val ok = repo.applyValidatedZipBackup(inspection)
+        _statusBanner.value = if (ok) "Backup archive restored" else "Restore failed"
+    }
+
     suspend fun generateJsonBackup(): String = repo.exportJsonBackup()
     suspend fun generateCsvExport(): String = repo.exportCsv()
 
@@ -1134,6 +1372,11 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
             val ok = repo.importJsonBackup(raw)
             _statusBanner.value = if (ok) "Backup restored successfully" else "Invalid backup file"
         }
+    }
+
+    fun removeDemoData() {
+        repo.removeDemoData()
+        _statusBanner.value = "Demo data removed"
     }
 
     fun wipeAllData() {
@@ -1185,5 +1428,28 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     private data class CoachBundle(
         val assessments: List<FitnessAssessmentEntity>,
         val recipes: List<CustomRecipeEntity>
+    )
+
+    private data class RoleBaseBundle(
+        val currentAccount: LocalAccount?,
+        val accounts: List<LocalAccount>,
+        val coachProfiles: List<CoachProfile>,
+        val clients: List<ClientRecord>,
+        val programs: List<WorkoutProgram>
+    )
+
+    private data class RoleExtraBundle(
+        val assignments: List<ProgramAssignment>,
+        val coachNotes: List<CoachNote>,
+        val appMeta: AppMetaState,
+        val storageUsage: StorageUsageInfo
+    )
+
+    private data class AthleteMergedBundle(
+        val core: CoreBundle,
+        val sec: SecondaryBundle,
+        val nut: NutritionAndExBundle,
+        val ext: ExtrasBundle,
+        val coachData: CoachBundle
     )
 }

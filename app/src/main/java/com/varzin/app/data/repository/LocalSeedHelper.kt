@@ -1,0 +1,290 @@
+package com.varzin.app.data.repository
+
+import com.varzin.app.data.local.*
+import com.varzin.app.data.model.*
+import com.varzin.app.data.storage.AtomicJsonStore
+
+object LocalSeedHelper {
+    const val DEMO_COACH_ACCOUNT_ID = "acc_demo_coach"
+    const val DEMO_USER_ACCOUNT_ID = "acc_demo_user"
+    const val DEMO_COACH_PROFILE_ID = "coach_demo"
+    const val DEMO_CLIENT_1_ID = "cli_demo_athlete"
+    const val DEMO_CLIENT_2_ID = "cli_demo_sara"
+
+    fun demoAccounts(now: Long): List<LocalAccount> {
+        val coachSalt = "demo_coach_salt_v1"
+        val userSalt = "demo_user_salt_v1"
+        return listOf(
+            LocalAccount(
+                id = DEMO_COACH_ACCOUNT_ID,
+                username = "coach",
+                displayName = "Coach Arman",
+                passwordHash = AtomicJsonStore.hashPassword("coach123", coachSalt),
+                salt = coachSalt,
+                role = AccountRole.COACH,
+                linkedProfileId = DEMO_COACH_PROFILE_ID,
+                specialtyOrGoal = "Hypertrophy & Strength Coaching",
+                isDemo = true,
+                createdAt = now,
+                updatedAt = now
+            ),
+            LocalAccount(
+                id = DEMO_USER_ACCOUNT_ID,
+                username = "athlete",
+                displayName = "Melika Athlete",
+                passwordHash = AtomicJsonStore.hashPassword("user123", userSalt),
+                salt = userSalt,
+                role = AccountRole.USER,
+                linkedProfileId = DEMO_CLIENT_1_ID,
+                specialtyOrGoal = "RECOMPOSITION",
+                isDemo = true,
+                createdAt = now,
+                updatedAt = now
+            )
+        )
+    }
+
+    fun demoCoachProfiles(now: Long): List<CoachProfile> = listOf(
+        CoachProfile(
+            id = DEMO_COACH_PROFILE_ID,
+            accountId = DEMO_COACH_ACCOUNT_ID,
+            displayName = "Coach Arman",
+            specialty = "Hypertrophy & Athletic Performance",
+            bio = "Evidence-based strength coaching, progressive overload programming, and macro periodization.",
+            certifications = "CSCS · ISSN-SNS",
+            createdAt = now,
+            updatedAt = now
+        )
+    )
+
+    fun demoClients(now: Long): List<ClientRecord> = listOf(
+        ClientRecord(
+            id = DEMO_CLIENT_1_ID,
+            coachId = DEMO_COACH_PROFILE_ID,
+            accountId = DEMO_USER_ACCOUNT_ID,
+            displayName = "Melika Athlete",
+            email = "melika@varzin.local",
+            phone = "",
+            goal = "RECOMPOSITION",
+            experienceLevel = "INTERMEDIATE",
+            weightKg = 64.0,
+            heightCm = 168.0,
+            bodyFatPct = 21.0,
+            status = ClientStatus.ACTIVE,
+            isDemo = true,
+            createdAt = now,
+            updatedAt = now
+        ),
+        ClientRecord(
+            id = DEMO_CLIENT_2_ID,
+            coachId = DEMO_COACH_PROFILE_ID,
+            accountId = null,
+            displayName = "Sara Karimi",
+            email = "sara@varzin.local",
+            phone = "",
+            goal = "STRENGTH",
+            experienceLevel = "BEGINNER",
+            weightKg = 58.5,
+            heightCm = 163.0,
+            bodyFatPct = 24.0,
+            status = ClientStatus.ACTIVE,
+            isDemo = true,
+            createdAt = now,
+            updatedAt = now
+        )
+    )
+
+    fun demoPrograms(now: Long): List<WorkoutProgram> = listOf(
+        WorkoutProgram(
+            id = "prog_demo_upper_lower",
+            coachId = DEMO_COACH_PROFILE_ID,
+            name = "Varzin 4-Day Upper / Lower",
+            description = "Structured progressive overload split balancing compound strength & hypertrophy.",
+            goal = "HYPERTROPHY",
+            weeksCount = 6,
+            isDemo = true,
+            days = listOf(
+                WorkoutDay(
+                    id = "day_demo_1",
+                    programId = "prog_demo_upper_lower",
+                    dayNumber = 1,
+                    title = "Upper Power & Back",
+                    focusMuscles = listOf("CHEST", "BACK", "SHOULDERS"),
+                    exercises = listOf(
+                        WorkoutExerciseItem(
+                            id = "wex_d1_1",
+                            dayId = "day_demo_1",
+                            exerciseSlug = "barbell-bench-press",
+                            exerciseName = "Barbell Bench Press",
+                            orderIndex = 0,
+                            restSeconds = 120,
+                            notes = "2-sec eccentric, controlled pause",
+                            sets = (1..3).map {
+                                ExerciseSetTarget("set_d1_1_$it", "wex_d1_1", it, "NORMAL", 8, 50.0, 8f, now, now)
+                            },
+                            createdAt = now,
+                            updatedAt = now
+                        ),
+                        WorkoutExerciseItem(
+                            id = "wex_d1_2",
+                            dayId = "day_demo_1",
+                            exerciseSlug = "barbell-bent-over-row",
+                            exerciseName = "Barbell Bent Over Row",
+                            orderIndex = 1,
+                            restSeconds = 90,
+                            sets = (1..3).map {
+                                ExerciseSetTarget("set_d1_2_$it", "wex_d1_2", it, "NORMAL", 10, 45.0, 8f, now, now)
+                            },
+                            createdAt = now,
+                            updatedAt = now
+                        ),
+                        WorkoutExerciseItem(
+                            id = "wex_d1_3",
+                            dayId = "day_demo_1",
+                            exerciseSlug = "lateral-raise",
+                            exerciseName = "Lateral Raise",
+                            orderIndex = 2,
+                            restSeconds = 60,
+                            sets = (1..3).map {
+                                ExerciseSetTarget("set_d1_3_$it", "wex_d1_3", it, "NORMAL", 15, 8.0, 8.5f, now, now)
+                            },
+                            createdAt = now,
+                            updatedAt = now
+                        )
+                    ),
+                    createdAt = now,
+                    updatedAt = now
+                ),
+                WorkoutDay(
+                    id = "day_demo_2",
+                    programId = "prog_demo_upper_lower",
+                    dayNumber = 2,
+                    title = "Lower Squat & Posterior",
+                    focusMuscles = listOf("QUADS", "HAMSTRINGS", "GLUTES"),
+                    exercises = listOf(
+                        WorkoutExerciseItem(
+                            id = "wex_d2_1",
+                            dayId = "day_demo_2",
+                            exerciseSlug = "squat",
+                            exerciseName = "Squat",
+                            orderIndex = 0,
+                            restSeconds = 150,
+                            sets = (1..3).map {
+                                ExerciseSetTarget("set_d2_1_$it", "wex_d2_1", it, "NORMAL", 6, 70.0, 8f, now, now)
+                            },
+                            createdAt = now,
+                            updatedAt = now
+                        ),
+                        WorkoutExerciseItem(
+                            id = "wex_d2_2",
+                            dayId = "day_demo_2",
+                            exerciseSlug = "romanian-deadlift",
+                            exerciseName = "Romanian Deadlift",
+                            orderIndex = 1,
+                            restSeconds = 120,
+                            sets = (1..3).map {
+                                ExerciseSetTarget("set_d2_2_$it", "wex_d2_2", it, "NORMAL", 10, 60.0, 8f, now, now)
+                            },
+                            createdAt = now,
+                            updatedAt = now
+                        )
+                    ),
+                    createdAt = now,
+                    updatedAt = now
+                )
+            ),
+            createdAt = now,
+            updatedAt = now
+        )
+    )
+
+    fun demoAssignments(now: Long): List<ProgramAssignment> = listOf(
+        ProgramAssignment(
+            id = "asgn_demo_1",
+            programId = "prog_demo_upper_lower",
+            coachId = DEMO_COACH_PROFILE_ID,
+            clientId = DEMO_CLIENT_1_ID,
+            startDate = now,
+            status = AssignmentStatus.ACTIVE,
+            notes = "Focus on clean tempo and add +2.5kg once all sets reach top rep target.",
+            createdAt = now,
+            updatedAt = now
+        )
+    )
+
+    fun demoNotes(now: Long): List<CoachNote> = listOf(
+        CoachNote(
+            id = "note_demo_1",
+            coachId = DEMO_COACH_PROFILE_ID,
+            clientId = DEMO_CLIENT_1_ID,
+            title = "Week 1 Technique Cue",
+            content = "Keep ribcage stacked over pelvis during overhead press and pause 1s at bottom of bench press.",
+            pinned = true,
+            createdAt = now,
+            updatedAt = now
+        ),
+        CoachNote(
+            id = "note_demo_2",
+            coachId = DEMO_COACH_PROFILE_ID,
+            clientId = DEMO_CLIENT_2_ID,
+            title = "Goblet Squat Progression",
+            content = "Great depth improvement. Ready to transition to front-foot elevated split squats next week.",
+            pinned = false,
+            createdAt = now,
+            updatedAt = now
+        )
+    )
+
+    fun defaultPlaces(): List<PlaceEntity> {
+        val allEquip = Equipment.entries.joinToString(",") { it.name }
+        return listOf(
+            PlaceEntity(id = 1L, name = "Commercial Gym", equipmentCsv = allEquip, isActive = true),
+            PlaceEntity(
+                id = 2L,
+                name = "Home Gym",
+                equipmentCsv = listOf(Equipment.DUMBBELL, Equipment.KETTLEBELL, Equipment.BAND, Equipment.BODYWEIGHT).joinToString(",") { it.name },
+                isActive = false
+            ),
+            PlaceEntity(
+                id = 3L,
+                name = "Bodyweight & Rings",
+                equipmentCsv = listOf(Equipment.BODYWEIGHT, Equipment.RINGS, Equipment.BAND).joinToString(",") { it.name },
+                isActive = false
+            )
+        )
+    }
+
+    fun defaultRoutines(): List<RoutineEntity> = listOf(
+        RoutineEntity(
+            id = 10L,
+            name = "Pull Day",
+            description = "Vertical pulling, heavy rows, rear delts, and arm flexion",
+            scheduledDaysCsv = "1,4",
+            exerciseSlugsCsv = "pull-up,barbell-bent-over-row,lat-pulldown,face-pull,barbell-curl",
+            defaultRestSeconds = 90
+        ),
+        RoutineEntity(
+            id = 11L,
+            name = "Push Day",
+            description = "Heavy horizontal press, incline volume, lateral & triceps isolation",
+            scheduledDaysCsv = "2,5",
+            exerciseSlugsCsv = "barbell-bench-press,dumbbell-incline-bench-press,overhead-press,lateral-raise,tricep-pushdown",
+            defaultRestSeconds = 120
+        ),
+        RoutineEntity(
+            id = 12L,
+            name = "Leg Day",
+            description = "Squat pattern, hinge pattern, unilateral drive, and calves",
+            scheduledDaysCsv = "3,6",
+            exerciseSlugsCsv = "squat,romanian-deadlift,bulgarian-split-squat,leg-curl,standing-calf-raise",
+            defaultRestSeconds = 120
+        )
+    )
+
+    fun defaultSupplements(): List<SupplementEntity> = listOf(
+        SupplementEntity(id = 20L, name = "Creatine", dose = "5g daily", stockCount = 60),
+        SupplementEntity(id = 21L, name = "Vitamin D", dose = "2000 IU", stockCount = 90),
+        SupplementEntity(id = 22L, name = "Omega-3", dose = "2 capsules", stockCount = 45),
+        SupplementEntity(id = 23L, name = "Magnesium", dose = "400mg evening", stockCount = 50)
+    )
+}
