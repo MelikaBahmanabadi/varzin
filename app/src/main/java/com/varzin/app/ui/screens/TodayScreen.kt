@@ -440,7 +440,7 @@ fun TodayScreen(
                             Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 ExerciseArtView(
                                     slug = ex.slug,
-                                    animate = false,
+                                    animate = true,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(112.dp)

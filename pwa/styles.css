@@ -30,6 +30,8 @@
   --water: #6BB5E8;
   --beta-bg: #281F36;
   --beta-ink: #BA96F0;
+  --art-ink: #EFE6DD;
+  --art-bg: #1E1C1B;
   --radius-card: 22px;
   --radius-pill: 999px;
   --safe-top: env(safe-area-inset-top, 12px);
@@ -53,6 +55,8 @@ html[data-theme="light"] {
   --water: #2A7BB8;
   --beta-bg: #EFE7FA;
   --beta-ink: #6D3EA8;
+  --art-ink: #27211C;
+  --art-bg: #EAE2D9;
 }
 
 * {
@@ -355,16 +359,20 @@ body.snow-on .card::before {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 14px;
-  background: var(--card-elevated);
+  background: radial-gradient(circle at 50% 35%, rgba(217, 161, 132, 0.14), transparent 72%), var(--art-bg);
   border: 1px solid var(--border);
+  color: var(--art-ink);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  padding: 5px;
 }
-.ex-art-box svg {
-  width: 86%;
-  height: 86%;
+.ex-art-box svg,
+.ex-detail-hero svg {
+  width: 90%;
+  height: 90%;
+  display: block;
 }
 
 /* Activity heatmap (16 weeks x 7 days) */
@@ -1043,6 +1051,31 @@ html[data-theme="light"] .bottom-nav {
   max-width: 240px;
   aspect-ratio: 1;
   margin: 0 auto;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 35%, rgba(217, 161, 132, 0.16), transparent 74%), var(--art-bg);
+  border: 1px solid var(--border);
+  color: var(--art-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.ex-frame-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ex-frame-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.ex-frame-dots span.active {
+  background: var(--peach);
+  transform: scale(1.25);
 }
 .ex-3col {
   display: grid;

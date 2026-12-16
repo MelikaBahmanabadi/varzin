@@ -1,4 +1,4 @@
-const CACHE_NAME = 'varzin-pwa-v2';
+const CACHE_NAME = 'varzin-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const APP_SHELL = [
   './data/exercises.json',
   './data/featured-art.json',
   './data/art-all.json.gz',
+  './data/art-vb.json',
   './data/foods.json',
   './fonts/nunito.ttf',
   './fonts/nunito_extrabold.ttf',

@@ -17,8 +17,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
@@ -30,8 +32,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
- * Renders animated 2-3 frame 512x512 SVG path data from assets/art/<slug>.txt
- * for Varzin's exercise art system.
+ * Renders animated 2-3 frame SVG path data from assets/art/<slug>.txt
+ * with EvenOdd winding and union-bounds auto-fitting for Varzin's exercise art system.
  */
 @Composable
 fun ExerciseArtView(
@@ -43,20 +45,39 @@ fun ExerciseArtView(
 ) {
     val context = LocalContext.current
     var paths by remember(slug) { mutableStateOf<List<Path>>(emptyList()) }
+    var unionBounds by remember(slug) { mutableStateOf(Rect(0f, 0f, 512f, 512f)) }
     var frameIndex by remember(slug) { mutableIntStateOf(0) }
 
     LaunchedEffect(slug) {
-        paths = withContext(Dispatchers.IO) {
+        val loaded = withContext(Dispatchers.IO) {
             runCatching {
                 context.assets.open("art/$slug.txt").bufferedReader().useLines { lines ->
                     lines.map { it.trim() }
                         .filter { it.isNotEmpty() }
                         .map { pathData ->
-                            PathParser().parsePathString(pathData).toPath()
+                            PathParser().parsePathString(pathData).toPath().apply {
+                                fillType = PathFillType.EvenOdd
+                            }
                         }
                         .toList()
                 }
             }.getOrDefault(emptyList())
+        }
+        paths = loaded
+        unionBounds = if (loaded.isEmpty()) {
+            Rect(0f, 0f, 512f, 512f)
+        } else {
+            val rects = loaded.map { it.getBounds() }
+            val minX = rects.minOf { it.left }
+            val minY = rects.minOf { it.top }
+            val maxX = rects.maxOf { it.right }
+            val maxY = rects.maxOf { it.bottom }
+            val w = (maxX - minX).coerceAtLeast(1f)
+            val h = (maxY - minY).coerceAtLeast(1f)
+            val side = maxOf(w, h) * 1.14f
+            val cx = (minX + maxX) / 2f
+            val cy = (minY + maxY) / 2f
+            Rect(cx - side / 2f, cy - side / 2f, cx + side / 2f, cy + side / 2f)
         }
         frameIndex = 0
     }
@@ -64,7 +85,7 @@ fun ExerciseArtView(
     LaunchedEffect(paths, animate) {
         if (animate && paths.size > 1) {
             while (true) {
-                delay(750L)
+                delay(650L)
                 frameIndex = (frameIndex + 1) % paths.size
             }
         }
@@ -86,13 +107,16 @@ fun ExerciseArtView(
             )
         } else {
             val currentPath = paths[frameIndex.coerceIn(0, paths.lastIndex)]
+            val vbSide = maxOf(unionBounds.width, unionBounds.height).coerceAtLeast(1f)
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val scaleFactor = minOf(size.width, size.height) / 512f
-                val dx = (size.width - 512f * scaleFactor) / 2f
-                val dy = (size.height - 512f * scaleFactor) / 2f
+                val scaleFactor = minOf(size.width, size.height) / vbSide
+                val dx = (size.width - vbSide * scaleFactor) / 2f
+                val dy = (size.height - vbSide * scaleFactor) / 2f
                 scale(scaleX = scaleFactor, scaleY = scaleFactor, pivot = androidx.compose.ui.geometry.Offset.Zero) {
-                    // Translate manually via drawContext
-                    drawContext.transform.translate(dx / scaleFactor, dy / scaleFactor)
+                    drawContext.transform.translate(
+                        dx / scaleFactor - unionBounds.left,
+                        dy / scaleFactor - unionBounds.top
+                    )
                     drawPath(path = currentPath, color = tint)
                 }
             }

@@ -109,6 +109,19 @@ test('PWA catalog integrity, 473 compressed exercise SVG animations, audio & sw.
   const artAll = JSON.parse(zlib.gunzipSync(gz).toString('utf8'));
   assert.equal(Object.keys(artAll).length, 473);
 
+  const artVb = JSON.parse(fs.readFileSync(path.resolve('pwa/data/art-vb.json'), 'utf8'));
+  assert.equal(Object.keys(artVb).length, 473);
+  for (const ex of exercises) {
+    assert.ok(artVb[ex.slug], `Missing viewBox for ${ex.slug}`);
+    const nums = artVb[ex.slug].split(/\s+/).map(Number);
+    assert.equal(nums.length, 4);
+    assert.ok(nums.every(Number.isFinite) && nums[2] > 0 && nums[3] > 0, `Invalid viewBox for ${ex.slug}: ${artVb[ex.slug]}`);
+  }
+
+  const artJs = fs.readFileSync(path.resolve('pwa/js/art-and-svg.js'), 'utf8');
+  assert.ok(artJs.includes('fill-rule="evenodd"'));
+  assert.ok(artJs.includes('art-vb.json'));
+
   const swText = fs.readFileSync(path.resolve('pwa/sw.js'), 'utf8');
   const matches = [...swText.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);
   assert.ok(matches.length >= 55);

@@ -3,20 +3,24 @@
 
   const ART = {
     allArt: {},
+    artVb: {},
     loadedAll: false,
     animTimer: null,
-    animTick: 0
+    animTick: 0,
+    pausedSlugs: new Set()
   };
 
   async function loadArtBundle() {
     if (ART.loadedAll) return ART.allArt;
     try {
+      const vbPromise = fetch('./data/art-vb.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
       if (typeof DecompressionStream !== 'undefined') {
         const res = await fetch('./data/art-all.json.gz');
         if (res.ok && res.body) {
           const ds = new DecompressionStream('gzip');
           const stream = res.body.pipeThrough(ds);
-          const json = await new Response(stream).json();
+          const [json, vb] = await Promise.all([new Response(stream).json(), vbPromise]);
+          if (vb && typeof vb === 'object') ART.artVb = vb;
           if (json && typeof json === 'object') {
             ART.allArt = json;
             ART.loadedAll = true;
@@ -24,11 +28,15 @@
             return ART.allArt;
           }
         }
+      } else {
+        const vb = await vbPromise;
+        if (vb && typeof vb === 'object') ART.artVb = vb;
       }
     } catch { /* fallback to featured-art.json */ }
 
     try {
-      const res2 = await fetch('./data/featured-art.json');
+      const [res2, vbRes] = await Promise.all([fetch('./data/featured-art.json'), fetch('./data/art-vb.json').catch(() => null)]);
+      if (vbRes && vbRes.ok) ART.artVb = Object.assign({}, ART.artVb, await vbRes.json());
       if (res2.ok) {
         const json2 = await res2.json();
         ART.allArt = Object.assign({}, ART.allArt, json2 || {});
@@ -49,34 +57,52 @@
   function startArtTicker() {
     if (ART.animTimer) return;
     ART.animTimer = setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
       ART.animTick++;
+      const vh = window.innerHeight || 900;
       document.querySelectorAll('.ex-art-host[data-anim="1"]').forEach((host) => {
         const slug = host.getAttribute('data-slug');
+        if (ART.pausedSlugs.has(slug)) return;
         const frames = ART.allArt[slug];
         if (!frames || frames.length <= 1) return;
+        const rect = host.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > vh + 120) return;
+        const idx = ART.animTick % frames.length;
         const pathEl = host.querySelector('path[data-anim-path="1"]');
-        if (pathEl) {
-          pathEl.setAttribute('d', frames[ART.animTick % frames.length]);
+        if (pathEl) pathEl.setAttribute('d', frames[idx]);
+        const dotsWrap = host.parentElement && host.parentElement.querySelector('[data-ex-frame-dots]');
+        if (dotsWrap) {
+          dotsWrap.querySelectorAll('span').forEach((sp, di) => sp.classList.toggle('active', di === idx));
         }
       });
-    }, 750);
+    }, 650);
   }
 
   function exerciseSvgInner(slug, animate) {
     const frames = ART.allArt[slug];
     if (frames && frames.length) {
-      const idx = animate ? (ART.animTick % frames.length) : 0;
+      const idx = (animate && !ART.pausedSlugs.has(slug)) ? (ART.animTick % frames.length) : 0;
       const d = frames[idx];
-      return `<svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path data-anim-path="1" d="${d}"/></svg>`;
+      const vb = ART.artVb[slug] || '0 0 512 512';
+      return `<svg viewBox="${vb}" class="ex-svg" aria-hidden="true"><path data-anim-path="1" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="${d}"/></svg>`;
     }
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55;width:48%;height:48%" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>`;
   }
 
+  function togglePauseArt(slug) {
+    if (ART.pausedSlugs.has(slug)) ART.pausedSlugs.delete(slug);
+    else ART.pausedSlugs.add(slug);
+  }
+
+  function isArtPaused(slug) {
+    return ART.pausedSlugs.has(slug);
+  }
+
   function exerciseArtHtml(slug, opts) {
     const o = opts || {};
-    const anim = o.animate ? '1' : '0';
+    const anim = o.animate !== false ? '1' : '0';
     const cls = o.cls || 'ex-art-box';
-    return `<div class="${cls} ex-art-host" data-slug="${slug}" data-anim="${anim}">${exerciseSvgInner(slug, !!o.animate)}</div>`;
+    return `<div class="${cls} ex-art-host" data-slug="${slug}" data-anim="${anim}">${exerciseSvgInner(slug, anim === '1')}</div>`;
   }
 
   function badgeImgHtml(key, unlocked, cls) {
@@ -367,6 +393,8 @@
     startArtTicker,
     refreshMountedArt,
     exerciseArtHtml,
+    togglePauseArt,
+    isArtPaused,
     badgeImgHtml,
     icon,
     bentoFolderHeader,

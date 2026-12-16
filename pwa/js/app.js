@@ -567,7 +567,7 @@
     const recCards = recSlugs.map((slug) => {
       const ex = catalog.find((e) => e.slug === slug) || { slug, name: slug, equipment: 'BARBELL' };
       return `<div class="card card-interactive ex-mini-card" data-action="open-ex" data-slug="${slug}">
-        ${A.exerciseArtHtml(slug, { animate: false })}
+        ${A.exerciseArtHtml(slug, { animate: true })}
         <strong style="font-size:13px;line-height:1.25">${esc(ex.name)}</strong>
         <span class="muted" style="font-size:11px">${esc(ex.equipment)}</span>
       </div>`;
@@ -1151,6 +1151,10 @@
 
       <div class="card col-gap" style="text-align:center">
         ${A.exerciseArtHtml(slug, { animate: true, cls: 'ex-detail-hero' })}
+        <div class="ex-frame-dots" data-ex-frame-dots="1"><span class="active"></span><span></span><span></span></div>
+        <div style="display:flex;justify-content:center">
+          <button type="button" class="pill-btn small" data-action="toggle-ex-anim" data-slug="${slug}">${A.isArtPaused(slug) ? `${A.icon('play')} Play Animation` : `${A.icon('pause')} Pause Animation`}</button>
+        </div>
         <h1 class="h2">${esc(ex.name)}</h1>
         <div class="ex-3col">
           <div><div class="eyebrow">PRIMARY</div><strong>${esc(ex.primaryMuscle)}</strong></div>
@@ -1913,6 +1917,7 @@
       case 'lib-eq': libEq = el.dataset.eq; render(); break;
       case 'toggle-lib-fav': libFavOnly = !libFavOnly; render(); break;
       case 'open-ex': navigateTo(`exercise:${el.dataset.slug}`); break;
+      case 'toggle-ex-anim': A.togglePauseArt(el.dataset.slug); render(); break;
       case 'toggle-ex-fav': {
         const s = el.dataset.slug;
         const i = state.favourites.indexOf(s);

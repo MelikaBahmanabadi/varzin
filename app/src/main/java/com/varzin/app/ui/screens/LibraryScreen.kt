@@ -216,7 +216,7 @@ fun LibraryScreen(
                             ) {
                                 ExerciseArtView(
                                     slug = ex.slug,
-                                    animate = false,
+                                    animate = true,
                                     modifier = Modifier
                                         .size(56.dp)
                                         .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(14.dp))
