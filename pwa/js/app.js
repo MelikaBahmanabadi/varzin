@@ -64,9 +64,13 @@
     }
   };
 
-  function todayStr() {
-    const d = new Date();
+  function localDateStr(ms) {
+    const d = ms != null ? new Date(ms) : new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function todayStr() {
+    return localDateStr();
   }
 
   function formatClock(sec) {
@@ -121,6 +125,9 @@
   let progMapMode = 'WEEK';
   let progSelectedMuscle = null;
   let settingsQuery = '';
+  let modalExQuery = '';
+  let progDraft = { title: '', goal: 'Hypertrophy', weeks: 6, activeDayIdx: 0, days: [{ title: 'Day 1 — Push / Full', slugs: [] }] };
+  let routineDraft = { name: '', desc: '', slugs: [] };
 
   const toolVars = { weightKg: 80, reps: 8, pct: 80, bodyWeightKg: 75, heightCm: 178, age: 28, goalIdx: 1, waistCm: 82, neckCm: 38, bodyFatPct: 16, rpe: 8, runKm: 5, runMinutes: 26 };
   const nutrState = { dayOffset: 0, activeSlot: 'Lunch', microSlot: null, microCat: 'ALL' };
@@ -397,6 +404,7 @@
     state.activeSession = {
       id: `ws_${Date.now()}`,
       title: o.deload ? `${title} (Deload 70%)` : title,
+      scheduledId: o.scheduledId || null,
       startedAt: Date.now(),
       exercises: list
     };
@@ -540,7 +548,7 @@
     const goalPct = Math.min(1, weekWorkouts.length / Math.max(1, state.prefs.weeklyGoal || 4));
     const wr = 20, wc = 2 * Math.PI * wr;
 
-    const workoutDays = new Set(state.workouts.map((w) => new Date(w.startedAt).toISOString().slice(0, 10)));
+    const workoutDays = new Set(state.workouts.map((w) => localDateStr(w.startedAt)));
     const dayLabels = fa ? ['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     const stripHtml = dayLabels.map((lbl, idx) => {
       const d = new Date();
@@ -1344,12 +1352,12 @@
           </label>
         </div>
         <div class="photo-grid-4">
-          ${[0, 1, 2, 3].map((idx) => {
-            const ph = state.photos[idx];
-            const url = ph ? (Repo.getMediaUrl(ph.mediaId) || ph.dataUrl) : null;
-            if (ph && url) return `<div class="photo-slot" data-action="inspect-photo-id" data-id="${esc(ph.id)}"><img src="${url}" alt="Progress"/></div>`;
-            return `<label class="photo-slot" style="cursor:pointer">${A.icon('camera')}<span>Photo</span><input type="file" accept="image/*" style="display:none" data-action="upload-photo"/></label>`;
+          ${state.photos.map((ph) => {
+            const url = Repo.getMediaUrl(ph.mediaId) || ph.dataUrl;
+            if (!url) return '';
+            return `<div class="photo-slot" data-action="inspect-photo-id" data-id="${esc(ph.id)}"><img src="${url}" alt="Progress"/></div>`;
           }).join('')}
+          ${Array.from({ length: Math.max(1, 4 - state.photos.length) }).map(() => `<label class="photo-slot" style="cursor:pointer">${A.icon('camera')}<span>${isFa() ? 'عکس' : 'Photo'}</span><input type="file" accept="image/*" style="display:none" data-action="upload-photo"/></label>`).join('')}
         </div>
       </div>
 
@@ -1400,46 +1408,46 @@
       <input id="settings-search" class="input" type="search" placeholder="Filter settings..." value="${esc(settingsQuery)}"/>
 
       <div class="card col-gap">
-        <span class="eyebrow">LOCAL ACCOUNT</span>
+        <span class="eyebrow">${isFa() ? 'حساب کاربری محلی' : 'LOCAL ACCOUNT'}</span>
         <div class="row-between">
           <div>
             <strong>${esc(activeAccount ? activeAccount.displayName : 'Guest')}</strong>
-            <div class="muted">@${esc(activeAccount ? activeAccount.username : '')} · ${activeAccount && activeAccount.role === 'COACH' ? 'Coach Studio' : 'Athlete'}</div>
+            <div class="muted">@${esc(activeAccount ? activeAccount.username : '')} · ${activeAccount && activeAccount.role === 'COACH' ? (isFa() ? 'پنل مربیگری' : 'Coach Studio') : (isFa() ? 'ورزشکار' : 'Athlete')}</div>
           </div>
-          <button type="button" class="pill-btn small" data-action="auth-logout">Switch / Logout</button>
+          <button type="button" class="pill-btn small" data-action="auth-logout">${isFa() ? 'خروج / تغییر حساب' : 'Switch / Logout'}</button>
         </div>
         ${activeAccount && activeAccount.role === 'COACH' ? `
-          <button type="button" class="pill-btn small full" data-action="open-edit-coach-profile">Edit Coach Profile</button>
+          <button type="button" class="pill-btn small full" data-action="open-edit-coach-profile">${isFa() ? 'ویرایش پروفایل مربی' : 'Edit Coach Profile'}</button>
         ` : ''}
       </div>
 
       ${matchQ('christmas snow theme') ? `
         <div class="card row-between">
-          <div class="row-gap">${A.icon('snowflake')}<div><strong>Christmas Snowfall &amp; Caps</strong><div class="muted">Festive snow animation &amp; Santa hat</div></div></div>
+          <div class="row-gap">${A.icon('snowflake')}<div><strong>${isFa() ? 'جلوه برف زمستانی' : 'Christmas Snowfall & Caps'}</strong><div class="muted">${isFa() ? 'انیمیشن برف و تم فصلی' : 'Festive snow animation & Santa hat'}</div></div></div>
           <input type="checkbox" ${p.snow ? 'checked' : ''} data-action="toggle-pref" data-key="snow" style="width:20px;height:20px"/>
         </div>
       ` : ''}
 
       ${matchQ('general language theme dark light unit kg lb') ? `
         <div class="card col-gap">
-          <span class="eyebrow">GENERAL</span>
+          <span class="eyebrow">${isFa() ? 'تنظیمات عمومی' : 'GENERAL'}</span>
           <div class="row-between">
-            <span>Language</span>
+            <span>${isFa() ? 'زبان برنامه' : 'Language'}</span>
             <div class="seg-pills">
               <button type="button" class="seg-pill ${p.lang === 'EN' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="EN">English</button>
               <button type="button" class="seg-pill ${p.lang === 'FA' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="FA">فارسی</button>
             </div>
           </div>
           <div class="row-between">
-            <span>Appearance</span>
+            <span>${isFa() ? 'پوسته ظاهری' : 'Appearance'}</span>
             <div class="seg-pills">
-              <button type="button" class="seg-pill ${p.theme === 'system' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="system">Auto</button>
-              <button type="button" class="seg-pill ${p.theme === 'dark' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="dark">Dark</button>
-              <button type="button" class="seg-pill ${p.theme === 'light' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="light">Light</button>
+              <button type="button" class="seg-pill ${p.theme === 'system' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="system">${isFa() ? 'خودکار' : 'Auto'}</button>
+              <button type="button" class="seg-pill ${p.theme === 'dark' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="dark">${isFa() ? 'تیره' : 'Dark'}</button>
+              <button type="button" class="seg-pill ${p.theme === 'light' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="light">${isFa() ? 'روشن' : 'Light'}</button>
             </div>
           </div>
           <div class="row-between">
-            <span>Weight Unit</span>
+            <span>${isFa() ? 'واحد وزن' : 'Weight Unit'}</span>
             <div class="seg-pills">
               <button type="button" class="seg-pill ${p.unit === 'kg' ? 'active' : ''}" data-action="set-pref" data-key="unit" data-val="kg">kg</button>
               <button type="button" class="seg-pill ${p.unit === 'lb' ? 'active' : ''}" data-action="set-pref" data-key="unit" data-val="lb">lb</button>
@@ -1737,6 +1745,89 @@
     render();
   }
 
+  function filterExercisesByQuery(q) {
+    const query = (q || '').trim().toLowerCase();
+    const cat = allExercises();
+    if (!query) return cat.slice(0, 80);
+    return cat.filter((ex) =>
+      ex.name.toLowerCase().includes(query) ||
+      (ex.primaryMuscle || '').toLowerCase().includes(query) ||
+      (ex.equipment || '').toLowerCase().includes(query)
+    ).slice(0, 120);
+  }
+
+  function renderSessionAddExModal() {
+    const list = filterExercisesByQuery(modalExQuery);
+    openModal(`
+      <div class="row-between"><h2 class="h2">${isFa() ? 'افزودن حرکت' : 'Add Exercise'} (${allExercises().length})</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+      <input id="modal-ex-search" class="input" type="search" placeholder="${isFa() ? 'جستجو در ۴۷۳ حرکت...' : 'Search all 473 exercises...'}" value="${esc(modalExQuery)}"/>
+      <div class="ex-pick-list">
+        ${list.map((ex) => `<button type="button" class="ex-pick-row" data-action="sess-add-ex" data-slug="${esc(ex.slug)}"><span><strong>${esc(ex.name)}</strong><div class="muted" style="font-size:11px">${esc(ex.equipment || '')}</div></span><span class="badge-pill">${esc(ex.primaryMuscle)}</span></button>`).join('') || `<div class="muted">${isFa() ? 'حرکتی یافت نشد.' : 'No matching exercises.'}</div>`}
+      </div>
+    `);
+    bindModalEvents();
+  }
+
+  function renderCreateRoutineModal() {
+    const list = filterExercisesByQuery(modalExQuery);
+    openModal(`
+      <div class="row-between"><h2 class="h2">${isFa() ? 'ساخت روتین جدید' : 'Create Routine'}</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+      <input id="cr-name" class="input" placeholder="${isFa() ? 'نام روتین (مثلاً بالاتنه)' : 'Routine name (e.g. Upper Power)'}" value="${esc(routineDraft.name)}"/>
+      <input id="cr-desc" class="input" placeholder="${isFa() ? 'توضیح کوتاه' : 'Short description'}" value="${esc(routineDraft.desc)}"/>
+      <input id="modal-ex-search" class="input" type="search" placeholder="${isFa() ? 'جستجو در ۴۷۳ حرکت...' : 'Search all 473 exercises...'}" value="${esc(modalExQuery)}"/>
+      <div class="muted" style="font-size:12px">${isFa() ? `${routineDraft.slugs.length} حرکت انتخاب شده` : `${routineDraft.slugs.length} selected`}</div>
+      <div class="ex-pick-list">
+        ${list.map((ex) => {
+          const sel = routineDraft.slugs.includes(ex.slug);
+          return `<button type="button" class="ex-pick-row ${sel ? 'selected' : ''}" data-action="cr-toggle-slug" data-slug="${esc(ex.slug)}"><span><strong>${sel ? '✓ ' : ''}${esc(ex.name)}</strong><div class="muted" style="font-size:11px">${esc(ex.equipment || '')}</div></span><span class="badge-pill ${sel ? 'warn' : ''}">${esc(ex.primaryMuscle)}</span></button>`;
+        }).join('') || `<div class="muted">${isFa() ? 'حرکتی یافت نشد.' : 'No matching exercises.'}</div>`}
+      </div>
+      <button type="button" class="pill-btn peach-btn full" data-action="save-routine">${isFa() ? 'ذخیره روتین' : 'Save Routine'}</button>
+    `);
+    bindModalEvents();
+  }
+
+  function renderCreateProgramModal() {
+    const day = progDraft.days[progDraft.activeDayIdx] || progDraft.days[0];
+    const list = filterExercisesByQuery(modalExQuery);
+    openModal(`
+      <div class="row-between"><h2 class="h2">${isFa() ? 'ساخت برنامه تمرینی' : 'Create Program'}</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+      <input id="pr-title" class="input" placeholder="${isFa() ? 'عنوان برنامه (مثلاً ۴ روزه هایپرتروفی)' : 'Program title (e.g. 4-Day Hypertrophy)'}" value="${esc(progDraft.title)}"/>
+      <div class="bento-2">
+        <input id="pr-goal" class="input" placeholder="${isFa() ? 'هدف' : 'Goal (Strength)'}" value="${esc(progDraft.goal)}"/>
+        <input id="pr-weeks" class="input" type="number" min="1" value="${progDraft.weeks}" placeholder="Weeks"/>
+      </div>
+      <div class="chip-row">
+        ${progDraft.days.map((d, idx) => `<button type="button" class="chip ${idx === progDraft.activeDayIdx ? 'active' : ''}" data-action="pr-switch-day" data-i="${idx}">Day ${idx + 1} (${d.slugs.length})</button>`).join('')}
+        <button type="button" class="chip" data-action="pr-add-day">+ Day</button>
+        ${progDraft.days.length > 1 ? `<button type="button" class="chip" data-action="pr-del-day" style="color:var(--coral)">− Day</button>` : ''}
+      </div>
+      <div class="prog-day-card">
+        <input id="pr-day-title" class="input" placeholder="Day title" value="${esc(day.title)}"/>
+        <input id="modal-ex-search" class="input" type="search" placeholder="${isFa() ? 'جستجو در ۴۷۳ حرکت...' : 'Search all 473 exercises...'}" value="${esc(modalExQuery)}"/>
+        <div class="muted" style="font-size:12px">${day.slugs.length} ${isFa() ? 'حرکت در این روز' : 'exercises in this day'}</div>
+        <div class="ex-pick-list" style="max-height:175px">
+          ${list.map((ex) => {
+            const sel = day.slugs.includes(ex.slug);
+            return `<button type="button" class="ex-pick-row ${sel ? 'selected' : ''}" data-action="pr-toggle-slug" data-slug="${esc(ex.slug)}"><span><strong>${sel ? '✓ ' : ''}${esc(ex.name)}</strong><div class="muted" style="font-size:11px">${esc(ex.equipment || '')}</div></span><span class="badge-pill ${sel ? 'warn' : ''}">${esc(ex.primaryMuscle)}</span></button>`;
+          }).join('') || `<div class="muted">${isFa() ? 'حرکتی یافت نشد.' : 'No matching exercises.'}</div>`}
+        </div>
+      </div>
+      <button type="button" class="pill-btn peach-btn full" data-action="save-program">${isFa() ? 'ذخیره برنامه' : 'Save Program'} (${progDraft.days.length} ${progDraft.days.length === 1 ? 'Day' : 'Days'})</button>
+    `);
+    bindModalEvents();
+  }
+
+  function syncDraftModalFields() {
+    const crName = document.getElementById('cr-name'); if (crName) routineDraft.name = crName.value;
+    const crDesc = document.getElementById('cr-desc'); if (crDesc) routineDraft.desc = crDesc.value;
+    const prTitle = document.getElementById('pr-title'); if (prTitle) progDraft.title = prTitle.value;
+    const prGoal = document.getElementById('pr-goal'); if (prGoal) progDraft.goal = prGoal.value;
+    const prWeeks = document.getElementById('pr-weeks'); if (prWeeks) progDraft.weeks = Math.max(1, Number(prWeeks.value) || 4);
+    const prDayTitle = document.getElementById('pr-day-title');
+    if (prDayTitle && progDraft.days[progDraft.activeDayIdx]) progDraft.days[progDraft.activeDayIdx].title = prDayTitle.value;
+  }
+
   function bindModalEvents() {
     const sheet = document.getElementById('modal-sheet');
     sheet.querySelectorAll('[data-action]').forEach((el) => {
@@ -1750,6 +1841,18 @@
     if (fpG) fpG.addEventListener('change', () => { foodPickerState.grams = Math.max(1, Number(fpG.value) || 100); openRichFoodPickerModal(); bindModalEvents(); });
     const fpS = document.getElementById('fp-search');
     if (fpS) fpS.addEventListener('input', () => { foodPickerState.query = fpS.value; openRichFoodPickerModal(); bindModalEvents(); const f = document.getElementById('fp-search'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } });
+    const ms = document.getElementById('modal-ex-search');
+    if (ms) {
+      ms.addEventListener('input', () => {
+        syncDraftModalFields();
+        modalExQuery = ms.value;
+        if (document.getElementById('pr-title')) renderCreateProgramModal();
+        else if (document.getElementById('cr-name')) renderCreateRoutineModal();
+        else renderSessionAddExModal();
+        const el = document.getElementById('modal-ex-search');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      });
+    }
   }
 
   function handleAction(act, el, e) {
@@ -1794,22 +1897,25 @@
         break;
       }
       case 'open-create-routine': {
-        const cat = allExercises();
-        openModal(`
-          <div class="row-between"><h2 class="h2">Create Routine</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-          <input id="cr-name" class="input" placeholder="Routine name (e.g. Upper Power)"/>
-          <input id="cr-desc" class="input" placeholder="Short description"/>
-          <select id="cr-slugs" multiple style="height:150px">${cat.slice(0, 120).map((ex) => `<option value="${ex.slug}">${esc(ex.name)}</option>`).join('')}</select>
-          <button type="button" class="pill-btn peach-btn full" data-action="save-routine">Save Routine</button>
-        `);
-        bindModalEvents();
+        modalExQuery = '';
+        routineDraft = { name: '', desc: '', slugs: [] };
+        renderCreateRoutineModal();
+        break;
+      }
+      case 'cr-toggle-slug': {
+        syncDraftModalFields();
+        const slug = el.dataset.slug;
+        const idx = routineDraft.slugs.indexOf(slug);
+        if (idx >= 0) routineDraft.slugs.splice(idx, 1); else routineDraft.slugs.push(slug);
+        renderCreateRoutineModal();
         break;
       }
       case 'save-routine': {
-        const name = (document.getElementById('cr-name').value || '').trim() || 'Custom Routine';
-        const desc = (document.getElementById('cr-desc').value || '').trim();
-        const slugs = [...document.getElementById('cr-slugs').selectedOptions].map((o) => o.value);
-        state.routines.push({ id: `r_${Date.now()}`, name, desc, days: [], slugs: slugs.length ? slugs : ['squat', 'barbell-bench-press'] });
+        syncDraftModalFields();
+        const name = (routineDraft.name || '').trim() || 'Custom Routine';
+        const desc = (routineDraft.desc || '').trim();
+        const slugs = routineDraft.slugs.length ? routineDraft.slugs.slice() : ['squat', 'barbell-bench-press'];
+        state.routines.push({ id: `r_${Date.now()}`, name, desc, days: [], slugs });
         saveState(); closeModal(); render(); toast('Routine saved');
         break;
       }
@@ -1876,12 +1982,8 @@
         saveState(); render(); break;
       }
       case 'open-add-ex-sess': {
-        const cat = allExercises().slice(0, 60);
-        openModal(`
-          <div class="row-between"><h2 class="h2">Add Exercise</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-          <div class="col-gap">${cat.map((ex) => `<div class="sub-box card-interactive row-between" data-action="sess-add-ex" data-slug="${ex.slug}"><span>${esc(ex.name)}</span><span class="muted">${esc(ex.primaryMuscle)}</span></div>`).join('')}</div>
-        `);
-        bindModalEvents();
+        modalExQuery = '';
+        renderSessionAddExModal();
         break;
       }
       case 'sess-add-ex': {
@@ -1912,11 +2014,15 @@
           exercises: sess.exercises
         };
         state.workouts.push(doneSess);
+        if (sess.scheduledId && state.scheduledSessions) {
+          const sch = state.scheduledSessions.find((s) => s.id === sess.scheduledId);
+          if (sch) sch.status = 'COMPLETED';
+        }
         state.activeSession = null;
         restTimerSec = 0;
         saveState();
         subRoute = null;
-        currentTab = 'today';
+        currentTab = (activeAccount && activeAccount.role === 'COACH') ? 'coach-dashboard' : 'today';
         render();
         openModal(`
           <div style="text-align:center" class="col-gap">
@@ -2528,6 +2634,10 @@
         });
         Repo.saveEntity(Repo.STORES.COACHES, updated).then((saved) => {
           coachProfiles = coachProfiles.filter((c) => c.id !== saved.id).concat([saved]);
+          if (activeAccount && activeAccount.role === 'COACH') {
+            activeAccount.displayName = saved.displayName;
+            Repo.saveEntity(Repo.STORES.ACCOUNTS, activeAccount).catch(() => {});
+          }
           closeModal(); render(); toast('Coach profile updated');
         });
         break;
@@ -2576,9 +2686,24 @@
       case 'del-client': {
         e && e.stopPropagation();
         const cid = el.dataset.id;
-        Repo.deleteEntity(Repo.STORES.CLIENTS, cid).then(() => {
+        const cl = clients.find((c) => c.id === cid);
+        if (!window.confirm(isFa() ? `آیا از حذف شاگرد "${cl ? cl.fullName : ''}" مطمئن هستید؟` : `Delete client "${cl ? cl.fullName : ''}" and their linked assignments & notes?`)) break;
+        const orphanAsgns = assignments.filter((a) => a.clientId === cid).map((a) => a.id);
+        const orphanNotes = coachNotes.filter((n) => n.clientId === cid).map((n) => n.id);
+        Promise.all([
+          Repo.deleteEntity(Repo.STORES.CLIENTS, cid),
+          ...orphanAsgns.map((id) => Repo.deleteEntity(Repo.STORES.ASSIGNMENTS, id)),
+          ...orphanNotes.map((id) => Repo.deleteEntity(Repo.STORES.NOTES, id)),
+          cl && cl.avatarMediaId ? Repo.deleteMedia(cl.avatarMediaId).catch(() => {}) : Promise.resolve()
+        ]).then(() => {
           clients = clients.filter((c) => c.id !== cid);
-          render(); toast('Client removed');
+          assignments = assignments.filter((a) => a.clientId !== cid);
+          coachNotes = coachNotes.filter((n) => n.clientId !== cid);
+          state.scheduledSessions = (state.scheduledSessions || []).filter((s) => s.clientId !== cid);
+          saveState();
+          if (subRoute === `coach-client:${cid}`) goBack();
+          else render();
+          toast('Client removed');
         });
         break;
       }
@@ -2604,29 +2729,70 @@
         break;
       }
       case 'open-program-modal': {
-        const cat = allExercises().slice(0, 120);
-        openModal(`
-          <div class="row-between"><h2 class="h2">Create Program</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-          <input id="pr-title" class="input" placeholder="Program title (e.g. 4-Day Hypertrophy)"/>
-          <div class="bento-2">
-            <input id="pr-goal" class="input" placeholder="Goal (Strength)"/>
-            <input id="pr-weeks" class="input" type="number" min="1" value="6" placeholder="Weeks"/>
-          </div>
-          <input id="pr-day1-title" class="input" value="Day 1 — Full Split"/>
-          <label class="field-label">Select Day 1 Exercises</label>
-          <select id="pr-day1-slugs" multiple style="height:140px">${cat.map((ex) => `<option value="${ex.slug}">${esc(ex.name)}</option>`).join('')}</select>
-          <button type="button" class="pill-btn peach-btn full" data-action="save-program">Save Program</button>
-        `);
-        bindModalEvents(); break;
+        modalExQuery = '';
+        progDraft = {
+          title: '',
+          goal: 'Hypertrophy',
+          weeks: 6,
+          activeDayIdx: 0,
+          days: [{ title: 'Day 1 — Full Split', slugs: [] }]
+        };
+        renderCreateProgramModal();
+        break;
+      }
+      case 'pr-switch-day': {
+        syncDraftModalFields();
+        progDraft.activeDayIdx = Math.max(0, Math.min(progDraft.days.length - 1, Number(el.dataset.i) || 0));
+        renderCreateProgramModal();
+        break;
+      }
+      case 'pr-add-day': {
+        syncDraftModalFields();
+        const n = progDraft.days.length + 1;
+        progDraft.days.push({ title: `Day ${n} — Session`, slugs: [] });
+        progDraft.activeDayIdx = progDraft.days.length - 1;
+        renderCreateProgramModal();
+        break;
+      }
+      case 'pr-del-day': {
+        syncDraftModalFields();
+        if (progDraft.days.length > 1) {
+          progDraft.days.splice(progDraft.activeDayIdx, 1);
+          progDraft.activeDayIdx = Math.max(0, progDraft.activeDayIdx - 1);
+        }
+        renderCreateProgramModal();
+        break;
+      }
+      case 'pr-toggle-slug': {
+        syncDraftModalFields();
+        const day = progDraft.days[progDraft.activeDayIdx];
+        const slug = el.dataset.slug;
+        if (day) {
+          const i = day.slugs.indexOf(slug);
+          if (i >= 0) day.slugs.splice(i, 1); else day.slugs.push(slug);
+        }
+        renderCreateProgramModal();
+        break;
       }
       case 'save-program': {
-        const title = (document.getElementById('pr-title').value || '').trim() || 'Coaching Split';
-        const goal = (document.getElementById('pr-goal').value || '').trim() || 'Hypertrophy';
-        const weeks = Math.max(1, Number(document.getElementById('pr-weeks').value) || 4);
-        const dayTitle = (document.getElementById('pr-day1-title').value || '').trim() || 'Day 1';
-        const selSlugs = [...document.getElementById('pr-day1-slugs').selectedOptions].map((o) => o.value);
-        const slugs = selSlugs.length ? selSlugs : ['squat', 'barbell-bench-press', 'barbell-bent-over-row'];
+        syncDraftModalFields();
+        const title = (progDraft.title || '').trim() || 'Coaching Split';
+        const goal = (progDraft.goal || '').trim() || 'Hypertrophy';
+        const weeks = Math.max(1, Number(progDraft.weeks) || 4);
         const cat = allExercises();
+        const days = progDraft.days.map((d, idx) => {
+          const slugs = d.slugs.length ? d.slugs : ['squat', 'barbell-bench-press', 'barbell-bent-over-row'];
+          return {
+            id: Repo.makeId('day'),
+            dayNumber: idx + 1,
+            title: (d.title || '').trim() || `Day ${idx + 1}`,
+            notes: '',
+            exercises: slugs.map((slug) => {
+              const ex = cat.find((c) => c.slug === slug);
+              return { id: Repo.makeId('pex'), slug, exerciseName: ex ? ex.name : slug, restSeconds: 90, notes: '', sets: [{ setNumber: 1, targetReps: 8, targetWeightKg: 40 }, { setNumber: 2, targetReps: 8, targetWeightKg: 40 }, { setNumber: 3, targetReps: 8, targetWeightKg: 40 }] };
+            })
+          };
+        });
         const prog = {
           id: Repo.makeId('prog'),
           coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
@@ -2634,27 +2800,25 @@
           goal,
           durationWeeks: weeks,
           description: '',
-          days: [{
-            id: Repo.makeId('day'),
-            dayNumber: 1,
-            title: dayTitle,
-            notes: '',
-            exercises: slugs.map((slug) => {
-              const ex = cat.find((c) => c.slug === slug);
-              return { id: Repo.makeId('pex'), slug, exerciseName: ex ? ex.name : slug, restSeconds: 90, notes: '', sets: [{ setNumber: 1, targetReps: 8, targetWeightKg: 40 }, { setNumber: 2, targetReps: 8, targetWeightKg: 40 }, { setNumber: 3, targetReps: 8, targetWeightKg: 40 }] };
-            })
-          }]
+          days
         };
         Repo.saveEntity(Repo.STORES.PROGRAMS, prog).then((saved) => {
           programs.push(saved);
-          closeModal(); render(); toast('Program created');
+          closeModal(); render(); toast(`Program created (${days.length} days)`);
         });
         break;
       }
       case 'del-program': {
         const pid = el.dataset.id;
-        Repo.deleteEntity(Repo.STORES.PROGRAMS, pid).then(() => {
+        const prog = programs.find((p) => p.id === pid);
+        if (!window.confirm(isFa() ? `آیا از حذف برنامه "${prog ? prog.title : ''}" مطمئن هستید؟` : `Delete program "${prog ? prog.title : ''}" and its active assignments?`)) break;
+        const orphanAsgns = assignments.filter((a) => a.programId === pid).map((a) => a.id);
+        Promise.all([
+          Repo.deleteEntity(Repo.STORES.PROGRAMS, pid),
+          ...orphanAsgns.map((id) => Repo.deleteEntity(Repo.STORES.ASSIGNMENTS, id))
+        ]).then(() => {
           programs = programs.filter((p) => p.id !== pid);
+          assignments = assignments.filter((a) => a.programId !== pid);
           render(); toast('Program deleted');
         });
         break;
@@ -2735,7 +2899,7 @@
         if (sch) {
           sch.status = 'IN_PROGRESS';
           saveState();
-          startWorkout(sch.title, sch.slugs);
+          startWorkout(sch.title, sch.slugs, { scheduledId: sch.id });
         }
         break;
       }
@@ -2888,15 +3052,22 @@
       }
       case 'export-json': {
         const blob = new Blob([JSON.stringify({ meta, accounts, coachProfiles, clients, programs, assignments, coachNotes, appState: state }, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `varzin-backup-${todayStr()}.json`; a.click(); break;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `varzin-backup-${todayStr()}.json`; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        break;
       }
       case 'export-csv': {
+        const csvEsc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
         const rows = ['Date,Workout,Exercise,Kg,Reps,Kind'];
         state.workouts.forEach((w) => (w.exercises || []).forEach((ex) => (ex.sets || []).forEach((st) => {
-          rows.push(`${new Date(w.startedAt).toISOString()},"${w.title}","${ex.name}",${st.kg},${st.reps},${st.kind || 'NORMAL'}`);
+          rows.push(`${new Date(w.startedAt).toISOString()},${csvEsc(w.title)},${csvEsc(ex.name)},${st.kg},${st.reps},${st.kind || 'NORMAL'}`);
         })));
-        const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `varzin-workouts-${todayStr()}.csv`; a.click(); break;
+        const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `varzin-workouts-${todayStr()}.csv`; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        break;
       }
       case 'remove-demo-data': {
         if (window.confirm('Remove pre-seeded demo accounts, clients, programs & notes?')) {
@@ -3053,7 +3224,56 @@
     } catch { /* offline edge */ }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      const updateBanner = document.getElementById('update-banner');
+      const updateText = document.getElementById('update-banner-text');
+      const reloadBtn = document.getElementById('update-reload-btn');
+      let waitingWorker = null;
+      let refreshing = false;
+
+      const showUpdateReady = (worker) => {
+        waitingWorker = worker;
+        if (updateText) {
+          updateText.textContent = isFa() ? 'نسخه جدید ورزین آماده است.' : 'A new version of Varzin is ready.';
+        }
+        if (reloadBtn) {
+          reloadBtn.textContent = isFa() ? 'به‌روزرسانی' : 'Refresh';
+        }
+        if (updateBanner) updateBanner.classList.remove('hidden');
+      };
+
+      if (reloadBtn) {
+        reloadBtn.addEventListener('click', () => {
+          if (waitingWorker) {
+            waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+          } else {
+            window.location.reload();
+          }
+        });
+      }
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          showUpdateReady(reg.waiting);
+        }
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              showUpdateReady(nw);
+            }
+          });
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') reg.update().catch(() => {});
+        });
+      }).catch(() => {});
     }
 
     render();

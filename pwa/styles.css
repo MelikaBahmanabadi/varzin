@@ -1303,3 +1303,53 @@ html[data-theme="light"] .bottom-nav {
   object-fit: cover;
   border: 1px solid var(--border);
 }
+.update-banner {
+  margin: 0 16px 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--card-elevated);
+  border: 1px solid var(--peach);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ex-pick-list {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-inline-end: 2px;
+}
+.ex-pick-row {
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card-elevated);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: start;
+  font-family: inherit;
+  width: 100%;
+}
+.ex-pick-row.selected {
+  border-color: var(--peach);
+  background: rgba(217, 161, 132, 0.16);
+}
+.prog-day-card {
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--card-elevated);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+

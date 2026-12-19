@@ -382,14 +382,12 @@
           </label>
         </div>
         <div class="photo-grid-4">
-          ${[0, 1, 2, 3].map((i) => {
-            const ph = clPhotos[i];
-            const url = ph ? (Repo.getMediaUrl(ph.mediaId) || ph.dataUrl) : null;
-            if (ph && url) {
-              return `<div class="photo-slot" data-action="inspect-photo-id" data-id="${esc(ph.id)}"><img src="${url}" alt="Client progress"/></div>`;
-            }
-            return `<label class="photo-slot" style="cursor:pointer">${A.icon('camera')}<span>Photo</span><input type="file" accept="image/*" style="display:none" data-action="upload-client-photo" data-cid="${esc(cl.id)}"/></label>`;
+          ${clPhotos.map((ph) => {
+            const url = Repo.getMediaUrl(ph.mediaId) || ph.dataUrl;
+            if (!url) return '';
+            return `<div class="photo-slot" data-action="inspect-photo-id" data-id="${esc(ph.id)}"><img src="${url}" alt="Client progress"/></div>`;
           }).join('')}
+          ${Array.from({ length: Math.max(1, 4 - clPhotos.length) }).map(() => `<label class="photo-slot" style="cursor:pointer">${A.icon('camera')}<span>${fa ? 'عکس' : 'Photo'}</span><input type="file" accept="image/*" style="display:none" data-action="upload-client-photo" data-cid="${esc(cl.id)}"/></label>`).join('')}
         </div>
       </div>
 

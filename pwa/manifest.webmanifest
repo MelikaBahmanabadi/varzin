@@ -1,7 +1,10 @@
 {
+  "id": "./",
   "name": "Varzin",
   "short_name": "Varzin",
   "description": "Free, offline-first strength tracker, workout logger, and science-based personalized fitness & nutrition platform.",
+  "lang": "en",
+  "dir": "auto",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

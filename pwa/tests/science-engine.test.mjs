@@ -150,8 +150,17 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   // Verify pure-local storage boundaries (no primary localStorage DB writes in app.js)
   const appText = fs.readFileSync(path.resolve('pwa/js/app.js'), 'utf8');
   assert.equal(appText.includes('varzin_pwa_state_v2'), false);
+  assert.ok(appText.includes('function localDateStr'));
+  assert.ok(appText.includes('SKIP_WAITING'));
+  const swText = fs.readFileSync(path.resolve('pwa/sw.js'), 'utf8');
+  assert.ok(swText.includes('varzin-pwa-v5'));
+  assert.ok(swText.includes('isNetworkFirstAsset'));
+  assert.ok(swText.includes('SKIP_WAITING'));
+  const htmlText = fs.readFileSync(path.resolve('pwa/index.html'), 'utf8');
+  assert.ok(htmlText.includes('id="update-banner"'));
   const repoText = fs.readFileSync(path.resolve('pwa/js/db-repository.js'), 'utf8');
   assert.ok(repoText.includes('varzin_local_db'));
   assert.ok(repoText.includes('navigator.storage.persist'));
 });
+
 

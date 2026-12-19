@@ -5,6 +5,23 @@ All notable changes to **Varzin** (Android + PWA) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-19
+
+### Added
+- **Smart PWA Update Lifecycle (`varzin-pwa-v5`)**:
+  - Network-first caching for HTML, JS, CSS, and manifest so returning users always receive new GitHub Pages releases promptly while keeping offline launch and cache-first loading for heavy artwork, fonts, badges, and audio.
+  - Non-intrusive in-app update banner with `Refresh` action wired to Service Worker `SKIP_WAITING` and `controllerchange`.
+- **Searchable 473-Exercise Modal Pickers & Multi-Day Coach Program Builder**:
+  - Replaced truncated `<select multiple>` lists with live searchable pickers across all 473 exercises when adding exercises to a live session, building routines, or creating Coach programs.
+  - Added multi-day split creation (`+ Day` / `− Day`) to Coach Program Builder.
+
+### Fixed
+- Weekly Today strip now matches workouts by local calendar date instead of UTC (`localDateStr`).
+- Progress photo grids on Athlete Profile and Coach Client Detail now display all uploaded photos instead of stopping at four.
+- Finishing a coached/scheduled workout returns Coaches to the Coach Dashboard and marks the linked scheduled session as `COMPLETED`.
+- Deleting a client or program now asks for confirmation and cleans up orphaned assignments, notes, scheduled sessions, and avatar media; Coach profile edits sync account display name.
+- JSON/CSV exports now properly revoke temporary object URLs and escape quotes in CSV fields; localized Settings labels for Persian (FA RTL).
+
 ## [1.1.0] - 2026-12-16
 
 ### Added
