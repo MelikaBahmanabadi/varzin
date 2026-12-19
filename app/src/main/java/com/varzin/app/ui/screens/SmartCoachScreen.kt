@@ -44,7 +44,9 @@ fun SmartCoachScreen(
     onSaveProfile: (
         BiologicalSex, Int, Int, Int, Double?, ActivityTier, TrainingExperience,
         FitnessGoal, BmrFormulaMode, Set<MedicalFlag>, Int, Float?
-    ) -> Unit
+    ) -> Unit,
+    onSetWeeklyDayStatus: (String, String) -> Unit = { _, _ -> },
+    onSaveProtocolTuning: (Int, Int, Int, Int, Int, Int, Boolean, Double) -> Unit = { _, _, _, _, _, _, _, _ -> }
 ) {
     BackHandler(onBack = onBack)
 
@@ -83,12 +85,14 @@ fun SmartCoachScreen(
                     modifier = Modifier
                         .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                         .clickable {
-                            onSetLanguage(if (fa) AppLanguage.EN else AppLanguage.FA)
+                            val order = AppLanguage.entries
+                            val next = order[(order.indexOf(state.prefs.appLanguage) + 1) % order.size]
+                            onSetLanguage(next)
                         }
                         .testTag("coach_language_toggle")
                 ) {
                     Text(
-                        text = if (fa) "EN" else "فارسی",
+                        text = state.prefs.appLanguage.code,
                         style = MaterialTheme.typography.labelLarge,
                         color = PeachAccent,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
@@ -140,7 +144,8 @@ fun SmartCoachScreen(
                     state = state,
                     onApplyTargets = onApplyTargets,
                     onStartPlannedDay = onStartPlannedDay,
-                    onJumpToAssessments = { activeTab = 1 }
+                    onJumpToAssessments = { activeTab = 1 },
+                    onSetWeeklyDayStatus = onSetWeeklyDayStatus
                 )
                 1 -> CoachAssessmentsTab(
                     coach = coach,
@@ -149,7 +154,9 @@ fun SmartCoachScreen(
                 )
                 2 -> CoachProtocolsTab(
                     coach = coach,
-                    onActivateProtocol = onActivateProtocol
+                    prefs = state.prefs,
+                    onActivateProtocol = onActivateProtocol,
+                    onSaveProtocolTuning = onSaveProtocolTuning
                 )
                 else -> CoachProfileScreeningTab(
                     coach = coach,
@@ -165,7 +172,8 @@ private fun CoachPlanAndTraceTab(
     state: GymUiState,
     onApplyTargets: () -> Unit,
     onStartPlannedDay: (PlannedWorkoutDay) -> Unit,
-    onJumpToAssessments: () -> Unit
+    onJumpToAssessments: () -> Unit,
+    onSetWeeklyDayStatus: (String, String) -> Unit
 ) {
     val fa = isPersian()
     val coach = state.coach
@@ -295,38 +303,62 @@ private fun CoachPlanAndTraceTab(
                         }
 
                         plan.schedule.forEach { day ->
+                            val dayKey = "day_${day.dayNumber}"
+                            val dayStatus = state.weeklyDayStatuses[dayKey] ?: "PLANNED"
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(
-                                            tr("Day ${day.dayNumber}: ${day.focusNameEn}", "روز ${day.dayNumber}: ${day.focusNameFa}"),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Text(
-                                            "${day.setsPerExercise}×${day.targetRepRange} · RPE ${day.targetRpe} · ${day.restSeconds}s",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        val names = (day.warmupMobilitySlugs + day.exerciseSlugs).map { slug ->
-                                            state.exercises.firstOrNull { it.slug == slug }?.name ?: ExerciseCatalogue.slugToTitle(slug)
+                                Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(
+                                                tr("Day ${day.dayNumber}: ${day.focusNameEn}", "روز ${day.dayNumber}: ${day.focusNameFa}"),
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                "${day.setsPerExercise}×${day.targetRepRange} · RPE ${day.targetRpe} · ${day.restSeconds}s",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            val names = (day.warmupMobilitySlugs + day.exerciseSlugs).map { slug ->
+                                                state.exercises.firstOrNull { it.slug == slug }?.name ?: ExerciseCatalogue.slugToTitle(slug)
+                                            }
+                                            Text(
+                                                names.joinToString(" · "),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
-                                        Text(
-                                            names.joinToString(" · "),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                                        IconButton(onClick = { onStartPlannedDay(day) }) {
+                                            Icon(Icons.Rounded.PlayCircleFilled, contentDescription = "Start day", tint = PeachAccent, modifier = Modifier.size(34.dp))
+                                        }
                                     }
-                                    IconButton(onClick = { onStartPlannedDay(day) }) {
-                                        Icon(Icons.Rounded.PlayCircleFilled, contentDescription = "Start day", tint = PeachAccent, modifier = Modifier.size(34.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        listOf("PLANNED", "COMPLETED", "SKIPPED", "REST").forEach { st ->
+                                            val selected = dayStatus == st
+                                            val label = when (st) {
+                                                "COMPLETED" -> tr4("Done", "انجام", "تم", "Fertig")
+                                                "SKIPPED" -> tr4("Skip", "رد", "تخطي", "Skip")
+                                                "REST" -> tr4("Rest", "استراحت", "راحة", "Ruhe")
+                                                else -> tr4("Plan", "برنامه", "مخطط", "Plan")
+                                            }
+                                            FilterChip(
+                                                selected = selected,
+                                                onClick = { onSetWeeklyDayStatus(dayKey, st) },
+                                                label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+                                                modifier = Modifier.weight(1f).testTag("day_status_${dayKey}_$st")
+                                            )
+                                        }
                                     }
                                 }
                             }

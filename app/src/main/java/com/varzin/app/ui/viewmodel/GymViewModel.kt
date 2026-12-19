@@ -72,6 +72,9 @@ data class GymUiState(
     val programs: List<WorkoutProgram> = emptyList(),
     val assignments: List<ProgramAssignment> = emptyList(),
     val coachNotes: List<CoachNote> = emptyList(),
+    val customFoods: List<CustomFoodItemRecord> = emptyList(),
+    val gymClasses: List<GymClassRecord> = emptyList(),
+    val weeklyDayStatuses: Map<String, String> = emptyMap(),
     val appMeta: AppMetaState = AppMetaState(),
     val storageUsage: StorageUsageInfo = StorageUsageInfo(),
     val prefs: UserPreferences = UserPreferences(),
@@ -103,6 +106,10 @@ data class GymUiState(
         get() = currentAccount?.let { acc ->
             coachProfiles.firstOrNull { it.accountId == acc.id || it.id == acc.linkedProfileId }
         } ?: coachProfiles.firstOrNull()
+    val linkedCoachProfile: CoachProfile?
+        get() = currentAccount?.linkedCoachId?.let { cid ->
+            coachProfiles.firstOrNull { it.id == cid }
+        }
     val currentClientRecord: ClientRecord?
         get() = currentAccount?.let { acc ->
             clients.firstOrNull { it.accountId == acc.id || it.id == acc.linkedProfileId }
@@ -198,6 +205,14 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         RoleExtraBundle(asgn, notes, meta, storage)
     }
 
+    private val barzinFlow = combine(
+        repo.customFoods,
+        repo.gymClasses,
+        repo.weeklyDayStatuses
+    ) { customFoods, gymClasses, weeklyStatuses ->
+        BarzinBundle(customFoods, gymClasses, weeklyStatuses)
+    }
+
     private val athleteMergedFlow = combine(
         coreFlow,
         secondaryFlow,
@@ -211,8 +226,9 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<GymUiState> = combine(
         athleteMergedFlow,
         roleBaseFlow,
-        roleExtraFlow
-    ) { athlete, roleBase, roleExtra ->
+        roleExtraFlow,
+        barzinFlow
+    ) { athlete, roleBase, roleExtra, barzin ->
         val core = athlete.core
         val sec = athlete.sec
         val nut = athlete.nut
@@ -258,6 +274,9 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
             programs = roleBase.programs,
             assignments = roleExtra.assignments,
             coachNotes = roleExtra.coachNotes,
+            customFoods = barzin.customFoods,
+            gymClasses = barzin.gymClasses,
+            weeklyDayStatuses = barzin.weeklyDayStatuses,
             appMeta = roleExtra.appMeta,
             storageUsage = roleExtra.storageUsage,
             prefs = core.prefs,
@@ -489,7 +508,100 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     fun setAppLanguage(lang: AppLanguage) {
         viewModelScope.launch {
             repo.prefs.setAppLanguage(lang)
-            _statusBanner.value = if (lang == AppLanguage.FA) "زبان برنامه به فارسی تغییر یافت" else "Language set to English"
+            _statusBanner.value = when (lang) {
+                AppLanguage.FA -> "زبان برنامه به فارسی تغییر یافت"
+                AppLanguage.AR -> "تم تغيير لغة التطبيق إلى العربية"
+                AppLanguage.DE -> "Sprache auf Deutsch geändert"
+                AppLanguage.EN -> "Language set to English"
+            }
+        }
+    }
+
+    fun saveProtocolTuning(
+        ifStartHour: Int,
+        ifEndHour: Int,
+        ketoMaxCarbsG: Int,
+        atkinsCapG: Int,
+        ccHighG: Int,
+        ccLowG: Int,
+        alignWithTraining: Boolean,
+        proteinPerKg: Double
+    ) {
+        viewModelScope.launch {
+            repo.prefs.setProtocolTuning(
+                ifStartHour = ifStartHour,
+                ifEndHour = ifEndHour,
+                ketoMaxCarbsG = ketoMaxCarbsG,
+                atkinsCapG = atkinsCapG,
+                ccHighG = ccHighG,
+                ccLowG = ccLowG,
+                alignWithTraining = alignWithTraining,
+                proteinPerKg = proteinPerKg
+            )
+            _statusBanner.value = when (uiState.value.prefs.appLanguage) {
+                AppLanguage.FA -> "تنظیمات پروتکل تغذیه ذخیره شد"
+                AppLanguage.AR -> "تم حفظ إعدادات النظام الغذائي"
+                AppLanguage.DE -> "Protokoll-Einstellungen gespeichert"
+                AppLanguage.EN -> "Protocol tuning saved"
+            }
+        }
+    }
+
+    fun linkCoachByCode(code: String) {
+        val res = repo.linkCoachByInviteCode(code)
+        res.onSuccess { coach ->
+            _statusBanner.value = "Linked to Coach ${coach.displayName}"
+        }.onFailure { err ->
+            _statusBanner.value = err.message ?: "Invalid invite code"
+        }
+    }
+
+    fun unlinkCoach() {
+        repo.unlinkCoach()
+        _statusBanner.value = "Coach unlinked"
+    }
+
+    fun saveCustomFood(food: CustomFoodItemRecord) {
+        viewModelScope.launch {
+            repo.saveCustomFood(food)
+            _statusBanner.value = "Custom food saved"
+        }
+    }
+
+    fun deleteCustomFood(id: String) {
+        viewModelScope.launch { repo.deleteCustomFood(id) }
+    }
+
+    fun saveGymClass(record: GymClassRecord) {
+        viewModelScope.launch {
+            repo.saveGymClass(record)
+            _statusBanner.value = "Group class saved"
+        }
+    }
+
+    fun toggleGymClassEnroll(classId: String) {
+        val accId = uiState.value.currentAccount?.id ?: return
+        viewModelScope.launch {
+            repo.toggleGymClassEnroll(classId, accId)
+        }
+    }
+
+    fun updateGymClassStatus(classId: String, status: GymClassStatus) {
+        viewModelScope.launch {
+            repo.updateGymClassStatus(classId, status)
+        }
+    }
+
+    fun deleteGymClass(classId: String) {
+        viewModelScope.launch {
+            repo.deleteGymClass(classId)
+            _statusBanner.value = "Class deleted"
+        }
+    }
+
+    fun setWeeklyDayStatus(dayKey: String, status: String) {
+        viewModelScope.launch {
+            repo.setWeeklyDayStatus(dayKey, status)
         }
     }
 
@@ -1443,6 +1555,12 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         val coachNotes: List<CoachNote>,
         val appMeta: AppMetaState,
         val storageUsage: StorageUsageInfo
+    )
+
+    private data class BarzinBundle(
+        val customFoods: List<CustomFoodItemRecord>,
+        val gymClasses: List<GymClassRecord>,
+        val weeklyDayStatuses: Map<String, String>
     )
 
     private data class AthleteMergedBundle(

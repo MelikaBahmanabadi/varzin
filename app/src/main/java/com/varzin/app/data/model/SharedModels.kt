@@ -47,6 +47,7 @@ data class LocalAccount(
     val salt: String,
     val role: AccountRole,
     val linkedProfileId: String = "",
+    val linkedCoachId: String? = null,
     val specialtyOrGoal: String = "",
     val isDemo: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
@@ -61,9 +62,47 @@ data class CoachProfile(
     val specialty: String = "Strength & Conditioning",
     val bio: String = "",
     val certifications: String = "",
+    val inviteCode: String = "",
     val avatarMediaId: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
+)
+
+@Serializable
+enum class GymClassStatus {
+    SCHEDULED,
+    IN_PROGRESS,
+    COMPLETED
+}
+
+@Serializable
+data class GymClassRecord(
+    val id: String,
+    val coachId: String,
+    val coachName: String = "Coach",
+    val title: String,
+    val zone: String = "Main Floor",
+    val scheduleText: String = "",
+    val capacity: Int = 16,
+    val enrolledAccountIds: List<String> = emptyList(),
+    val status: GymClassStatus = GymClassStatus.SCHEDULED,
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
+@Serializable
+data class CustomFoodItemRecord(
+    val id: String,
+    val ownerAccountId: String = "",
+    val nameEn: String,
+    val nameFa: String = "",
+    val servingGrams: Double = 100.0,
+    val calories: Int = 0,
+    val proteinG: Float = 0f,
+    val carbsG: Float = 0f,
+    val fatG: Float = 0f,
+    val fiberG: Float = 0f,
+    val createdAt: Long = System.currentTimeMillis()
 )
 
 @Serializable

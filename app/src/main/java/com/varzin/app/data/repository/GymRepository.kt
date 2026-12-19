@@ -66,6 +66,9 @@ interface VarzinRepository {
     val progressPhotos: Flow<List<ProgressPhotoEntity>>
     val assessments: Flow<List<FitnessAssessmentEntity>>
     val recipes: Flow<List<CustomRecipeEntity>>
+    val customFoods: Flow<List<CustomFoodItemRecord>>
+    val gymClasses: Flow<List<GymClassRecord>>
+    val weeklyDayStatuses: Flow<Map<String, String>>
     val preferences: Flow<UserPreferences>
     val allExercises: Flow<List<ExerciseDefinition>>
 }
@@ -136,6 +139,9 @@ class GymRepository(
     override val progressPhotos: Flow<List<ProgressPhotoEntity>> = _photos.map { list -> list.sortedByDescending { it.timestamp } }
     override val assessments: Flow<List<FitnessAssessmentEntity>> = _extraBundle.map { it.assessments.sortedByDescending { a -> a.timestamp } }
     override val recipes: Flow<List<CustomRecipeEntity>> = _nutritionBundle.map { it.recipes.sortedByDescending { r -> r.createdAt } }
+    override val customFoods: Flow<List<CustomFoodItemRecord>> = _nutritionBundle.map { it.customFoods.sortedByDescending { f -> f.createdAt } }
+    override val gymClasses: Flow<List<GymClassRecord>> = _extraBundle.map { it.gymClasses.sortedByDescending { c -> c.createdAt } }
+    override val weeklyDayStatuses: Flow<Map<String, String>> = _extraBundle.map { it.weeklyDayStatuses }
     override val preferences: Flow<UserPreferences> = prefs.preferences
 
     override val allExercises: Flow<List<ExerciseDefinition>> = _exerciseBundle.combine(_currentAccount) { bundle, _ ->
@@ -188,7 +194,10 @@ class GymRepository(
                 loadedNotes = LocalSeedHelper.demoNotes(now)
                 loadedWorkouts = loadedWorkouts.copy(routines = LocalSeedHelper.defaultRoutines())
                 loadedNutrition = loadedNutrition.copy(supplements = LocalSeedHelper.defaultSupplements())
-                loadedExtra = loadedExtra.copy(places = LocalSeedHelper.defaultPlaces())
+                loadedExtra = loadedExtra.copy(
+                    places = LocalSeedHelper.defaultPlaces(),
+                    gymClasses = LocalSeedHelper.demoGymClasses(now)
+                )
                 loadedMeta = loadedMeta.copy(demoSeeded = true)
 
                 store.writeAtomic("meta.json", loadedMeta, AppMetaState.serializer())
@@ -201,9 +210,26 @@ class GymRepository(
                 store.writeAtomic("workouts.json", loadedWorkouts, WorkoutStoreBundle.serializer())
                 store.writeAtomic("nutrition.json", loadedNutrition, NutritionStoreBundle.serializer())
                 store.writeAtomic("extra.json", loadedExtra, ExtraStoreBundle.serializer())
-            } else if (loadedExtra.places.isEmpty()) {
-                loadedExtra = loadedExtra.copy(places = LocalSeedHelper.defaultPlaces())
-                store.writeAtomic("extra.json", loadedExtra, ExtraStoreBundle.serializer())
+            } else {
+                var extraDirty = false
+                if (loadedExtra.places.isEmpty()) {
+                    loadedExtra = loadedExtra.copy(places = LocalSeedHelper.defaultPlaces())
+                    extraDirty = true
+                }
+                if (loadedExtra.gymClasses.isEmpty() && loadedMeta.demoSeeded) {
+                    loadedExtra = loadedExtra.copy(gymClasses = LocalSeedHelper.demoGymClasses(System.currentTimeMillis()))
+                    extraDirty = true
+                }
+                if (extraDirty) {
+                    store.writeAtomic("extra.json", loadedExtra, ExtraStoreBundle.serializer())
+                }
+                // Backfill missing coach invite codes on older local stores
+                if (loadedCoaches.any { it.inviteCode.isBlank() }) {
+                    loadedCoaches = loadedCoaches.map { cp ->
+                        if (cp.inviteCode.isBlank()) cp.copy(inviteCode = generateCoachInviteCode(cp.id)) else cp
+                    }
+                    store.writeAtomic("coach.json", loadedCoaches, ListSerializer(CoachProfile.serializer()))
+                }
             }
 
             _meta.value = loadedMeta
@@ -278,6 +304,7 @@ class GymRepository(
                 accountId = accId,
                 displayName = cleanName,
                 specialty = specialtyOrGoal.ifBlank { "Strength & Conditioning" },
+                inviteCode = generateCoachInviteCode(coachId),
                 createdAt = now,
                 updatedAt = now
             )
@@ -349,6 +376,54 @@ class GymRepository(
     fun logout() {
         _currentAccount.value = null
         saveMeta { it.copy(activeAccountId = null) }
+    }
+
+    private fun generateCoachInviteCode(seed: String): String {
+        val numeric = (kotlin.math.abs(seed.hashCode()) % 9000) + 1000
+        return "VRZ-$numeric"
+    }
+
+    fun linkCoachByInviteCode(rawCode: String): Result<CoachProfile> {
+        val acc = _currentAccount.value ?: return Result.failure(IllegalStateException("Sign in first"))
+        val code = rawCode.trim().uppercase()
+        if (code.isBlank()) return Result.failure(IllegalArgumentException("Enter a coach invite code"))
+        val coach = _coachProfiles.value.firstOrNull { it.inviteCode.equals(code, ignoreCase = true) }
+            ?: return Result.failure(IllegalArgumentException("No local coach found with code $code"))
+        val now = System.currentTimeMillis()
+        synchronized(writeLock) {
+            val updatedAccounts = _accounts.value.map {
+                if (it.id == acc.id) it.copy(linkedCoachId = coach.id, updatedAt = now) else it
+            }
+            _accounts.value = updatedAccounts
+            _currentAccount.value = updatedAccounts.firstOrNull { it.id == acc.id }
+            store.writeAtomic("accounts.json", updatedAccounts, ListSerializer(LocalAccount.serializer()))
+
+            // Link existing client record (if any) to this coach
+            val existingClient = _clients.value.firstOrNull { it.accountId == acc.id || it.id == acc.linkedProfileId }
+            if (existingClient != null) {
+                val updatedClients = _clients.value.map {
+                    if (it.id == existingClient.id) it.copy(coachId = coach.id, updatedAt = now) else it
+                }
+                _clients.value = updatedClients
+                store.writeAtomic("clients.json", updatedClients, ListSerializer(ClientRecord.serializer()))
+            }
+            refreshStorageUsage()
+        }
+        return Result.success(coach)
+    }
+
+    fun unlinkCoach() {
+        val acc = _currentAccount.value ?: return
+        val now = System.currentTimeMillis()
+        synchronized(writeLock) {
+            val updatedAccounts = _accounts.value.map {
+                if (it.id == acc.id) it.copy(linkedCoachId = null, updatedAt = now) else it
+            }
+            _accounts.value = updatedAccounts
+            _currentAccount.value = updatedAccounts.firstOrNull { it.id == acc.id }
+            store.writeAtomic("accounts.json", updatedAccounts, ListSerializer(LocalAccount.serializer()))
+            refreshStorageUsage()
+        }
     }
 
     // ---- Coach & Client Management ----
@@ -1085,6 +1160,71 @@ class GymRepository(
     }
 
     suspend fun deleteRecipe(id: Long) = updateNutritionBundle { it.copy(recipes = it.recipes.filterNot { r -> r.id == id }) }
+
+    // ---- Custom Foods (Barzin feature) ----
+
+    suspend fun saveCustomFood(food: CustomFoodItemRecord) {
+        updateNutritionBundle { b ->
+            val exists = b.customFoods.any { it.id == food.id }
+            val updated = if (exists) b.customFoods.map { if (it.id == food.id) food else it } else listOf(food) + b.customFoods
+            b.copy(customFoods = updated)
+        }
+    }
+
+    suspend fun deleteCustomFood(id: String) = updateNutritionBundle { b ->
+        b.copy(customFoods = b.customFoods.filterNot { it.id == id })
+    }
+
+    // ---- Gym Hub Group Classes (Barzin feature) ----
+
+    suspend fun saveGymClass(record: GymClassRecord) {
+        updateExtraBundle { b ->
+            val exists = b.gymClasses.any { it.id == record.id }
+            val updated = if (exists) b.gymClasses.map { if (it.id == record.id) record else it } else listOf(record) + b.gymClasses
+            b.copy(gymClasses = updated)
+        }
+    }
+
+    suspend fun toggleGymClassEnroll(classId: String, accountId: String) {
+        updateExtraBundle { b ->
+            val updated = b.gymClasses.map { cls ->
+                if (cls.id != classId) cls
+                else {
+                    val enrolled = cls.enrolledAccountIds.toMutableList()
+                    if (accountId in enrolled) {
+                        enrolled.remove(accountId)
+                    } else if (enrolled.size < cls.capacity) {
+                        enrolled.add(accountId)
+                    }
+                    cls.copy(enrolledAccountIds = enrolled, updatedAt = System.currentTimeMillis())
+                }
+            }
+            b.copy(gymClasses = updated)
+        }
+    }
+
+    suspend fun updateGymClassStatus(classId: String, status: GymClassStatus) {
+        updateExtraBundle { b ->
+            val updated = b.gymClasses.map { cls ->
+                if (cls.id == classId) cls.copy(status = status, updatedAt = System.currentTimeMillis()) else cls
+            }
+            b.copy(gymClasses = updated)
+        }
+    }
+
+    suspend fun deleteGymClass(classId: String) = updateExtraBundle { b ->
+        b.copy(gymClasses = b.gymClasses.filterNot { it.id == classId })
+    }
+
+    // ---- Weekly Plan Day Status Tracking (Barzin feature) ----
+
+    suspend fun setWeeklyDayStatus(dayKey: String, status: String) {
+        updateExtraBundle { b ->
+            val updated = b.weeklyDayStatuses.toMutableMap()
+            updated[dayKey] = status
+            b.copy(weeklyDayStatuses = updated)
+        }
+    }
 
     // ---- Complete ZIP Backup, Validation, Restore, Demo Removal & Wipe ----
 

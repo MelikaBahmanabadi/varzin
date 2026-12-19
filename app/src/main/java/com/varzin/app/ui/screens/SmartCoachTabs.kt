@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.varzin.app.data.preferences.UserPreferences
 import com.varzin.app.domain.nutrition.*
 import com.varzin.app.domain.science.*
 import com.varzin.app.domain.training.*
@@ -267,10 +268,20 @@ fun CoachAssessmentsTab(
 @Composable
 fun CoachProtocolsTab(
     coach: SmartCoachState,
-    onActivateProtocol: (DietaryProtocolId) -> Unit
+    prefs: UserPreferences = UserPreferences(),
+    onActivateProtocol: (DietaryProtocolId) -> Unit,
+    onSaveProtocolTuning: (Int, Int, Int, Int, Int, Int, Boolean, Double) -> Unit = { _, _, _, _, _, _, _, _ -> }
 ) {
     val fa = isPersian()
     var expandedId by remember { mutableStateOf<DietaryProtocolId?>(coach.activeProtocolEval?.spec?.id) }
+    var ifStart by remember(prefs) { mutableIntStateOf(prefs.fastingWindowStartHour) }
+    var ifEnd by remember(prefs) { mutableIntStateOf(prefs.fastingWindowEndHour) }
+    var ketoMax by remember(prefs) { mutableIntStateOf(prefs.ketoMaxCarbsG) }
+    var atkinsCap by remember(prefs) { mutableIntStateOf(prefs.atkinsPhaseNetCarbCapG) }
+    var ccHigh by remember(prefs) { mutableIntStateOf(prefs.carbCycleHighCarbsG) }
+    var ccLow by remember(prefs) { mutableIntStateOf(prefs.carbCycleLowCarbsG) }
+    var ccAlign by remember(prefs) { mutableStateOf(prefs.alignCarbCycleWithTrainingDays) }
+    var proteinPerKg by remember(prefs) { mutableFloatStateOf(prefs.proteinPerKgTarget.toFloat()) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -290,6 +301,100 @@ fun CoachProtocolsTab(
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
+                }
+            }
+        }
+
+        // Nutrition Protocol Tuning Controls (Barzin Feature)
+        item {
+            GymCard(modifier = Modifier.fillMaxWidth().testTag("protocol_tuning_card")) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        tr4(
+                            "PROTOCOL TUNING CONTROLS",
+                            "تنظیمات دقیق پروتکل تغذیه",
+                            "إعدادات ضبط النظام الغذائي",
+                            "PROTOKOLL-FEINEINSTELLUNG"
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = PeachAccent,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        tr4(
+                            "IF Eating Window: ${ifStart}:00 – ${ifEnd}:00",
+                            "پنجره تغذیه فستینگ: ${ifStart}:00 تا ${ifEnd}:00",
+                            "نافذة الصيام: ${ifStart}:00 – ${ifEnd}:00",
+                            "Essensfenster: ${ifStart}:00 – ${ifEnd}:00"
+                        ),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Slider(value = ifStart.toFloat(), onValueChange = { ifStart = it.roundToInt() }, valueRange = 6f..16f, modifier = Modifier.weight(1f))
+                        Slider(value = ifEnd.toFloat(), onValueChange = { ifEnd = it.roundToInt() }, valueRange = 14f..23f, modifier = Modifier.weight(1f))
+                    }
+                    Text(
+                        tr4(
+                            "Keto Max Carbs: ${ketoMax}g · Atkins Net Cap: ${atkinsCap}g",
+                            "سقف کربوهیدرات کتو: ${ketoMax}گ · اتکینز: ${atkinsCap}گ",
+                            "حد الكيتو: ${ketoMax}غ · أتكينز: ${atkinsCap}غ",
+                            "Keto Max: ${ketoMax}g · Atkins: ${atkinsCap}g"
+                        ),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Slider(value = ketoMax.toFloat(), onValueChange = { ketoMax = it.roundToInt() }, valueRange = 15f..60f, modifier = Modifier.weight(1f))
+                        Slider(value = atkinsCap.toFloat(), onValueChange = { atkinsCap = it.roundToInt() }, valueRange = 15f..80f, modifier = Modifier.weight(1f))
+                    }
+                    Text(
+                        tr4(
+                            "Carb Cycling: High ${ccHigh}g / Low ${ccLow}g",
+                            "سایکل کربوهیدرات: بالا ${ccHigh}گ / پایین ${ccLow}گ",
+                            "تدوير الكارب: عالي ${ccHigh}غ / منخفض ${ccLow}غ",
+                            "Carb Cycling: Hoch ${ccHigh}g / Niedrig ${ccLow}g"
+                        ),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Slider(value = ccHigh.toFloat(), onValueChange = { ccHigh = (it.toInt() / 10) * 10 }, valueRange = 140f..450f, modifier = Modifier.weight(1f))
+                        Slider(value = ccLow.toFloat(), onValueChange = { ccLow = (it.toInt() / 10) * 10 }, valueRange = 40f..180f, modifier = Modifier.weight(1f))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            tr4(
+                                "Align high carbs with training days",
+                                "هماهنگی کربو بالا با روزهای تمرین",
+                                "مواءمة الكارب العالي مع أيام التمرين",
+                                "Hohe Carbs an Trainingstagen"
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(checked = ccAlign, onCheckedChange = { ccAlign = it })
+                    }
+                    Text(
+                        tr4(
+                            "Protein Target: ${String.format(Locale.ROOT, "%.1f", proteinPerKg)} g/kg",
+                            "هدف پروتئین: ${String.format(Locale.ROOT, "%.1f", proteinPerKg)} گرم/کیلوگرم",
+                            "هدف البروتين: ${String.format(Locale.ROOT, "%.1f", proteinPerKg)} غ/كغ",
+                            "Proteinziel: ${String.format(Locale.ROOT, "%.1f", proteinPerKg)} g/kg"
+                        ),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Slider(value = proteinPerKg, onValueChange = { proteinPerKg = (it * 10).roundToInt() / 10f }, valueRange = 1.0f..2.6f)
+                    GymPillButton(
+                        text = tr4("Save Tuning", "ذخیره تنظیمات", "حفظ الإعدادات", "Speichern"),
+                        icon = Icons.Rounded.Tune,
+                        onClick = {
+                            onSaveProtocolTuning(ifStart, ifEnd, ketoMax, atkinsCap, ccHigh, ccLow, ccAlign, proteinPerKg.toDouble())
+                        },
+                        height = 48.dp,
+                        modifier = Modifier.fillMaxWidth().testTag("save_protocol_tuning_btn")
+                    )
                 }
             }
         }

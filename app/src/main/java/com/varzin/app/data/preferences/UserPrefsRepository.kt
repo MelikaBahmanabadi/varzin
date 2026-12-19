@@ -47,7 +47,16 @@ data class UserPreferences(
     val preferredBmrFormula: BmrFormulaMode = BmrFormulaMode.AUTO,
     val medicalFlagsCsv: String = "",
     val activeProtocolId: DietaryProtocolId = DietaryProtocolId.BALANCED_PERFORMANCE,
-    val targetWeeklyChangePct: Float? = null
+    val targetWeeklyChangePct: Float? = null,
+    // Protocol Tuning Controls (ported from Barzin)
+    val fastingWindowStartHour: Int = 12,
+    val fastingWindowEndHour: Int = 20,
+    val ketoMaxCarbsG: Int = 35,
+    val atkinsPhaseNetCarbCapG: Int = 25,
+    val carbCycleHighCarbsG: Int = 260,
+    val carbCycleLowCarbsG: Int = 100,
+    val alignCarbCycleWithTrainingDays: Boolean = true,
+    val proteinPerKgTarget: Double = 1.8
 ) {
     val medicalFlags: Set<MedicalFlag>
         get() = medicalFlagsCsv.split(",")
@@ -87,6 +96,14 @@ class UserPrefsRepository(private val context: Context) {
         val MEDICAL_FLAGS = stringPreferencesKey("medical_flags")
         val ACTIVE_PROTOCOL = stringPreferencesKey("active_protocol")
         val TARGET_WEEKLY_PCT = floatPreferencesKey("target_weekly_pct")
+        val IF_START_HOUR = intPreferencesKey("if_start_hour")
+        val IF_END_HOUR = intPreferencesKey("if_end_hour")
+        val KETO_MAX_CARBS = intPreferencesKey("keto_max_carbs")
+        val ATKINS_CARB_CAP = intPreferencesKey("atkins_carb_cap")
+        val CC_HIGH_CARBS = intPreferencesKey("cc_high_carbs")
+        val CC_LOW_CARBS = intPreferencesKey("cc_low_carbs")
+        val CC_ALIGN_TRAINING = booleanPreferencesKey("cc_align_training")
+        val PROTEIN_PER_KG = doublePreferencesKey("protein_per_kg")
     }
 
     val preferences: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -119,7 +136,15 @@ class UserPrefsRepository(private val context: Context) {
             preferredBmrFormula = runCatching { BmrFormulaMode.valueOf(prefs[Keys.BMR_FORMULA] ?: "AUTO") }.getOrDefault(BmrFormulaMode.AUTO),
             medicalFlagsCsv = prefs[Keys.MEDICAL_FLAGS] ?: "",
             activeProtocolId = runCatching { DietaryProtocolId.valueOf(prefs[Keys.ACTIVE_PROTOCOL] ?: "BALANCED_PERFORMANCE") }.getOrDefault(DietaryProtocolId.BALANCED_PERFORMANCE),
-            targetWeeklyChangePct = prefs[Keys.TARGET_WEEKLY_PCT]
+            targetWeeklyChangePct = prefs[Keys.TARGET_WEEKLY_PCT],
+            fastingWindowStartHour = prefs[Keys.IF_START_HOUR] ?: 12,
+            fastingWindowEndHour = prefs[Keys.IF_END_HOUR] ?: 20,
+            ketoMaxCarbsG = prefs[Keys.KETO_MAX_CARBS] ?: 35,
+            atkinsPhaseNetCarbCapG = prefs[Keys.ATKINS_CARB_CAP] ?: 25,
+            carbCycleHighCarbsG = prefs[Keys.CC_HIGH_CARBS] ?: 260,
+            carbCycleLowCarbsG = prefs[Keys.CC_LOW_CARBS] ?: 100,
+            alignCarbCycleWithTrainingDays = prefs[Keys.CC_ALIGN_TRAINING] ?: true,
+            proteinPerKgTarget = prefs[Keys.PROTEIN_PER_KG] ?: 1.8
         )
     }
 
@@ -137,6 +162,26 @@ class UserPrefsRepository(private val context: Context) {
     suspend fun setChristmasMode(enabled: Boolean) = context.dataStore.edit { it[Keys.CHRISTMAS_MODE] = enabled }
     suspend fun setAppLanguage(lang: AppLanguage) = context.dataStore.edit { it[Keys.APP_LANGUAGE] = lang.name }
     suspend fun setActiveProtocol(id: DietaryProtocolId) = context.dataStore.edit { it[Keys.ACTIVE_PROTOCOL] = id.name }
+
+    suspend fun setProtocolTuning(
+        ifStartHour: Int,
+        ifEndHour: Int,
+        ketoMaxCarbsG: Int,
+        atkinsCapG: Int,
+        ccHighG: Int,
+        ccLowG: Int,
+        alignWithTraining: Boolean,
+        proteinPerKg: Double
+    ) = context.dataStore.edit {
+        it[Keys.IF_START_HOUR] = ifStartHour.coerceIn(0, 23)
+        it[Keys.IF_END_HOUR] = ifEndHour.coerceIn(0, 23)
+        it[Keys.KETO_MAX_CARBS] = ketoMaxCarbsG.coerceIn(15, 100)
+        it[Keys.ATKINS_CARB_CAP] = atkinsCapG.coerceIn(15, 120)
+        it[Keys.CC_HIGH_CARBS] = ccHighG.coerceIn(80, 600)
+        it[Keys.CC_LOW_CARBS] = ccLowG.coerceIn(30, 300)
+        it[Keys.CC_ALIGN_TRAINING] = alignWithTraining
+        it[Keys.PROTEIN_PER_KG] = proteinPerKg.coerceIn(0.8, 3.2)
+    }
 
     suspend fun setMacroAndCalorieTargets(kcal: Int, proteinG: Int, carbsG: Int, fatG: Int, waterMl: Int) = context.dataStore.edit {
         it[Keys.CALORIE_GOAL] = kcal.coerceIn(800, 8000)

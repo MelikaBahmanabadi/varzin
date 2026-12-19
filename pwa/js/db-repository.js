@@ -77,6 +77,14 @@
         targetWeeklyChangePct: null,
         medicalFlags: [],
         protocolId: 'BALANCED_PERFORMANCE',
+        fastingWindowStartHour: 12,
+        fastingWindowEndHour: 20,
+        ketoMaxCarbsG: 35,
+        atkinsPhaseNetCarbCapG: 25,
+        carbCycleHighCarbsG: 260,
+        carbCycleLowCarbsG: 100,
+        alignCarbCycleWithTrainingDays: true,
+        proteinPerKgTarget: 1.8,
         restDays: [5],
         activeGymPlaceId: null
       },
@@ -109,8 +117,60 @@
       exerciseMeta: {},
       photos: [],
       gymPasses: [],
+      gymClasses: [],
+      customFoods: [],
+      weeklyDayStatuses: {},
       activeSession: null
     };
+  }
+
+  function generateInviteCode(seed) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const raw = String(seed || makeId('vrz'));
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    let out = '';
+    let x = h >>> 0;
+    for (let i = 0; i < 4; i++) {
+      out += chars[x % chars.length];
+      x = Math.floor(x / chars.length) || ((x + 17) * 31);
+    }
+    return `VRZ-${out}`;
+  }
+
+  function buildDemoGymClasses(now) {
+    const ts = now || Date.now();
+    return [
+      {
+        id: 'cls_demo_1',
+        coachId: 'coach_demo',
+        coachName: 'Coach Sara Ahmadi',
+        title: 'Barbell Foundations & Form',
+        zone: 'Strength Floor A',
+        scheduleText: 'Mon / Wed · 18:00',
+        capacity: 12,
+        enrolledAccountIds: ['acc_demo_user'],
+        status: 'SCHEDULED',
+        createdAt: ts,
+        updatedAt: ts
+      },
+      {
+        id: 'cls_demo_2',
+        coachId: 'coach_demo',
+        coachName: 'Coach Sara Ahmadi',
+        title: 'HIIT Conditioning & Core',
+        zone: 'Studio B',
+        scheduleText: 'Tue / Thu · 19:30',
+        capacity: 16,
+        enrolledAccountIds: [],
+        status: 'SCHEDULED',
+        createdAt: ts,
+        updatedAt: ts
+      }
+    ];
   }
 
   function defaultMeta() {
@@ -354,6 +414,7 @@
         role: 'USER',
         passwordHash: userHash,
         linkedProfileId: 'client_demo_1',
+        linkedCoachId: 'coach_demo',
         createdAt: now,
         updatedAt: now
       }
@@ -366,6 +427,7 @@
         specialty: 'Strength, Hypertrophy & Science Nutrition',
         bio: 'Offline-first personal coaching workspace for customized multi-day programming, check-ins, and measurements.',
         certifications: 'CSCS · ISSN Sports Nutrition',
+        inviteCode: 'VRZ-4821',
         avatarMediaId: null,
         createdAt: now,
         updatedAt: now
@@ -567,6 +629,37 @@
       await kvPut('meta', meta);
     }
 
+    // Backfill invite codes on coach profiles & demo linkedCoachId / gymClasses cleanly
+    let coachBackfilled = false;
+    for (const cp of coachProfiles) {
+      if (!cp.inviteCode) {
+        cp.inviteCode = cp.id === 'coach_demo' ? 'VRZ-4821' : generateInviteCode(cp.id);
+        coachBackfilled = true;
+      }
+    }
+    if (coachBackfilled) await replaceStore(STORES.COACHES, coachProfiles);
+
+    let accBackfilled = false;
+    for (const acc of accounts) {
+      if (acc.id === 'acc_demo_user' && acc.linkedCoachId === undefined && coachProfiles.some((c) => c.id === 'coach_demo')) {
+        acc.linkedCoachId = 'coach_demo';
+        accBackfilled = true;
+      }
+    }
+    if (accBackfilled) await replaceStore(STORES.ACCOUNTS, accounts);
+
+    let stateChanged = false;
+    if (!Array.isArray(appState.customFoods)) { appState.customFoods = []; stateChanged = true; }
+    if (!appState.weeklyDayStatuses || typeof appState.weeklyDayStatuses !== 'object') { appState.weeklyDayStatuses = {}; stateChanged = true; }
+    if (!Array.isArray(appState.gymClasses)) {
+      appState.gymClasses = !meta.demoRemoved ? buildDemoGymClasses(Date.now()) : [];
+      stateChanged = true;
+    } else if (appState.gymClasses.length === 0 && meta.demoSeeded && !meta.demoRemoved && coachProfiles.some((c) => c.id === 'coach_demo')) {
+      appState.gymClasses = buildDemoGymClasses(Date.now());
+      stateChanged = true;
+    }
+    if (stateChanged) await kvPut('appState', appState);
+
     // Preload media object URLs synchronously usable in renders
     const mediaList = await getAll(STORES.MEDIA);
     mediaList.forEach(cacheMediaRecord);
@@ -634,6 +727,7 @@
         specialty: String(specialtyOrGoal || '').trim() || 'Strength & Conditioning',
         bio: '',
         certifications: '',
+        inviteCode: generateInviteCode(coachId),
         avatarMediaId: null,
         createdAt: now,
         updatedAt: now
@@ -708,6 +802,31 @@
     const meta = (await kvGet('meta')) || defaultMeta();
     meta.activeAccountId = null;
     await saveMeta(meta);
+  }
+
+  async function linkCoachByCode(accountId, rawCode) {
+    const clean = String(rawCode || '').trim().toUpperCase();
+    if (!clean) throw new Error('Enter a valid coach invite code');
+    const coaches = await getAll(STORES.COACHES);
+    const coach = coaches.find((c) => String(c.inviteCode || '').trim().toUpperCase() === clean);
+    if (!coach) throw new Error(`No local coach found for code "${clean}"`);
+    const accounts = await getAll(STORES.ACCOUNTS);
+    const acc = accounts.find((a) => a.id === accountId);
+    if (!acc) throw new Error('Account not found');
+    acc.linkedCoachId = coach.id;
+    acc.updatedAt = Date.now();
+    await putOne(STORES.ACCOUNTS, acc);
+    return { account: acc, coach };
+  }
+
+  async function unlinkCoach(accountId) {
+    const accounts = await getAll(STORES.ACCOUNTS);
+    const acc = accounts.find((a) => a.id === accountId);
+    if (!acc) throw new Error('Account not found');
+    acc.linkedCoachId = null;
+    acc.updatedAt = Date.now();
+    await putOne(STORES.ACCOUNTS, acc);
+    return acc;
   }
 
   async function saveEntity(storeName, record) {
@@ -936,6 +1055,10 @@
     await replaceStore(STORES.ASSIGNMENTS, assignments);
     await replaceStore(STORES.NOTES, notes);
 
+    const appState = (await kvGet('appState')) || defaultAthleteAppState();
+    appState.gymClasses = (appState.gymClasses || []).filter((gc) => !String(gc.id || '').startsWith('cls_demo_'));
+    await saveAppState(appState);
+
     const meta = (await kvGet('meta')) || defaultMeta();
     meta.demoRemoved = true;
     if (meta.activeAccountId && !accounts.some((a) => a.id === meta.activeAccountId)) {
@@ -982,6 +1105,9 @@
     loginAccount,
     quickLogin,
     logout,
+    linkCoachByCode,
+    unlinkCoach,
+    generateInviteCode,
     saveEntity,
     deleteEntity,
     saveMediaBlob,

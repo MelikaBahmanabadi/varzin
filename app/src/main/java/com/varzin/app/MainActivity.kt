@@ -65,6 +65,7 @@ import kotlinx.serialization.Serializable
 @Serializable object CoachClientsRoute
 @Serializable data class CoachClientDetailRoute(val clientId: String)
 @Serializable object CoachProgramsRoute
+@Serializable object GymHubRoute
 
 private data class RailTab(
     val index: Int,
@@ -275,6 +276,7 @@ class MainActivity : ComponentActivity() {
                                                 onOpenClientDetail = { cid -> navController.navigate(CoachClientDetailRoute(cid)) },
                                                 onOpenPrograms = { navigateTopTab(2) },
                                                 onOpenSmartCoach = { navController.navigate(CoachRoute) },
+                                                onOpenGymHub = { navController.navigate(GymHubRoute) },
                                                 onOpenSettings = { navController.navigate(SettingsRoute) },
                                                 onLogout = vm::logout,
                                                 onSaveClient = vm::saveClient,
@@ -347,6 +349,9 @@ class MainActivity : ComponentActivity() {
                                                 onOpenRecovery = { navController.navigate(RecoveryRoute) },
                                                 onOpenRoutes = { navController.navigate(RoutesRoute) },
                                                 onOpenCoach = { navController.navigate(CoachRoute) },
+                                                onOpenGymHub = { navController.navigate(GymHubRoute) },
+                                                onLinkCoachByCode = vm::linkCoachByCode,
+                                                onUnlinkCoach = vm::unlinkCoach,
                                                 onStartProgramDay = { prog, day ->
                                                     vm.startSessionFromProgramDay(prog, day) {
                                                         navController.navigate(SessionRoute)
@@ -506,7 +511,9 @@ class MainActivity : ComponentActivity() {
                                                 onAddSupplement = vm::addSupplement,
                                                 onDeleteSupplement = vm::deleteSupplement,
                                                 onSetCalorieGoal = vm::setCalorieGoal,
-                                                onSetProteinGoal = vm::setProteinGoal
+                                                onSetProteinGoal = vm::setProteinGoal,
+                                                onSaveCustomFood = vm::saveCustomFood,
+                                                onDeleteCustomFood = vm::deleteCustomFood
                                             )
                                         }
 
@@ -524,7 +531,20 @@ class MainActivity : ComponentActivity() {
                                                 onLogAssessment = vm::logFitnessAssessment,
                                                 onDeleteAssessment = vm::deleteFitnessAssessment,
                                                 onActivateProtocol = vm::setActiveDietaryProtocol,
-                                                onSaveProfile = vm::updateScienceProfile
+                                                onSaveProfile = vm::updateScienceProfile,
+                                                onSetWeeklyDayStatus = vm::setWeeklyDayStatus,
+                                                onSaveProtocolTuning = vm::saveProtocolTuning
+                                            )
+                                        }
+
+                                        composable<GymHubRoute> {
+                                            GymHubScreen(
+                                                state = state,
+                                                onBack = { navController.popBackStack() },
+                                                onSaveClass = vm::saveGymClass,
+                                                onToggleEnroll = vm::toggleGymClassEnroll,
+                                                onUpdateStatus = vm::updateGymClassStatus,
+                                                onDeleteClass = vm::deleteGymClass
                                             )
                                         }
 

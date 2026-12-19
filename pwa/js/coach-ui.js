@@ -20,7 +20,8 @@
       meta,
       appState
     } = ctx;
-    const fa = appState.prefs.lang === 'FA';
+    const lang = appState.prefs.lang || 'EN';
+    const fa = lang === 'FA' || lang === 'AR';
     const isDark = appState.prefs.theme === 'dark' ||
       (appState.prefs.theme === 'system' && (!window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches));
 
@@ -31,7 +32,7 @@
         <div class="row-between">
           <span class="badge-pill good">${fa ? 'ذخیره‌سازی کاملاً آفلاین' : '100% LOCAL · NO CLOUD'}</span>
           <div class="row-gap">
-            <button type="button" class="pill-btn small" data-action="auth-toggle-lang">${fa ? 'EN' : 'فارسی'}</button>
+            <button type="button" class="pill-btn small" data-action="auth-toggle-lang">${esc(lang === 'FA' ? 'فارسی' : lang === 'AR' ? 'العربية' : lang === 'DE' ? 'DE' : 'EN')}</button>
             <button type="button" class="pill-btn small" data-action="auth-toggle-theme">${isDark ? (fa ? 'روشن' : 'Light') : (fa ? 'تیره' : 'Dark')}</button>
           </div>
         </div>
@@ -192,6 +193,25 @@
       <div class="bento-2">
         <button type="button" class="pill-btn peach-btn full" data-action="open-client-modal">${fa ? '+ شاگرد جدید' : '+ New Client'}</button>
         <button type="button" class="pill-btn full" data-action="open-program-modal">${fa ? '+ برنامه جدید' : '+ New Program'}</button>
+      </div>
+
+      <div class="card col-gap" style="border-color:rgba(217,161,132,0.45)">
+        <div class="row-between">
+          <div>
+            <span class="eyebrow" style="color:var(--peach)">${fa ? 'کد دعوت مربی (محلی)' : 'COACH INVITE CODE'}</span>
+            <div class="h2 mono" style="margin-top:2px;letter-spacing:0.06em">${esc(profile.inviteCode || 'VRZ-4821')}</div>
+            <div class="muted">${fa ? 'ورزشکاران روی همین دستگاه با این کد به شما متصل می‌شوند.' : 'Share locally so athletes can link to your coaching profile.'}</div>
+          </div>
+          <button type="button" class="pill-btn small peach-btn" data-action="copy-invite-code" data-code="${esc(profile.inviteCode || 'VRZ-4821')}">${fa ? 'کپی کد' : 'Copy'}</button>
+        </div>
+      </div>
+
+      <div class="card card-interactive row-between" data-action="nav" data-route="gym-hub" style="border-color:rgba(143,163,119,0.45)">
+        <div>
+          <div class="h3">${fa ? 'باشگاه و کلاس‌های گروهی (Gym Hub)' : 'Gym Hub · Group Classes'}</div>
+          <div class="muted">${(appState.gymClasses || []).length} ${fa ? 'کلاس فعال · مدیریت ظرفیت و حضور' : 'classes · manage schedule, capacity & roster'}</div>
+        </div>
+        ${A.icon('chevron')}
       </div>
 
       <div class="card card-interactive row-between" data-action="nav" data-route="coach" style="border-color:rgba(217,161,132,0.45)">
@@ -367,7 +387,7 @@
         ${clMetrics.length ? clMetrics.slice(0, 6).map((m) => `
           <div class="sub-box row-between">
             <span>${new Date(m.timestampMs || Date.now()).toLocaleDateString()}</span>
-            <strong class="mono">${m.weightKg ? `${m.weightKg} kg` : ''}${m.bodyFatPct ? ` · ${m.bodyFatPct}% BF` : ''}${m.waistCm ? ` · ${m.waistCm} cm waist` : ''}</strong>
+            <strong class="mono">${m.weightKg ? `${m.weightKg} kg` : ''}${m.bodyFatPct ? ` · ${m.bodyFatPct}% BF` : ''}${m.waistCm ? ` · ${m.waistCm} cm W` : ''}${m.chestCm ? ` · ${m.chestCm} cm Ch` : ''}${m.armCm ? ` · ${m.armCm} cm Arm` : ''}</strong>
           </div>
         `).join('') : `<div class="muted">${fa ? 'اندازه‌گیری ثبت نشده.' : 'No client measurements recorded yet.'}</div>`}
       </div>

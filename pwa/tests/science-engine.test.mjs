@@ -65,7 +65,10 @@ test('Dietary protocol contraindications, weight cycling, and non-selectable Yo-
 });
 
 test('Food database, raw/cooked recipe calculation, and smart substitutions', () => {
-  assert.ok(foods.length >= 30);
+  assert.equal(foods.length, 42);
+  for (const id of ['red_kidney_beans', 'kashk_liquid', 'dates_mazafati', 'eggplant_roasted', 'sabzi_herbs_fresh']) {
+    assert.ok(foods.some((f) => f.id === id), `Missing staple food: ${id}`);
+  }
   const joojeh = foods.find((f) => f.id === 'joojeh_kabab');
   assert.ok(joojeh);
   const cooked200 = S.nutrientsForFood(joojeh, 200, 'COOKED');
@@ -153,7 +156,7 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(appText.includes('function localDateStr'));
   assert.ok(appText.includes('SKIP_WAITING'));
   const swText = fs.readFileSync(path.resolve('pwa/sw.js'), 'utf8');
-  assert.ok(swText.includes('varzin-pwa-v5'));
+  assert.ok(swText.includes('varzin-pwa-v6'));
   assert.ok(swText.includes('isNetworkFirstAsset'));
   assert.ok(swText.includes('SKIP_WAITING'));
   const htmlText = fs.readFileSync(path.resolve('pwa/index.html'), 'utf8');

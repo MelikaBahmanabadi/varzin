@@ -271,7 +271,8 @@ data class NutritionStoreBundle(
     val foodLogs: List<FoodLogEntity> = emptyList(),
     val waterLogs: List<WaterLogEntity> = emptyList(),
     val supplements: List<SupplementEntity> = emptyList(),
-    val recipes: List<CustomRecipeEntity> = emptyList()
+    val recipes: List<CustomRecipeEntity> = emptyList(),
+    val customFoods: List<com.varzin.app.data.model.CustomFoodItemRecord> = emptyList()
 )
 
 @Serializable
@@ -281,5 +282,7 @@ data class ExtraStoreBundle(
     val recoveryLogs: List<RecoveryLogEntity> = emptyList(),
     val routes: List<RouteEntity> = emptyList(),
     val gymPasses: List<GymPassEntity> = emptyList(),
-    val assessments: List<FitnessAssessmentEntity> = emptyList()
+    val assessments: List<FitnessAssessmentEntity> = emptyList(),
+    val gymClasses: List<com.varzin.app.data.model.GymClassRecord> = emptyList(),
+    val weeklyDayStatuses: Map<String, String> = emptyMap()
 )

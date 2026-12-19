@@ -5,6 +5,31 @@ All notable changes to **Varzin** (Android + PWA) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-19
+
+### Added
+- **Gym Hub (Group Classes & Studio Sessions)** (Android `GymHubScreen` + PWA):
+  - Coaches can create, start, complete, reopen, and delete group classes with capacity limits.
+  - Athletes can browse scheduled studio classes with live capacity progress bars and one-tap enroll/leave.
+- **Coach Invite Code & Link/Unlink Coach** (Offline Local Linking):
+  - Each `CoachProfile` receives a local invite code (`VRZ-XXXX`, demo `VRZ-4821`) with one-tap copy.
+  - Athletes can enter a coach code locally to link or unlink their coach from the Today dashboard.
+- **Extended Body Measurements & Big-3 Strength 1RM Tracker**:
+  - Added Chest (`chestCm`) and Arm (`armCm`) measurements alongside weight, waist, and body fat in both Athlete and Coach measurement forms.
+  - Added estimated Epley 1RM tracking for Squat, Bench Press, and Deadlift with a live Big-3 Total card on the Progress screen.
+- **Custom Foods, 5 New Staple Foods & 7 Curated Recipes**:
+  - Expanded the food catalog to **42 foods** by adding `red_kidney_beans`, `kashk_liquid`, `dates_mazafati`, `eggplant_roasted`, and `sabzi_herbs_fresh`.
+  - Added 7 curated Persian & Mediterranean recipes (*Chelow Joojeh Kabab*, *Ghormeh Sabzi Bowl*, *Adasi Spiced Lentil Stew*, *Light Kashke Bademjan*, *Kookoo Sabzi with Walnuts*, *Mediterranean Salmon & Quinoa*, and *Protein Oats with Dates & Walnuts*) with one-tap logging.
+  - Added reusable Custom Food CRUD (create, log, delete) on the Nutrition screen.
+- **Nutrition Protocol Tuning Controls**:
+  - Configurable parameters for Intermittent Fasting window (`fastingWindowStartHour`/`fastingWindowEndHour`), Keto max carbs, Atkins phase net-carb cap, Carb Cycling high/low carbs and training-day alignment, and protein-per-kg target.
+- **4-Language Support (`EN`, `FA` RTL, `AR` RTL, `DE` LTR)**:
+  - Expanded localization and direction handling across Auth, Today, Smart Coach, and Settings to support English, Persian (RTL), Arabic (RTL), and German (LTR).
+- **Weekly Plan Day Status Tracking**:
+  - Added per-day status toggle chips (`PLANNED`, `COMPLETED`, `SKIPPED`, `REST`) in the Smart Coach Weekly Plan.
+- **PWA Cache Update (`varzin-pwa-v6`)**:
+  - Bumped Service Worker cache version to `varzin-pwa-v6` so returning users automatically receive the v1.2.0 release.
+
 ## [1.1.1] - 2026-12-19
 
 ### Added

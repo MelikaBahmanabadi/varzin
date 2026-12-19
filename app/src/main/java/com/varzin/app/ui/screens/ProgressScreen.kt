@@ -291,6 +291,95 @@ fun ProgressScreen(
             }
         }
 
+        // Big-3 Strength 1RM Tracker Card (Squat / Bench / Deadlift — Barzin Feature)
+        item {
+            val bestBig3 = remember(completed) {
+                var squat = 0.0
+                var bench = 0.0
+                var deadlift = 0.0
+                completed.forEach { s ->
+                    s.exercises.forEach { ex ->
+                        val slug = ex.exercise.exerciseSlug.lowercase()
+                        val name = ex.exercise.exerciseName.lowercase()
+                        val best = ex.sets.filter { it.isCompleted }
+                            .maxOfOrNull { GymRepository.epley1Rm(it.weightKg, it.reps) } ?: 0.0
+                        if (best > 0.0) {
+                            when {
+                                (slug.contains("squat") || name.contains("squat")) && !slug.contains("split") && !slug.contains("goblet") ->
+                                    squat = maxOf(squat, best)
+                                (slug.contains("bench-press") || name.contains("bench press")) && !slug.contains("incline") && !slug.contains("dumbbell") ->
+                                    bench = maxOf(bench, best)
+                                (slug.contains("deadlift") || name.contains("deadlift")) && !slug.contains("romanian") && !slug.contains("stiff") ->
+                                    deadlift = maxOf(deadlift, best)
+                            }
+                        }
+                    }
+                }
+                Triple(squat, bench, deadlift)
+            }
+            val totalBig3 = bestBig3.first + bestBig3.second + bestBig3.third
+            GymCard(modifier = Modifier.fillMaxWidth().testTag("progress_big3_card")) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = PeachAccent, modifier = Modifier.size(18.dp))
+                            Text(
+                                tr4("BIG-3 EST. 1RM", "رکورد سه‌گانه (1RM)", "أفضل 1RM للتمارين الثلاثة", "BIG-3 EST. 1RM"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PeachAccent,
+                                letterSpacing = 1.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Surface(color = PeachAccent.copy(alpha = 0.18f), shape = CircleShape) {
+                            Text(
+                                text = tr4(
+                                    "Total: ${if (totalBig3 > 0) formatWeight(totalBig3, unit) else "—"}",
+                                    "مجموع: ${if (totalBig3 > 0) formatWeight(totalBig3, unit) else "—"}",
+                                    "المجموع: ${if (totalBig3 > 0) formatWeight(totalBig3, unit) else "—"}",
+                                    "Gesamt: ${if (totalBig3 > 0) formatWeight(totalBig3, unit) else "—"}"
+                                ),
+                                color = PeachAccent,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf(
+                            tr4("Squat", "اسکوات", "سكوات", "Kniebeuge") to bestBig3.first,
+                            tr4("Bench", "پرس سینه", "بنش برس", "Bankdrücken") to bestBig3.second,
+                            tr4("Deadlift", "ددلیفت", "ديدليفت", "Kreuzheben") to bestBig3.third
+                        ).forEach { (label, valKg) ->
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(
+                                        text = if (valKg > 0) formatWeight(valKg, unit) else "—",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // MUSCLE MAP Card (Photos 5, 13, 14, 15)
         item {
             GymCard(modifier = Modifier.fillMaxWidth()) {

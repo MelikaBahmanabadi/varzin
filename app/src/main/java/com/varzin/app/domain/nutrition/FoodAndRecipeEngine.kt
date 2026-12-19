@@ -830,8 +830,105 @@ object FoodAndRecipeEngine {
             ),
             servings = listOf(FoodServingPreset("150g block", "۱۵۰ گرم", 150.0)),
             substitutionGroup = "lean_protein"
+        ),
+        RichFoodItem(
+            id = "red_kidney_beans",
+            nameEn = "Cooked Red Kidney Beans",
+            nameFa = "لوبیا قرمز پخته",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Carbs",
+            defaultState = CookingState.COOKED,
+            rawToCookedYieldFactor = 2.4,
+            per100g = NutrientProfile(
+                calories = 127.0, proteinG = 8.7, carbsG = 22.8, fiberG = 6.4,
+                totalFatG = 0.5, folateUg = 130.0, calciumMg = 28.0, magnesiumMg = 45.0,
+                potassiumMg = 403.0, ironMg = 2.9, zincMg = 1.0, seleniumUg = 1.2
+            ),
+            servings = listOf(FoodServingPreset("1 cup (177g)", "۱ پیمانه (۱۷۷ گرم)", 177.0)),
+            substitutionGroup = "carb_base"
+        ),
+        RichFoodItem(
+            id = "kashk_liquid",
+            nameEn = "Pasteurized Liquid Kashk",
+            nameFa = "کشک پاستوریزه",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Dairy",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 110.0, proteinG = 13.5, carbsG = 4.0, fiberG = 0.0,
+                totalFatG = 4.2, calciumMg = 380.0, phosphorusMg = 240.0, sodiumMg = 520.0,
+                potassiumMg = 140.0, vitaminB12Ug = 0.7
+            ),
+            servings = listOf(FoodServingPreset("2 tbsp (30g)", "۲ قاشق غذاخوری (۳۰ گرم)", 30.0)),
+            substitutionGroup = "dairy_protein"
+        ),
+        RichFoodItem(
+            id = "dates_mazafati",
+            nameEn = "Mazafati Bam Dates",
+            nameFa = "خرمای مضافتی بم",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Veg & Fruit",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 277.0, proteinG = 1.8, carbsG = 75.0, fiberG = 6.7,
+                totalFatG = 0.2, potassiumMg = 696.0, magnesiumMg = 54.0, calciumMg = 64.0,
+                ironMg = 0.9, vitaminB6Mg = 0.25
+            ),
+            servings = listOf(FoodServingPreset("3 dates (30g)", "۳ عدد خرما (۳۰ گرم)", 30.0)),
+            substitutionGroup = "carb_base"
+        ),
+        RichFoodItem(
+            id = "eggplant_roasted",
+            nameEn = "Roasted Eggplant (Aubergine)",
+            nameFa = "بادمجان کبابی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Veg & Fruit",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 35.0, proteinG = 0.8, carbsG = 8.7, fiberG = 2.5,
+                totalFatG = 0.2, potassiumMg = 123.0, magnesiumMg = 11.0, folateUg = 14.0,
+                vitaminCMg = 1.3, vitaminKUg = 2.9
+            ),
+            servings = listOf(FoodServingPreset("1 cup (100g)", "۱ پیمانه (۱۰۰ گرم)", 100.0)),
+            substitutionGroup = "veg_dish"
+        ),
+        RichFoodItem(
+            id = "sabzi_herbs_fresh",
+            nameEn = "Fresh Persian Sabzi Herbs",
+            nameFa = "سبزیجات معطر تازه (جعفری، گشنیز، تره)",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Veg & Fruit",
+            defaultState = CookingState.RAW,
+            per100g = NutrientProfile(
+                calories = 32.0, proteinG = 2.6, carbsG = 5.4, fiberG = 3.0,
+                totalFatG = 0.4, vitaminCMg = 85.0, vitaminKUg = 900.0, folateUg = 110.0,
+                potassiumMg = 450.0, calciumMg = 110.0, ironMg = 3.5
+            ),
+            servings = listOf(FoodServingPreset("1 bunch / cup (50g)", "۱ دسته کوچک (۵۰ گرم)", 50.0)),
+            substitutionGroup = "veg_dish"
         )
+    )
+
+    val curatedRecipes: List<CuratedRecipePreset> = listOf(
+        CuratedRecipePreset("rec_chelow_joojeh", "Chelow Joojeh Kabab", "چلو جوجه‌کباب زعفرانی", 485, 42f, 52f, 11f, "200g chicken, 160g rice, 1 tsp olive oil"),
+        CuratedRecipePreset("rec_ghormeh_sabzi", "Ghormeh Sabzi Bowl", "قورمه‌سبزی با برنج", 510, 29f, 58f, 17f, "150g stew, 150g rice, 80g kidney beans"),
+        CuratedRecipePreset("rec_adasi_bowl", "Adasi Spiced Lentil Stew", "عدسی مقوی ایرانی", 340, 19f, 48f, 7f, "220g lentils, 60g sangak, olive oil"),
+        CuratedRecipePreset("rec_light_kashk", "Light Kashke Bademjan", "کشک بادمجان رژیمی", 295, 16f, 28f, 13f, "200g roasted eggplant, 60g kashk, 12g walnuts"),
+        CuratedRecipePreset("rec_kookoo_sabzi", "Kookoo Sabzi with Walnuts", "کوکوسبزی با گردو", 330, 18f, 14f, 22f, "3 eggs, 100g sabzi herbs, 20g walnuts"),
+        CuratedRecipePreset("rec_med_salmon", "Mediterranean Salmon & Quinoa", "کاسه سالمون و کینوا", 545, 40f, 39f, 24f, "160g salmon, 180g quinoa, spinach, olive oil"),
+        CuratedRecipePreset("rec_pro_oats", "Protein Oats with Dates & Walnuts", "اوتمیل پروتئینی با خرما", 460, 31f, 54f, 13f, "60g oats, 150g greek yogurt, 3 dates, 15g walnuts")
     )
 
     fun findById(id: String): RichFoodItem? = richFoods.firstOrNull { it.id == id }
 }
+
+data class CuratedRecipePreset(
+    val id: String,
+    val nameEn: String,
+    val nameFa: String,
+    val calories: Int,
+    val proteinG: Float,
+    val carbsG: Float,
+    val fatG: Float,
+    val ingredientsSummary: String
+)

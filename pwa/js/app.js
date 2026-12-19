@@ -61,6 +61,60 @@
       progress: 'گزارش پیشرفت',
       library: 'بانک حرکات',
       profile: 'پروفایل'
+    },
+    AR: {
+      nav_today: 'اليوم',
+      nav_progress: 'التقدم',
+      nav_library: 'التمارين',
+      nav_profile: 'الملف',
+      today_focus: 'تركيز اليوم',
+      start_workout: 'ابدأ التمرين',
+      resume_workout: 'استئناف الجلسة',
+      this_week: 'هذا الأسبوع',
+      volume: 'الحجم',
+      sets: 'المجموعات',
+      prs: 'الأرقام',
+      activity: 'النشاط',
+      recommended: 'مقترح',
+      routines: 'الروتين',
+      tools: 'الأدوات',
+      journal: 'المذكرات',
+      nutrition: 'التغذية والمغذيات',
+      smart_coach: 'المدرب الذكي العلمي',
+      body_map: 'اختر التركيز',
+      recovery: 'الاستشفاء',
+      routes: 'المسارات',
+      settings: 'الإعدادات',
+      progress: 'التقدم',
+      library: 'مكتبة التمارين',
+      profile: 'الملف الشخصي'
+    },
+    DE: {
+      nav_today: 'Heute',
+      nav_progress: 'Fortschritt',
+      nav_library: 'Bibliothek',
+      nav_profile: 'Profil',
+      today_focus: 'HEUTIGER FOKUS',
+      start_workout: 'Training starten',
+      resume_workout: 'Sitzung fortsetzen',
+      this_week: 'Diese Woche',
+      volume: 'VOLUMEN',
+      sets: 'SÄTZE',
+      prs: 'PRS',
+      activity: 'Aktivität',
+      recommended: 'Empfohlen',
+      routines: 'Routinen',
+      tools: 'Tools',
+      journal: 'Tagebuch',
+      nutrition: 'Ernährung',
+      smart_coach: 'Smarter Wissenschafts-Coach',
+      body_map: 'Fokus wählen',
+      recovery: 'Erholung',
+      routes: 'Routen',
+      settings: 'Einstellungen',
+      progress: 'Fortschritt',
+      library: 'Übungsbibliothek',
+      profile: 'Profil'
     }
   };
 
@@ -184,7 +238,13 @@
     refreshStorageInfo();
   }
 
-  function isFa() { return state.prefs.lang === 'FA'; }
+  function isRtl() { return state.prefs.lang === 'FA' || state.prefs.lang === 'AR'; }
+  function isFa() { return isRtl(); }
+  function nextLangCode(cur) {
+    const order = ['EN', 'FA', 'AR', 'DE'];
+    const i = order.indexOf(cur || 'EN');
+    return order[(i + 1) % order.length];
+  }
   function t(k) { return (I18N[state.prefs.lang] || I18N.EN)[k] || k; }
   function effectiveIsDark() {
     if (state.prefs.theme === 'light') return false;
@@ -243,8 +303,8 @@
     const html = document.documentElement;
     const isDark = effectiveIsDark();
     html.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    html.setAttribute('dir', isFa() ? 'rtl' : 'ltr');
-    html.setAttribute('lang', isFa() ? 'fa' : 'en');
+    html.setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
+    html.setAttribute('lang', state.prefs.lang === 'FA' ? 'fa' : state.prefs.lang === 'AR' ? 'ar' : state.prefs.lang === 'DE' ? 'de' : 'en');
     document.body.classList.toggle('snow-on', !!state.prefs.snow);
     const metaTheme = document.getElementById('meta-theme-color');
     if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0E0E0E' : '#FAF7F3');
@@ -511,6 +571,7 @@
     if (subRoute === 'tools') main.innerHTML = X.renderToolsScreen(ctx);
     else if (subRoute === 'nutrition') main.innerHTML = X.renderNutritionScreen(ctx);
     else if (subRoute === 'coach') main.innerHTML = X.renderCoachScreen(ctx);
+    else if (subRoute === 'gym-hub') main.innerHTML = X.renderGymHubScreen(ctx);
     else if (subRoute === 'recovery') main.innerHTML = X.renderRecoveryScreen(ctx);
     else if (subRoute === 'routes') main.innerHTML = X.renderRoutesScreen(ctx);
     else if (subRoute === 'journal') main.innerHTML = X.renderJournalScreen(ctx);
@@ -670,6 +731,42 @@
           ${A.bentoFolderHeader('journal')}
           <div><div class="h3">${t('journal')}</div><div class="muted">${state.journal.length} entries</div></div>
         </div>
+      </div>
+
+      <!-- Coach Connection (Invite Code) -->
+      ${(() => {
+        const linkedCoach = activeAccount && activeAccount.linkedCoachId ? coachProfiles.find((c) => c.id === activeAccount.linkedCoachId) : null;
+        return `
+          <div class="card col-gap" style="border-color:rgba(143,163,119,0.45)">
+            <div class="row-between">
+              <span class="eyebrow" style="color:var(--sage)">${fa ? 'اتصال به مربی (محلی)' : 'COACH CONNECTION'}</span>
+              ${linkedCoach ? `<span class="badge-pill good">${esc(linkedCoach.inviteCode || 'LINKED')}</span>` : ''}
+            </div>
+            ${linkedCoach ? `
+              <div class="row-between">
+                <div>
+                  <strong>${esc(linkedCoach.displayName)}</strong>
+                  <div class="muted">${esc(linkedCoach.specialty || '')}</div>
+                </div>
+                <button type="button" class="pill-btn small danger-btn" data-action="unlink-coach">${fa ? 'قطع اتصال' : 'Unlink'}</button>
+              </div>
+            ` : `
+              <div class="row-gap">
+                <input id="coach-link-code-in" class="input mono" placeholder="${fa ? 'مثلاً VRZ-4821' : 'Enter code e.g. VRZ-4821'}" style="flex:1;text-transform:uppercase"/>
+                <button type="button" class="pill-btn small peach-btn" data-action="link-coach-code">${fa ? 'اتصال' : 'Link'}</button>
+              </div>
+            `}
+          </div>
+        `;
+      })()}
+
+      <!-- Gym Hub Bento -->
+      <div class="card card-interactive row-between" data-action="nav" data-route="gym-hub">
+        <div>
+          <div class="h3">${fa ? 'باشگاه و کلاس‌های گروهی' : 'Gym Hub · Group Classes'}</div>
+          <div class="muted">${(state.gymClasses || []).length} ${fa ? 'کلاس برنامه‌ریزی‌شده · مشاهده و ثبت‌نام' : 'classes available · browse & enroll'}</div>
+        </div>
+        ${A.icon('chevron')}
       </div>
 
       <!-- Smart Science Coach Bento -->
@@ -1025,6 +1122,38 @@
           <div style="color:var(--peach);font-size:12px;font-weight:700">+ Log / Measurements</div>
         </div>
       </div>
+
+      ${(() => {
+        const bestMatch = (matchers) => {
+          let best = 0;
+          workouts.forEach((w) => (w.exercises || []).forEach((e) => {
+            const s = (e.slug || '').toLowerCase();
+            const n = (e.name || '').toLowerCase();
+            if (!matchers.some((m) => s.includes(m) || n.includes(m))) return;
+            (e.sets || []).filter((st) => st.done).forEach((st) => {
+              best = Math.max(best, S.epley1Rm(st.kg, st.reps));
+            });
+          }));
+          return Math.round(best);
+        };
+        const sq = bestMatch(['squat']);
+        const bp = bestMatch(['bench-press', 'bench press']);
+        const dl = bestMatch(['deadlift']);
+        const tot = sq + bp + dl;
+        return `
+          <div class="card col-gap" style="border-color:rgba(217,161,132,0.4)">
+            <div class="row-between">
+              <span class="eyebrow" style="color:var(--peach)">${isFa() ? 'تخمین رکورد ۱RM سه حرکت اصلی' : 'BIG-3 ESTIMATED 1RM (EPLEY)'}</span>
+              <span class="badge-pill good mono">${isFa() ? 'مجموع' : 'Total'}: ${formatWeight(tot)}</span>
+            </div>
+            <div class="bento-3" style="text-align:center">
+              <div class="stat-mini"><strong class="mono">${sq ? formatWeight(sq) : '—'}</strong><span>${isFa() ? 'اسکات' : 'Squat'}</span></div>
+              <div class="stat-mini"><strong class="mono">${bp ? formatWeight(bp) : '—'}</strong><span>${isFa() ? 'پرس سینه' : 'Bench'}</span></div>
+              <div class="stat-mini"><strong class="mono">${dl ? formatWeight(dl) : '—'}</strong><span>${isFa() ? 'ددلیفت' : 'Deadlift'}</span></div>
+            </div>
+          </div>
+        `;
+      })()}
 
       <div class="card col-gap">
         <span class="eyebrow">CONSISTENCY (16 WEEKS)</span>
@@ -1434,8 +1563,10 @@
           <div class="row-between">
             <span>${isFa() ? 'زبان برنامه' : 'Language'}</span>
             <div class="seg-pills">
-              <button type="button" class="seg-pill ${p.lang === 'EN' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="EN">English</button>
-              <button type="button" class="seg-pill ${p.lang === 'FA' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="FA">فارسی</button>
+              <button type="button" class="seg-pill ${p.lang === 'EN' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="EN">EN</button>
+              <button type="button" class="seg-pill ${p.lang === 'FA' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="FA">فا</button>
+              <button type="button" class="seg-pill ${p.lang === 'AR' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="AR">عربي</button>
+              <button type="button" class="seg-pill ${p.lang === 'DE' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="DE">DE</button>
             </div>
           </div>
           <div class="row-between">
@@ -1864,7 +1995,7 @@
       case 'close-modal': closeModal(); break;
       case 'nav': navigateTo(el.dataset.route); break;
       case 'jump-tab': navStack = []; subRoute = null; currentTab = el.dataset.tab; render(); break;
-      case 'toggle-lang': state.prefs.lang = isFa() ? 'EN' : 'FA'; saveState(); render(); break;
+      case 'toggle-lang': state.prefs.lang = nextLangCode(state.prefs.lang); saveState(); render(); break;
 
       case 'open-start-sheet': openStartWorkoutModal(); bindModalEvents(); break;
       case 'modal-pick-ex': closeModal(); navigateTo('pick-workout'); break;
@@ -2052,7 +2183,9 @@
           <label class="field-label">Weight (kg)</label>
           <input id="bm-w" class="input" type="number" step="0.1" value="${state.prefs.weightKg}"/>
           <div class="bento-2">
-            <div><label class="field-label">Waist (cm)</label><input id="bm-waist" class="input" type="number" placeholder="Optional"/></div>
+            <div><label class="field-label">Waist (cm)</label><input id="bm-waist" class="input" type="number" step="0.1" placeholder="Optional"/></div>
+            <div><label class="field-label">Chest (cm)</label><input id="bm-chest" class="input" type="number" step="0.1" placeholder="Optional"/></div>
+            <div><label class="field-label">Arm (cm)</label><input id="bm-arm" class="input" type="number" step="0.1" placeholder="Optional"/></div>
             <div><label class="field-label">Resting HR (bpm)</label><input id="bm-rhr" class="input" type="number" placeholder="Optional"/></div>
           </div>
           <button type="button" class="pill-btn peach-btn full" data-action="save-bm">Save Measurement</button>
@@ -2063,10 +2196,21 @@
       case 'save-bm': {
         const wKg = Number(document.getElementById('bm-w').value);
         const waist = document.getElementById('bm-waist').value;
+        const chest = document.getElementById('bm-chest')?.value;
+        const arm = document.getElementById('bm-arm')?.value;
         const rhr = document.getElementById('bm-rhr').value;
         if (wKg >= 30) {
           state.prefs.weightKg = wKg;
-          state.bodyMetrics.push({ id: `bm_${Date.now()}`, date: todayStr(), timestampMs: Date.now(), weightKg: wKg, waistCm: waist ? Number(waist) : null, restingHr: rhr ? Number(rhr) : null });
+          state.bodyMetrics.push({
+            id: `bm_${Date.now()}`,
+            date: todayStr(),
+            timestampMs: Date.now(),
+            weightKg: wKg,
+            waistCm: waist ? Number(waist) : null,
+            chestCm: chest ? Number(chest) : null,
+            armCm: arm ? Number(arm) : null,
+            restingHr: rhr ? Number(rhr) : null
+          });
           saveState(); closeModal(); render(); toast('Measurement saved');
         }
         break;
@@ -2551,7 +2695,7 @@
       case 'del-gym-pass': state.gymPasses = []; saveState(); closeModal(); render(); break;
 
       // Auth & Local Roles
-      case 'auth-toggle-lang': state.prefs.lang = isFa() ? 'EN' : 'FA'; saveState(); render(); break;
+      case 'auth-toggle-lang': state.prefs.lang = nextLangCode(state.prefs.lang); saveState(); render(); break;
       case 'auth-toggle-theme': state.prefs.theme = effectiveIsDark() ? 'light' : 'dark'; saveState(); render(); break;
       case 'auth-mode': authMode = el.dataset.mode; authError = ''; render(); break;
       case 'auth-role': authRole = el.dataset.role; authError = ''; render(); break;
@@ -2915,6 +3059,8 @@
           <div class="bento-2">
             <div><label class="field-label">Body Fat (%)</label><input id="cm-bf" class="input" type="number" step="0.1"/></div>
             <div><label class="field-label">Waist (cm)</label><input id="cm-wst" class="input" type="number" step="0.1"/></div>
+            <div><label class="field-label">Chest (cm)</label><input id="cm-ch" class="input" type="number" step="0.1"/></div>
+            <div><label class="field-label">Arm (cm)</label><input id="cm-arm" class="input" type="number" step="0.1"/></div>
           </div>
           <button type="button" class="pill-btn peach-btn full" data-action="save-client-measure" data-cid="${esc(cid)}">Save</button>
         `);
@@ -2928,9 +3074,204 @@
           timestampMs: Date.now(),
           weightKg: Number(document.getElementById('cm-w').value) || null,
           bodyFatPct: document.getElementById('cm-bf').value ? Number(document.getElementById('cm-bf').value) : null,
-          waistCm: document.getElementById('cm-wst').value ? Number(document.getElementById('cm-wst').value) : null
+          waistCm: document.getElementById('cm-wst').value ? Number(document.getElementById('cm-wst').value) : null,
+          chestCm: document.getElementById('cm-ch')?.value ? Number(document.getElementById('cm-ch').value) : null,
+          armCm: document.getElementById('cm-arm')?.value ? Number(document.getElementById('cm-arm').value) : null
         });
         saveState(); closeModal(); render(); toast('Measurement logged');
+        break;
+      }
+
+      // ===== BARZIN FEATURE HANDLERS =====
+      case 'copy-invite-code': {
+        const code = el.dataset.code || '';
+        if (navigator.clipboard && code) {
+          navigator.clipboard.writeText(code).then(() => toast(`Copied ${code}`)).catch(() => toast(code));
+        } else {
+          toast(`Invite Code: ${code}`);
+        }
+        break;
+      }
+      case 'link-coach-code': {
+        if (!activeAccount) break;
+        const code = (document.getElementById('coach-link-code-in')?.value || '').trim();
+        Repo.linkCoachByCode(activeAccount.id, code)
+          .then((res) => {
+            activeAccount = res.account;
+            accounts = accounts.map((a) => (a.id === activeAccount.id ? activeAccount : a));
+            render();
+            toast(`Linked to ${res.coach.displayName}`);
+          }).catch((err) => toast(err.message || 'Invalid coach code'));
+        break;
+      }
+      case 'unlink-coach': {
+        if (!activeAccount) break;
+        Repo.unlinkCoach(activeAccount.id)
+          .then((acc) => {
+            activeAccount = acc;
+            accounts = accounts.map((a) => (a.id === activeAccount.id ? activeAccount : a));
+            render();
+            toast('Coach unlinked');
+          }).catch((err) => toast(err.message || 'Unlink failed'));
+        break;
+      }
+      case 'open-gym-class-modal': {
+        openModal(`
+          <div class="row-between"><h2 class="h2">${isFa() ? 'کلاس گروهی جدید' : 'New Group Class'}</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+          <label class="field-label">${isFa() ? 'عنوان کلاس' : 'Class Title'}</label><input id="gc-title" class="input" placeholder="e.g. Kettlebell Conditioning"/>
+          <label class="field-label">${isFa() ? 'سالن / فضا' : 'Studio / Zone'}</label><input id="gc-zone" class="input" value="Studio A"/>
+          <div class="bento-2">
+            <div><label class="field-label">${isFa() ? 'زمان‌بندی' : 'Schedule'}</label><input id="gc-sched" class="input" value="Mon / Wed · 18:00"/></div>
+            <div><label class="field-label">${isFa() ? 'ظرفیت' : 'Capacity'}</label><input id="gc-cap" class="input" type="number" min="1" max="100" value="14"/></div>
+          </div>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-gym-class">${isFa() ? 'ذخیره کلاس' : 'Create Class'}</button>
+        `);
+        bindModalEvents(); break;
+      }
+      case 'save-gym-class': {
+        const title = (document.getElementById('gc-title')?.value || '').trim();
+        if (!title) { toast('Class title required'); break; }
+        const now = Date.now();
+        if (!Array.isArray(state.gymClasses)) state.gymClasses = [];
+        state.gymClasses.unshift({
+          id: Repo.makeId('cls'),
+          coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
+          coachName: (activeAccount && activeAccount.displayName) || 'Coach',
+          title,
+          zone: (document.getElementById('gc-zone')?.value || '').trim() || 'Main Studio',
+          scheduleText: (document.getElementById('gc-sched')?.value || '').trim() || 'Flexible',
+          capacity: Math.max(1, Number(document.getElementById('gc-cap')?.value) || 12),
+          enrolledAccountIds: [],
+          status: 'SCHEDULED',
+          createdAt: now,
+          updatedAt: now
+        });
+        saveState(); closeModal(); render(); toast('Class created');
+        break;
+      }
+      case 'toggle-gym-class-enroll': {
+        const myId = (activeAccount && activeAccount.id) || 'local_user';
+        const gc = (state.gymClasses || []).find((c) => c.id === el.dataset.id);
+        if (gc) {
+          if (!Array.isArray(gc.enrolledAccountIds)) gc.enrolledAccountIds = [];
+          const idx = gc.enrolledAccountIds.indexOf(myId);
+          if (idx >= 0) { gc.enrolledAccountIds.splice(idx, 1); toast('Left class'); }
+          else if (gc.enrolledAccountIds.length < (Number(gc.capacity) || 12)) { gc.enrolledAccountIds.push(myId); toast('Enrolled in class'); }
+          gc.updatedAt = Date.now();
+          saveState(); render();
+        }
+        break;
+      }
+      case 'set-gym-class-status': {
+        const gc = (state.gymClasses || []).find((c) => c.id === el.dataset.id);
+        if (gc) {
+          gc.status = el.dataset.status || 'SCHEDULED';
+          gc.updatedAt = Date.now();
+          saveState(); render(); toast(`Status: ${gc.status}`);
+        }
+        break;
+      }
+      case 'del-gym-class': {
+        state.gymClasses = (state.gymClasses || []).filter((c) => c.id !== el.dataset.id);
+        saveState(); render(); toast('Class removed');
+        break;
+      }
+      case 'log-curated-recipe': {
+        const rec = (X.CURATED_RECIPES || []).find((r) => r.id === el.dataset.id);
+        if (rec) {
+          const d = new Date(); d.setDate(d.getDate() + nutrState.dayOffset);
+          const stamp = localDateStr(d.getTime());
+          if (!state.foodLogs[stamp]) state.foodLogs[stamp] = [];
+          state.foodLogs[stamp].push({
+            id: `fl_${Date.now()}`,
+            name: isFa() ? rec.nameFa : rec.nameEn,
+            kcal: rec.kcal,
+            p: rec.p,
+            c: rec.c,
+            f: rec.f,
+            fiber: 4,
+            mealType: nutrState.activeSlot,
+            nutrients: { calories: rec.kcal, proteinG: rec.p, carbsG: rec.c, totalFatG: rec.f, fiberG: 4 }
+          });
+          saveState(); render(); toast(`Logged ${isFa() ? rec.nameFa : rec.nameEn}`);
+        }
+        break;
+      }
+      case 'open-custom-food-modal': {
+        openModal(`
+          <div class="row-between"><h2 class="h2">${isFa() ? 'غذای سفارشی جدید' : 'New Custom Food'}</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
+          <label class="field-label">${isFa() ? 'نام غذا' : 'Food Name'}</label><input id="cf-name" class="input" placeholder="e.g. Homemade Protein Muffin"/>
+          <label class="field-label">${isFa() ? 'واحد مصرف' : 'Serving Label'}</label><input id="cf-srv" class="input" value="1 serving"/>
+          <div class="bento-2">
+            <div><label class="field-label">Calories (kcal)</label><input id="cf-kcal" class="input" type="number" value="250"/></div>
+            <div><label class="field-label">Protein (g)</label><input id="cf-p" class="input" type="number" step="0.5" value="20"/></div>
+            <div><label class="field-label">Carbs (g)</label><input id="cf-c" class="input" type="number" step="0.5" value="22"/></div>
+            <div><label class="field-label">Fat (g)</label><input id="cf-f" class="input" type="number" step="0.5" value="8"/></div>
+          </div>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-custom-food">${isFa() ? 'ذخیره غذا' : 'Save Custom Food'}</button>
+        `);
+        bindModalEvents(); break;
+      }
+      case 'save-custom-food': {
+        const name = (document.getElementById('cf-name')?.value || '').trim();
+        if (!name) { toast('Food name required'); break; }
+        if (!Array.isArray(state.customFoods)) state.customFoods = [];
+        state.customFoods.unshift({
+          id: Repo.makeId('cf'),
+          name,
+          servingLabel: (document.getElementById('cf-srv')?.value || '').trim() || '1 serving',
+          kcal: Math.max(0, Number(document.getElementById('cf-kcal')?.value) || 0),
+          p: Math.max(0, Number(document.getElementById('cf-p')?.value) || 0),
+          c: Math.max(0, Number(document.getElementById('cf-c')?.value) || 0),
+          f: Math.max(0, Number(document.getElementById('cf-f')?.value) || 0),
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+        saveState(); closeModal(); render(); toast('Custom food saved');
+        break;
+      }
+      case 'log-custom-food': {
+        const cf = (state.customFoods || []).find((x) => x.id === el.dataset.id);
+        if (cf) {
+          const d = new Date(); d.setDate(d.getDate() + nutrState.dayOffset);
+          const stamp = localDateStr(d.getTime());
+          if (!state.foodLogs[stamp]) state.foodLogs[stamp] = [];
+          state.foodLogs[stamp].push({
+            id: `fl_${Date.now()}`,
+            name: `${cf.name} (${cf.servingLabel || '1 srv'})`,
+            kcal: cf.kcal,
+            p: cf.p,
+            c: cf.c,
+            f: cf.f,
+            fiber: 0,
+            mealType: nutrState.activeSlot,
+            nutrients: { calories: cf.kcal, proteinG: cf.p, carbsG: cf.c, totalFatG: cf.f }
+          });
+          saveState(); render(); toast(`Logged ${cf.name}`);
+        }
+        break;
+      }
+      case 'del-custom-food': {
+        state.customFoods = (state.customFoods || []).filter((x) => x.id !== el.dataset.id);
+        saveState(); render(); toast('Custom food removed');
+        break;
+      }
+      case 'set-weekly-day-status': {
+        if (!state.weeklyDayStatuses) state.weeklyDayStatuses = {};
+        state.weeklyDayStatuses[el.dataset.key] = el.dataset.status;
+        saveState(); render();
+        break;
+      }
+      case 'save-protocol-tuning': {
+        state.prefs.fastingWindowStartHour = Math.max(0, Math.min(23, Number(document.getElementById('pt-if-start')?.value) || 12));
+        state.prefs.fastingWindowEndHour = Math.max(0, Math.min(23, Number(document.getElementById('pt-if-end')?.value) || 20));
+        state.prefs.ketoMaxCarbsG = Math.max(15, Math.min(80, Number(document.getElementById('pt-keto')?.value) || 35));
+        state.prefs.atkinsPhaseNetCarbCapG = Math.max(15, Math.min(100, Number(document.getElementById('pt-atkins')?.value) || 25));
+        state.prefs.carbCycleHighCarbsG = Math.max(120, Math.min(550, Number(document.getElementById('pt-cc-high')?.value) || 260));
+        state.prefs.carbCycleLowCarbsG = Math.max(40, Math.min(250, Number(document.getElementById('pt-cc-low')?.value) || 100));
+        state.prefs.proteinPerKgTarget = Math.max(1.2, Math.min(2.8, Number(document.getElementById('pt-prot')?.value) || 1.8));
+        state.prefs.alignCarbCycleWithTrainingDays = !!document.getElementById('pt-cc-align')?.checked;
+        saveState(); render(); toast('Protocol tuning saved');
         break;
       }
       case 'open-coach-note': {

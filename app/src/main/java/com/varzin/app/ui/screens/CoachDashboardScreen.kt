@@ -16,12 +16,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.varzin.app.data.model.*
 import com.varzin.app.domain.science.AppLanguage
+import com.varzin.app.ui.components.tr4
 import com.varzin.app.ui.components.ExerciseArtView
 import com.varzin.app.ui.components.GymCard
 import com.varzin.app.ui.components.LocalMediaImage
@@ -44,6 +47,7 @@ fun CoachDashboardScreen(
     onOpenClientDetail: (String) -> Unit,
     onOpenPrograms: () -> Unit,
     onOpenSmartCoach: () -> Unit,
+    onOpenGymHub: () -> Unit = {},
     onOpenSettings: () -> Unit,
     onLogout: () -> Unit,
     onSaveClient: (ClientRecord) -> Unit,
@@ -51,6 +55,8 @@ fun CoachDashboardScreen(
     onExportZip: () -> Unit
 ) {
     val fa = state.prefs.appLanguage == AppLanguage.FA
+    val clipboard = LocalClipboardManager.current
+    var codeCopied by remember { mutableStateOf(false) }
     val coach = state.currentCoachProfile
     val activeClients = state.clients.filter { it.status == ClientStatus.ACTIVE }
     val activeAssignments = state.assignments.filter { it.status == AssignmentStatus.ACTIVE }
@@ -151,7 +157,71 @@ fun CoachDashboardScreen(
                     ) {
                         Icon(Icons.Rounded.Psychology, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(if (fa) "مربی علمی" else "Science Lab")
+                        Text(tr4("Science Lab", "مربی علمی", "المختبر العلمي", "Wissenschaft"))
+                    }
+                }
+                item {
+                    FilledTonalButton(
+                        onClick = onOpenGymHub,
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("coach_open_gym_hub_btn")
+                    ) {
+                        Icon(Icons.Rounded.Groups, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr4("Gym Hub (${state.gymClasses.size})", "باشگاه (${state.gymClasses.size})", "النادي (${state.gymClasses.size})", "Studio (${state.gymClasses.size})"))
+                    }
+                }
+            }
+        }
+
+        // Coach Invite Code Card (Local Linking — Barzin Feature)
+        coach?.inviteCode?.takeIf { it.isNotBlank() }?.let { code ->
+            item {
+                GymCard(modifier = Modifier.fillMaxWidth().testTag("coach_invite_code_card")) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = tr4("COACH INVITE CODE", "کد دعوت مربی", "رمز دعوة المدرب", "TRAINER-EINLADUNGSCODE"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PeachAccent,
+                                letterSpacing = 1.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = code,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 1.5.sp
+                            )
+                            Text(
+                                text = tr4(
+                                    "Share this code so athletes on this device can link to you",
+                                    "این کد را به ورزشکار بدهید تا به پروفایل شما متصل شود",
+                                    "شارك هذا الرمز لربط المتدربين بحسابك محلياً",
+                                    "Teile diesen Code, damit Sportler sich lokal verbinden können"
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        FilledTonalButton(
+                            onClick = {
+                                clipboard.setText(AnnotatedString(code))
+                                codeCopied = true
+                            },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("coach_copy_invite_btn")
+                        ) {
+                            Icon(
+                                if (codeCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                                contentDescription = tr4("Copy invite code", "کپی کد دعوت", "نسخ الرمز", "Code kopieren"),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (codeCopied) tr4("Copied", "کپی شد", "تم النسخ", "Kopiert") else tr4("Copy", "کپی", "نسخ", "Kopieren"))
+                        }
                     }
                 }
             }

@@ -29,11 +29,13 @@ import androidx.compose.ui.unit.sp
 import com.varzin.app.data.local.CustomRecipeEntity
 import com.varzin.app.data.local.FoodLogEntity
 import com.varzin.app.data.local.SupplementEntity
+import com.varzin.app.data.model.CustomFoodItemRecord
 import com.varzin.app.data.repository.GymRepository
 import com.varzin.app.domain.nutrition.CookingState
 import com.varzin.app.domain.nutrition.FoodAndRecipeEngine
 import com.varzin.app.domain.nutrition.RecipeIngredientSpec
 import com.varzin.app.domain.nutrition.RichFoodItem
+import java.util.UUID
 import com.varzin.app.domain.science.MicroCategory
 import com.varzin.app.domain.science.MicroStatus
 import com.varzin.app.ui.components.*
@@ -59,7 +61,9 @@ fun NutritionScreen(
     onAddSupplement: (String, String, Int) -> Unit,
     onDeleteSupplement: (Long) -> Unit,
     onSetCalorieGoal: (Int) -> Unit,
-    onSetProteinGoal: (Int) -> Unit
+    onSetProteinGoal: (Int) -> Unit,
+    onSaveCustomFood: (CustomFoodItemRecord) -> Unit = {},
+    onDeleteCustomFood: (String) -> Unit = {}
 ) {
     BackHandler(onBack = onBack)
 
@@ -67,6 +71,7 @@ fun NutritionScreen(
     var selectedDayOffset by remember { mutableIntStateOf(0) }
     var showFoodDialog by remember { mutableStateOf(false) }
     var showRecipeDialog by remember { mutableStateOf(false) }
+    var showCustomFoodDialog by remember { mutableStateOf(false) }
     var showSuppDialog by remember { mutableStateOf(false) }
     var showTargetsDialog by remember { mutableStateOf(false) }
     var inspectFood by remember { mutableStateOf<FoodLogEntity?>(null) }
@@ -366,6 +371,154 @@ fun NutritionScreen(
                 }
             }
 
+            // Curated Persian & Mediterranean Recipes (Barzin Feature)
+            item {
+                GymCard(modifier = Modifier.fillMaxWidth().testTag("curated_recipes_card")) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            tr4(
+                                "CURATED PERSIAN & MEDITERRANEAN RECIPES",
+                                "دستورهای آماده ایرانی و مدیترانه‌ای",
+                                "وصفات فارسية ومتوسطية مختارة",
+                                "PERSISCHE & MEDITERRANE REZEPTE"
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = PeachAccent,
+                            fontWeight = FontWeight.Bold
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(FoodAndRecipeEngine.curatedRecipes, key = { it.id }) { rec ->
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    shape = RoundedCornerShape(16.dp),
+                                    modifier = Modifier.width(210.dp)
+                                ) {
+                                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Text(
+                                            if (fa) rec.nameFa else rec.nameEn,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2
+                                        )
+                                        Text(
+                                            "${rec.calories} kcal · P${rec.proteinG.toInt()} C${rec.carbsG.toInt()} F${rec.fatG.toInt()}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = PeachAccent
+                                        )
+                                        Text(
+                                            rec.ingredientsSummary,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 2
+                                        )
+                                        FilledTonalButton(
+                                            onClick = {
+                                                onLogFood(
+                                                    if (fa) rec.nameFa else rec.nameEn,
+                                                    rec.calories,
+                                                    rec.proteinG,
+                                                    rec.carbsG,
+                                                    rec.fatG,
+                                                    1f,
+                                                    activeMealSlot,
+                                                    selectedDayStamp
+                                                )
+                                            },
+                                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("log_curated_${rec.id}")
+                                        ) {
+                                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text(tr4("Quick Log", "ثبت سریع", "تسجيل سريع", "Eintragen"))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Custom Foods Library (Barzin Feature)
+            item {
+                GymCard(modifier = Modifier.fillMaxWidth().testTag("custom_foods_card")) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                tr4("MY CUSTOM FOODS", "غذاهای اختصاصی من", "أطعمتي المخصصة", "EIGENE LEBENSMITTEL"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SageFresh,
+                                fontWeight = FontWeight.Bold
+                            )
+                            TextButton(
+                                onClick = { showCustomFoodDialog = true },
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("add_custom_food_btn")
+                            ) {
+                                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(tr4("New Food", "غذای جدید", "طعام جديد", "Neu"))
+                            }
+                        }
+                        if (state.customFoods.isEmpty()) {
+                            Text(
+                                tr4(
+                                    "Save your favorite homemade meals or packaged products for instant logging.",
+                                    "غذاهای خانگی یا محصولات دلخواه خود را برای ثبت سریع اینجا ذخیره کنید.",
+                                    "احفظ أطعمتك المفضلة لتسجيلها بسرعة.",
+                                    "Speichere eigene Mahlzeiten für schnelles Eintragen."
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            state.customFoods.forEach { cf ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            if (fa && cf.nameFa.isNotBlank()) cf.nameFa else cf.nameEn,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            "${cf.calories} kcal (${cf.servingGrams.roundToInt()}g) · P${cf.proteinG.toInt()} C${cf.carbsG.toInt()} F${cf.fatG.toInt()}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        TextButton(
+                                            onClick = {
+                                                onLogFood(
+                                                    if (fa && cf.nameFa.isNotBlank()) cf.nameFa else cf.nameEn,
+                                                    cf.calories,
+                                                    cf.proteinG,
+                                                    cf.carbsG,
+                                                    cf.fatG,
+                                                    1f,
+                                                    activeMealSlot,
+                                                    selectedDayStamp
+                                                )
+                                            },
+                                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                        ) { Text(tr4("Log", "ثبت", "سجّل", "Log")) }
+                                        IconButton(onClick = { onDeleteCustomFood(cf.id) }) {
+                                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete custom food")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Side-by-Side WATER Bottle & PROTEIN Shaker Cards
             item {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -616,6 +769,60 @@ fun NutritionScreen(
                 onDismiss = { showRecipeDialog = false },
                 onSaveRecipe = { name, srv, ings, logSlot ->
                     onSaveRecipe(name, srv, ings, logSlot, selectedDayStamp)
+                }
+            )
+        }
+
+        if (showCustomFoodDialog) {
+            var nameEn by remember { mutableStateOf("") }
+            var nameFa by remember { mutableStateOf("") }
+            var gramsStr by remember { mutableStateOf("100") }
+            var kcalStr by remember { mutableStateOf("") }
+            var pStr by remember { mutableStateOf("") }
+            var cStr by remember { mutableStateOf("") }
+            var fStr by remember { mutableStateOf("") }
+            AlertDialog(
+                onDismissRequest = { showCustomFoodDialog = false },
+                title = { Text(tr4("Add Custom Food", "افزودن غذای اختصاصی", "إضافة طعام مخصص", "Eigenes Lebensmittel")) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(value = nameEn, onValueChange = { nameEn = it }, label = { Text("Name (EN)") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("custom_food_name_input"))
+                        OutlinedTextField(value = nameFa, onValueChange = { nameFa = it }, label = { Text("نام فارسی (اختیاری)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = gramsStr, onValueChange = { gramsStr = it }, label = { Text("Serving g") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = kcalStr, onValueChange = { kcalStr = it }, label = { Text("kcal") }, singleLine = true, modifier = Modifier.weight(1f))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OutlinedTextField(value = pStr, onValueChange = { pStr = it }, label = { Text("P (g)") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = cStr, onValueChange = { cStr = it }, label = { Text("C (g)") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = fStr, onValueChange = { fStr = it }, label = { Text("F (g)") }, singleLine = true, modifier = Modifier.weight(1f))
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        enabled = nameEn.isNotBlank() && (kcalStr.toIntOrNull() ?: 0) > 0,
+                        onClick = {
+                            onSaveCustomFood(
+                                CustomFoodItemRecord(
+                                    id = "cf_${UUID.randomUUID().toString().take(8)}",
+                                    ownerAccountId = state.currentAccount?.id.orEmpty(),
+                                    nameEn = nameEn.trim(),
+                                    nameFa = nameFa.trim(),
+                                    servingGrams = (gramsStr.toDoubleOrNull() ?: 100.0).coerceAtLeast(1.0),
+                                    calories = kcalStr.toIntOrNull() ?: 0,
+                                    proteinG = pStr.toFloatOrNull() ?: 0f,
+                                    carbsG = cStr.toFloatOrNull() ?: 0f,
+                                    fatG = fStr.toFloatOrNull() ?: 0f
+                                )
+                            )
+                            showCustomFoodDialog = false
+                        },
+                        modifier = Modifier.testTag("custom_food_save_btn")
+                    ) { Text(tr4("Save", "ذخیره", "حفظ", "Speichern")) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showCustomFoodDialog = false }) { Text(tr4("Cancel", "انصراف", "إلغاء", "Abbrechen")) }
                 }
             )
         }

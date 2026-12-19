@@ -36,6 +36,7 @@ object LocalSeedHelper {
                 salt = userSalt,
                 role = AccountRole.USER,
                 linkedProfileId = DEMO_CLIENT_1_ID,
+                linkedCoachId = DEMO_COACH_PROFILE_ID,
                 specialtyOrGoal = "RECOMPOSITION",
                 isDemo = true,
                 createdAt = now,
@@ -52,6 +53,36 @@ object LocalSeedHelper {
             specialty = "Hypertrophy & Athletic Performance",
             bio = "Evidence-based strength coaching, progressive overload programming, and macro periodization.",
             certifications = "CSCS · ISSN-SNS",
+            inviteCode = "VRZ-4821",
+            createdAt = now,
+            updatedAt = now
+        )
+    )
+
+    fun demoGymClasses(now: Long): List<GymClassRecord> = listOf(
+        GymClassRecord(
+            id = "cls_demo_1",
+            coachId = DEMO_COACH_PROFILE_ID,
+            coachName = "Coach Arman",
+            title = "Barbell Foundations & Form",
+            zone = "Strength Floor A",
+            scheduleText = "Mon / Wed · 18:00",
+            capacity = 12,
+            enrolledAccountIds = listOf(DEMO_USER_ACCOUNT_ID),
+            status = GymClassStatus.SCHEDULED,
+            createdAt = now,
+            updatedAt = now
+        ),
+        GymClassRecord(
+            id = "cls_demo_2",
+            coachId = DEMO_COACH_PROFILE_ID,
+            coachName = "Coach Arman",
+            title = "HIIT Conditioning & Core",
+            zone = "Studio B",
+            scheduleText = "Tue / Thu · 19:30",
+            capacity = 16,
+            enrolledAccountIds = emptyList(),
+            status = GymClassStatus.SCHEDULED,
             createdAt = now,
             updatedAt = now
         )

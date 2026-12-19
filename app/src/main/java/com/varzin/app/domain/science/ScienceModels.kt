@@ -5,7 +5,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class AppLanguage(val code: String, val label: String) {
     EN("EN", "English"),
-    FA("FA", "فارسی")
+    FA("FA", "فارسی"),
+    AR("AR", "العربية"),
+    DE("DE", "Deutsch")
 }
 
 @Serializable

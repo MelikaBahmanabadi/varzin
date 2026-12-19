@@ -265,10 +265,20 @@
     </div>`;
   }
 
+  const CURATED_RECIPES = [
+    { id: 'rec_chelow_joojeh', nameEn: 'Chelow Joojeh Kabab', nameFa: 'چلو جوجه‌کباب زعفرانی', kcal: 485, p: 42, c: 52, f: 11, summary: '200g chicken, 160g rice, 1 tsp olive oil' },
+    { id: 'rec_ghormeh_sabzi', nameEn: 'Ghormeh Sabzi Bowl', nameFa: 'قورمه‌سبزی با برنج', kcal: 510, p: 29, c: 58, f: 17, summary: '150g stew, 150g rice, 80g kidney beans' },
+    { id: 'rec_adasi_bowl', nameEn: 'Adasi Spiced Lentil Stew', nameFa: 'عدسی مقوی ایرانی', kcal: 340, p: 19, c: 48, f: 7, summary: '220g lentils, 60g sangak, olive oil' },
+    { id: 'rec_light_kashk', nameEn: 'Light Kashke Bademjan', nameFa: 'کشک بادمجان رژیمی', kcal: 295, p: 16, c: 28, f: 13, summary: '200g roasted eggplant, 60g kashk, 12g walnuts' },
+    { id: 'rec_kookoo_sabzi', nameEn: 'Kookoo Sabzi with Walnuts', nameFa: 'کوکوسبزی با گردو', kcal: 330, p: 18, c: 14, f: 22, summary: '3 eggs, 100g sabzi herbs, 20g walnuts' },
+    { id: 'rec_med_salmon', nameEn: 'Mediterranean Salmon & Quinoa', nameFa: 'کاسه سالمون و کینوا', kcal: 545, p: 40, c: 39, f: 24, summary: '160g salmon, 180g quinoa, spinach, olive oil' },
+    { id: 'rec_pro_oats', nameEn: 'Protein Oats with Dates & Walnuts', nameFa: 'اوتمیل پروتئینی با خرما', kcal: 460, p: 31, c: 54, f: 13, summary: '60g oats, 150g greek yogurt, 3 dates, 15g walnuts' }
+  ];
+
   // ===================== NUTRITION SCREEN =====================
   function renderNutritionScreen(ctx) {
     const { state, nutrState, foodsCatalog, coachSnap } = ctx;
-    const fa = state.prefs.lang === 'FA';
+    const fa = state.prefs.lang === 'FA' || state.prefs.lang === 'AR';
     const weekDays = [];
     const base = new Date();
     for (let i = 0; i < 7; i++) {
@@ -434,6 +444,41 @@
         </div>
       </div>
 
+      <!-- Curated Persian & Mediterranean Recipes -->
+      <div class="card col-gap">
+        <span class="eyebrow" style="color:var(--peach)">${fa ? 'دستورپخت‌های پیشنهادی ایرانی و مدیترانه‌ای' : 'CURATED PERSIAN & MEDITERRANEAN RECIPES'}</span>
+        <div class="h-scroll">
+          ${CURATED_RECIPES.map((rec) => `
+            <div class="sub-box col-gap" style="min-width:210px;max-width:225px;gap:6px">
+              <strong>${esc(fa ? rec.nameFa : rec.nameEn)}</strong>
+              <div class="muted" style="font-size:11px;line-height:1.35">${esc(rec.summary)}</div>
+              <div class="mono" style="font-size:11px;color:var(--peach)">${rec.kcal} kcal · P${rec.p} C${rec.c} F${rec.f}</div>
+              <button type="button" class="pill-btn small peach-btn" data-action="log-curated-recipe" data-id="${rec.id}">${fa ? '+ ثبت وعده' : '+ Quick Log'}</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- My Custom Foods CRUD -->
+      <div class="card col-gap">
+        <div class="row-between">
+          <span class="eyebrow" style="color:var(--sage)">${fa ? 'غذاهای سفارشی من' : 'MY CUSTOM FOODS'} (${(state.customFoods || []).length})</span>
+          <button type="button" class="pill-btn small" data-action="open-custom-food-modal">${fa ? '+ غذای جدید' : '+ New Food'}</button>
+        </div>
+        ${(state.customFoods || []).length ? (state.customFoods || []).map((cf) => `
+          <div class="row-between sub-box">
+            <div style="flex:1;min-width:0">
+              <strong>${esc(cf.name)}</strong>
+              <div class="muted mono" style="font-size:11px">${cf.kcal} kcal · P${cf.p}g C${cf.c}g F${cf.f}g · ${esc(cf.servingLabel || '1 srv')}</div>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="pill-btn small peach-btn" data-action="log-custom-food" data-id="${esc(cf.id)}">+ Log</button>
+              <button type="button" class="circle-icon-btn" data-action="del-custom-food" data-id="${esc(cf.id)}">${A.icon('trash')}</button>
+            </div>
+          </div>
+        `).join('') : `<div class="muted" style="font-size:12px">${fa ? 'غذا یا مکمل اختصاصی خود را برای ثبت سریع اضافه کنید.' : 'Create your own reusable foods & snacks for one-tap logging.'}</div>`}
+      </div>
+
       ${state.recipes.length ? `
         <div class="card col-gap">
           <span class="eyebrow" style="color:var(--peach)">SAVED RECIPES</span>
@@ -546,7 +591,8 @@
   // ===================== SMART COACH SCREEN (EXACT 4 TABS) =====================
   function renderCoachScreen(ctx) {
     const { state, coachTab, coachSnap, foodsCatalog, exercisesCatalog } = ctx;
-    const fa = state.prefs.lang === 'FA';
+    const lang = state.prefs.lang || 'EN';
+    const fa = lang === 'FA' || lang === 'AR';
     const tabs = [
       ['plan', fa ? 'برنامه و تحلیل' : 'Plan & Why'],
       ['assess', fa ? 'ارزیابی‌ها' : 'Assessments'],
@@ -574,7 +620,7 @@
             <div class="muted">${fa ? 'تحلیل تمرینی و تغذیه مبتنی بر شواهد' : 'Personalized training & nutrition engine'}</div>
           </div>
         </div>
-        <button type="button" class="pill-btn small" data-action="toggle-lang">${fa ? 'EN' : 'فا'}</button>
+        <button type="button" class="pill-btn small" data-action="toggle-lang">${esc(lang === 'FA' ? 'فارسی' : lang === 'AR' ? 'العربية' : lang === 'DE' ? 'DE' : 'EN')}</button>
       </div>
       <div class="chip-row">
         ${tabs.map(([id, lbl]) => `<button type="button" class="chip ${coachTab === id ? 'active' : ''}" data-action="coach-tab" data-tab="${id}">${esc(lbl)}</button>`).join('')}
@@ -628,13 +674,26 @@
         <div class="col-gap">
           ${plan.schedule.map((d) => {
             const names = d.slugs.map((s) => (exercisesCatalog.find((e) => e.slug === s) || {}).name || s).join(', ');
-            return `<div class="sub-box row-between">
-              <div style="flex:1">
-                <strong>Day ${d.dayNumber}: ${esc(fa ? d.focusFa : d.focusEn)}</strong>
-                <div class="muted">${d.setsPerExercise} sets · ${d.repRange} reps · ${d.rpe} · Rest ${d.restSeconds}s</div>
-                <div class="muted" style="font-size:11px">${esc(names)}</div>
+            const dayKey = `day_${d.dayNumber}`;
+            const curStatus = (state.weeklyDayStatuses && state.weeklyDayStatuses[dayKey]) || 'PLANNED';
+            const statusOpts = [
+              ['PLANNED', fa ? 'برنامه‌ریزی' : 'Planned'],
+              ['COMPLETED', fa ? 'انجام شد' : 'Done'],
+              ['SKIPPED', fa ? 'رد شد' : 'Skip'],
+              ['REST', fa ? 'استراحت' : 'Rest']
+            ];
+            return `<div class="sub-box col-gap" style="gap:8px">
+              <div class="row-between">
+                <div style="flex:1">
+                  <strong>Day ${d.dayNumber}: ${esc(fa ? d.focusFa : d.focusEn)}</strong>
+                  <div class="muted">${d.setsPerExercise} sets · ${d.repRange} reps · ${d.rpe} · Rest ${d.restSeconds}s</div>
+                  <div class="muted" style="font-size:11px">${esc(names)}</div>
+                </div>
+                <button type="button" class="pill-btn small peach-btn" data-action="start-coach-day" data-dayidx="${d.dayNumber - 1}">▶ Start</button>
               </div>
-              <button type="button" class="pill-btn small peach-btn" data-action="start-coach-day" data-dayidx="${d.dayNumber - 1}">▶ Start</button>
+              <div class="chip-row" style="gap:6px">
+                ${statusOpts.map(([st, lbl]) => `<button type="button" class="chip ${curStatus === st ? 'active' : ''}" style="padding:4px 10px;font-size:11px" data-action="set-weekly-day-status" data-key="${dayKey}" data-status="${st}">${esc(lbl)}</button>`).join('')}
+              </div>
             </div>`;
           }).join('')}
         </div>
@@ -750,11 +809,52 @@
 
   function renderCoachDietsTab(state, snap, fa) {
     const cycling = S.detectWeightCycling(state.bodyMetrics);
+    const p = state.prefs;
     return `
       ${cycling ? `<div class="card col-gap" style="border-color:var(--amber);background:rgba(224,177,90,0.12)">
         <strong style="color:var(--amber)">⚠ Weight Cycling Detected</strong>
         <div class="muted">Repeated >=2.5% weight swings observed in 90 days. Mediterranean + 2-week maintenance break prioritized.</div>
       </div>` : ''}
+
+      <div class="card col-gap">
+        <span class="eyebrow" style="color:var(--peach)">${fa ? 'تنظیم دقیق پروتکل تغذیه' : 'PROTOCOL TUNING CONTROLS'}</span>
+        <div class="bento-2">
+          <div>
+            <label class="field-label">${fa ? 'شروع پنجره تغذیه IF' : 'IF Start Hour'}</label>
+            <input id="pt-if-start" class="input mono" type="number" min="0" max="23" value="${p.fastingWindowStartHour != null ? p.fastingWindowStartHour : 12}"/>
+          </div>
+          <div>
+            <label class="field-label">${fa ? 'پایان پنجره تغذیه IF' : 'IF End Hour'}</label>
+            <input id="pt-if-end" class="input mono" type="number" min="0" max="23" value="${p.fastingWindowEndHour != null ? p.fastingWindowEndHour : 20}"/>
+          </div>
+          <div>
+            <label class="field-label">${fa ? 'سقف کربوهیدرات کتو (g)' : 'Keto Max Carbs (g)'}</label>
+            <input id="pt-keto" class="input mono" type="number" min="15" max="80" value="${p.ketoMaxCarbsG != null ? p.ketoMaxCarbsG : 35}"/>
+          </div>
+          <div>
+            <label class="field-label">${fa ? 'سقف کربو خالص اتکینز (g)' : 'Atkins Net Cap (g)'}</label>
+            <input id="pt-atkins" class="input mono" type="number" min="15" max="100" value="${p.atkinsPhaseNetCarbCapG != null ? p.atkinsPhaseNetCarbCapG : 25}"/>
+          </div>
+          <div>
+            <label class="field-label">${fa ? 'روز پرکربوهیدرات (g)' : 'Carb Cycle High (g)'}</label>
+            <input id="pt-cc-high" class="input mono" type="number" min="120" max="550" value="${p.carbCycleHighCarbsG != null ? p.carbCycleHighCarbsG : 260}"/>
+          </div>
+          <div>
+            <label class="field-label">${fa ? 'روز کم‌کربوهیدرات (g)' : 'Carb Cycle Low (g)'}</label>
+            <input id="pt-cc-low" class="input mono" type="number" min="40" max="250" value="${p.carbCycleLowCarbsG != null ? p.carbCycleLowCarbsG : 100}"/>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">${fa ? 'هدف پروتئین (گرم به ازای هر کیلوگرم وزن)' : 'Protein Target (g / kg bodyweight)'}</label>
+          <input id="pt-prot" class="input mono" type="number" step="0.1" min="1.2" max="2.8" value="${p.proteinPerKgTarget != null ? p.proteinPerKgTarget : 1.8}"/>
+        </div>
+        <label class="row-gap" style="cursor:pointer">
+          <input id="pt-cc-align" type="checkbox" ${p.alignCarbCycleWithTrainingDays !== false ? 'checked' : ''} style="width:18px;height:18px"/>
+          <span>${fa ? 'هم‌راستاسازی روزهای پرکربو با روزهای تمرین' : 'Align high-carb days with training days'}</span>
+        </label>
+        <button type="button" class="pill-btn peach-btn full" data-action="save-protocol-tuning">${fa ? 'ذخیره تنظیمات پروتکل' : 'Save Protocol Tuning'}</button>
+      </div>
+
       <div class="col-gap">
         ${snap.protocols.map((ev) => {
           const sp = ev.spec;
@@ -1087,11 +1187,84 @@
     return { name, distKm: Number(distKm.toFixed(2)), elevM: Math.round(elevM), pointCount: pts.length, points: sampled };
   }
 
+  // ===================== GYM HUB (GROUP CLASSES & STUDIO SESSIONS) =====================
+  function renderGymHubScreen(ctx) {
+    const { state, activeAccount } = ctx;
+    const fa = state.prefs.lang === 'FA' || state.prefs.lang === 'AR';
+    const isCoach = activeAccount && activeAccount.role === 'COACH';
+    const myId = (activeAccount && activeAccount.id) || 'local_user';
+    const classes = state.gymClasses || [];
+    const totalSeats = classes.reduce((s, c) => s + (Number(c.capacity) || 0), 0);
+    const enrolledTotal = classes.reduce((s, c) => s + ((c.enrolledAccountIds || []).length), 0);
+    const myEnrolled = classes.filter((c) => (c.enrolledAccountIds || []).includes(myId)).length;
+
+    return `
+      <div class="row-between">
+        <div class="row-gap">
+          <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+          <div>
+            <h1 class="h2">${fa ? 'باشگاه و کلاس‌های گروهی' : 'Gym Hub'}</h1>
+            <div class="muted">${fa ? 'مدیریت کلاس‌ها، ظرفیت و ثبت‌نام محلی' : 'Studio sessions, capacity & attendance'}</div>
+          </div>
+        </div>
+        ${isCoach ? `<button type="button" class="pill-btn small peach-btn" data-action="open-gym-class-modal">${fa ? '+ کلاس جدید' : '+ New Class'}</button>` : ''}
+      </div>
+
+      <div class="bento-3" style="text-align:center">
+        <div class="card stat-mini"><strong class="h2 mono">${classes.length}</strong><span>${fa ? 'کلاس‌ها' : 'Classes'}</span></div>
+        <div class="card stat-mini"><strong class="h2 mono">${isCoach ? enrolledTotal : myEnrolled}</strong><span>${isCoach ? (fa ? 'ثبت‌نامی' : 'Enrolled') : (fa ? 'کلاس‌های من' : 'My Spots')}</span></div>
+        <div class="card stat-mini"><strong class="h2 mono">${totalSeats}</strong><span>${fa ? 'ظرفیت کل' : 'Total Seats'}</span></div>
+      </div>
+
+      ${classes.length ? classes.map((gc) => {
+        const enrolledIds = Array.isArray(gc.enrolledAccountIds) ? gc.enrolledAccountIds : [];
+        const isEnrolled = enrolledIds.includes(myId);
+        const cap = Math.max(1, Number(gc.capacity) || 12);
+        const pct = Math.min(100, Math.round((enrolledIds.length / cap) * 100));
+        const isFull = enrolledIds.length >= cap && !isEnrolled;
+        const stCls = gc.status === 'IN_PROGRESS' ? 'warn' : gc.status === 'COMPLETED' ? 'good' : '';
+
+        return `
+          <div class="card col-gap">
+            <div class="row-between">
+              <div>
+                <div class="h3">${esc(gc.title)}</div>
+                <div class="muted">${esc(gc.zone || 'Main Studio')} · ${esc(gc.scheduleText || '')}</div>
+                <div class="muted" style="font-size:11px">${fa ? 'مربی:' : 'Coach:'} ${esc(gc.coachName || 'Coach')}</div>
+              </div>
+              <span class="badge-pill ${stCls}">${esc(gc.status || 'SCHEDULED')}</span>
+            </div>
+            <div>
+              <div class="row-between" style="font-size:12px;margin-bottom:4px">
+                <span class="muted">${fa ? 'ظرفیت' : 'Capacity'}</span>
+                <strong class="mono">${enrolledIds.length} / ${cap}</strong>
+              </div>
+              <div class="bar-track" style="height:6px"><div class="bar-fill" style="width:${pct}%;background:${isFull ? 'var(--coral)' : 'var(--peach)'}"></div></div>
+            </div>
+            ${isCoach ? `
+              <div class="chip-row" style="gap:6px">
+                ${gc.status !== 'IN_PROGRESS' ? `<button type="button" class="pill-btn small peach-btn" data-action="set-gym-class-status" data-id="${esc(gc.id)}" data-status="IN_PROGRESS">${fa ? 'شروع' : 'Start'}</button>` : ''}
+                ${gc.status !== 'COMPLETED' ? `<button type="button" class="pill-btn small sage-btn" data-action="set-gym-class-status" data-id="${esc(gc.id)}" data-status="COMPLETED">${fa ? 'پایان' : 'Complete'}</button>` : `<button type="button" class="pill-btn small" data-action="set-gym-class-status" data-id="${esc(gc.id)}" data-status="SCHEDULED">${fa ? 'بازگشایی' : 'Reopen'}</button>`}
+                <button type="button" class="circle-icon-btn" data-action="del-gym-class" data-id="${esc(gc.id)}" aria-label="Delete">${A.icon('trash')}</button>
+              </div>
+            ` : `
+              <button type="button" class="pill-btn ${isEnrolled ? '' : 'peach-btn'} full" data-action="toggle-gym-class-enroll" data-id="${esc(gc.id)}" ${isFull ? 'disabled' : ''}>
+                ${isEnrolled ? (fa ? 'انصراف از کلاس' : 'Leave Class') : isFull ? (fa ? 'تکمیل ظرفیت' : 'Class Full') : (fa ? 'ثبت‌نام در کلاس' : 'Enroll Now')}
+              </button>
+            `}
+          </div>
+        `;
+      }).join('') : `<div class="card muted">${fa ? 'هنوز کلاسی تعریف نشده است.' : 'No studio classes scheduled yet.'}</div>`}
+    `;
+  }
+
   root.VarzinExtraScreens = {
     ALL_TOOLS,
+    CURATED_RECIPES,
     renderToolsScreen,
     renderNutritionScreen,
     renderCoachScreen,
+    renderGymHubScreen,
     renderRecoveryScreen,
     renderRoutesScreen,
     renderJournalScreen,

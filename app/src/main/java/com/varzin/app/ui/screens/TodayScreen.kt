@@ -60,6 +60,9 @@ fun TodayScreen(
     onOpenRecovery: () -> Unit,
     onOpenRoutes: () -> Unit,
     onOpenCoach: () -> Unit,
+    onOpenGymHub: () -> Unit = {},
+    onLinkCoachByCode: (String) -> Unit = {},
+    onUnlinkCoach: () -> Unit = {},
     onStartProgramDay: (WorkoutProgram, WorkoutDay) -> Unit = { _, _ -> },
     onStartScheduledSession: (Long) -> Unit = {}
 ) {
@@ -250,6 +253,83 @@ fun TodayScreen(
                                     Text(note.title.ifBlank { "Coach Cue" }, style = MaterialTheme.typography.labelLarge, color = PeachAccent)
                                     Text(note.content, style = MaterialTheme.typography.bodySmall)
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Coach Invite Link Card + Gym Hub Shortcut (Barzin features)
+        item {
+            var inviteInput by remember { mutableStateOf("") }
+            val linkedCoach = state.linkedCoachProfile
+            GymCard(modifier = Modifier.fillMaxWidth().testTag("today_coach_link_card")) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = SageFresh, modifier = Modifier.size(20.dp))
+                            Text(
+                                text = tr4("COACH CONNECTION", "اتصال به مربی", "الربط بالمدرب", "TRAINERVERBINDUNG"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SageFresh,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.sp
+                            )
+                        }
+                        if (linkedCoach != null) {
+                            TextButton(
+                                onClick = onUnlinkCoach,
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("unlink_coach_btn")
+                            ) {
+                                Text(tr4("Unlink", "قطع اتصال", "فصل", "Trennen"), color = CoralFatigued)
+                            }
+                        }
+                    }
+                    if (linkedCoach != null) {
+                        Text(
+                            text = tr4(
+                                "Linked to ${linkedCoach.displayName} (${linkedCoach.inviteCode})",
+                                "متصل به مربی ${linkedCoach.displayName} (${linkedCoach.inviteCode})",
+                                "مرتبط بالمدرب ${linkedCoach.displayName} (${linkedCoach.inviteCode})",
+                                "Verbunden mit ${linkedCoach.displayName} (${linkedCoach.inviteCode})"
+                            ),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = linkedCoach.specialty,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OutlinedTextField(
+                                value = inviteInput,
+                                onValueChange = { inviteInput = it.uppercase() },
+                                placeholder = { Text("VRZ-4821") },
+                                label = { Text(tr4("Invite Code", "کد دعوت مربی", "رمز المدرب", "Einladungscode")) },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f).testTag("coach_invite_input")
+                            )
+                            Button(
+                                enabled = inviteInput.trim().length >= 4,
+                                onClick = {
+                                    onLinkCoachByCode(inviteInput.trim())
+                                    inviteInput = ""
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = PeachAccent, contentColor = Color(0xFF0E0E0E)),
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("link_coach_submit_btn")
+                            ) {
+                                Text(tr4("Link", "اتصال", "ربط", "Link"))
                             }
                         }
                     }
@@ -615,6 +695,55 @@ fun TodayScreen(
                         }
                     }
                     Icon(Icons.Rounded.ChevronRight, contentDescription = "Open Smart Coach", tint = PeachAccent)
+                }
+            }
+        }
+
+        // Gym Hub Group Classes Bento Card (Barzin feature)
+        item {
+            GymCard(
+                modifier = Modifier.fillMaxWidth().testTag("bento_gym_hub"),
+                cornerRadius = 22.dp,
+                onClick = onOpenGymHub
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Surface(
+                            color = SageFresh.copy(alpha = 0.18f),
+                            shape = CircleShape,
+                            modifier = Modifier.size(44.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Rounded.Groups, contentDescription = null, tint = SageFresh)
+                            }
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                tr4("Gym Hub · Group Classes", "باشگاه · کلاس‌های گروهی", "النادي · الحصص الجماعية", "Studio · Gruppenkurse"),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                tr4(
+                                    "${state.gymClasses.size} local studio sessions available",
+                                    "${state.gymClasses.size} کلاس گروهی آماده ثبت‌نام",
+                                    "${state.gymClasses.size} حصص متاحة محلياً",
+                                    "${state.gymClasses.size} lokale Kurse verfügbar"
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Open Gym Hub", tint = SageFresh)
                 }
             }
         }

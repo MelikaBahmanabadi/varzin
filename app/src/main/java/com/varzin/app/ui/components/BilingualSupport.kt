@@ -17,11 +17,19 @@ fun tr(en: String, fa: String): String =
 fun isPersian(): Boolean = LocalAppLanguage.current == AppLanguage.FA
 
 @Composable
+fun tr4(en: String, fa: String, ar: String = en, de: String = en): String = when (LocalAppLanguage.current) {
+    AppLanguage.FA -> fa
+    AppLanguage.AR -> ar
+    AppLanguage.DE -> de
+    AppLanguage.EN -> en
+}
+
+@Composable
 fun BilingualScope(
     language: AppLanguage,
     content: @Composable () -> Unit
 ) {
-    val direction = if (language == AppLanguage.FA) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val direction = if (language == AppLanguage.FA || language == AppLanguage.AR) LayoutDirection.Rtl else LayoutDirection.Ltr
     CompositionLocalProvider(
         LocalAppLanguage provides language,
         LocalLayoutDirection provides direction,
