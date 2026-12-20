@@ -80,7 +80,7 @@ fun CoachDashboardScreen(
                         text = if (fa) "داشبورد مربی" else "COACH WORKSPACE",
                         style = MaterialTheme.typography.labelSmall,
                         color = PeachAccent,
-                        letterSpacing = 1.4.sp,
+                        letterSpacing = if (fa) 0.sp else 1.4.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
@@ -417,7 +417,7 @@ fun CoachProgramsScreen(
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text(if (fa) "برنامه‌های تمرینی" else "PROGRAMS", style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = 1.2.sp)
+                    Text(if (fa) "برنامه‌های تمرینی" else "PROGRAMS", style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = if (fa) 0.sp else 1.2.sp)
                     Text(if (fa) "طراحی و انتساب برنامه" else "Workout Programs", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 }
                 Button(

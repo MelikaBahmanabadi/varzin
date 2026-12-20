@@ -331,7 +331,7 @@ fun ProgressScreen(
                                 tr4("BIG-3 EST. 1RM", "رکورد سه‌گانه (1RM)", "أفضل 1RM للتمارين الثلاثة", "BIG-3 EST. 1RM"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = PeachAccent,
-                                letterSpacing = 1.sp,
+                                letterSpacing = if (com.varzin.app.ui.components.isRtlLanguage()) 0.sp else 1.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }

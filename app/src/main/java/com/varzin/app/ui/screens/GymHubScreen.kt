@@ -73,7 +73,7 @@ fun GymHubScreen(
                                 text = tr4("GYM HUB", "باشگاه گروهی", "مركز النادي", "STUDIO-HUB"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = PeachAccent,
-                                letterSpacing = 1.2.sp,
+                                letterSpacing = if (com.varzin.app.ui.components.isRtlLanguage()) 0.sp else 1.2.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(

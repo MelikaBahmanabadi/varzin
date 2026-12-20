@@ -5,6 +5,16 @@ All notable changes to **Varzin** (Android + PWA) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-20
+
+### Improved
+- **Upgraded Persian & Arabic Typography (`Vazirmatn`)**:
+  - Bundled all 5 static weights (`400` Regular, `500` Medium, `600` SemiBold, `700` Bold, `800` ExtraBold) of **Vazirmatn** with full Persian, Arabic, extended glyph (`پ چ ژ گ ک ی`), Persian numeral, and ZWNJ support—offline on both Android (`res/font/vazirmatn*.ttf`) and PWA (`pwa/fonts/vazirmatn*.woff2`).
+  - Added tailored `PersianGymTypography` on Android (`VarzinTheme`) with airy line heights and `0.sp` letter spacing so cursive glyphs never break, activated automatically for Persian (`FA`) and Arabic (`AR`).
+  - Updated PWA CSS (`styles.css`) to prioritize `Vazirmatn` in RTL (`FA`/`AR`), keep `Vazirmatn` as the fallback for embedded Persian text in LTR (`EN`/`DE`), disable positive `letter-spacing` on RTL headings/eyebrows, and preload regular/bold weights.
+  - Removed positive `letterSpacing` on Persian/Arabic eyebrow labels across Coach Dashboard, Coach Clients, Gym Hub, Nutrition, and Progress screens.
+  - Bumped PWA Service Worker cache to `varzin-pwa-v7`.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

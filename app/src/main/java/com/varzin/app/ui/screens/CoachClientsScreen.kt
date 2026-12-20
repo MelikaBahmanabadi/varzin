@@ -69,7 +69,7 @@ fun CoachClientsScreen(
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text(if (fa) "مدیریت شاگردان" else "COACH ROSTER", style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = 1.2.sp)
+                    Text(if (fa) "مدیریت شاگردان" else "COACH ROSTER", style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = if (fa) 0.sp else 1.2.sp)
                     Text(if (fa) "شاگردان" else "Clients", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 }
                 Button(

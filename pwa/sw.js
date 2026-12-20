@@ -1,4 +1,4 @@
-const CACHE_NAME = 'varzin-pwa-v6';
+const CACHE_NAME = 'varzin-pwa-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -18,6 +18,11 @@ const APP_SHELL = [
   './data/foods.json',
   './fonts/nunito.ttf',
   './fonts/nunito_extrabold.ttf',
+  './fonts/vazirmatn.woff2',
+  './fonts/vazirmatn_medium.woff2',
+  './fonts/vazirmatn_semibold.woff2',
+  './fonts/vazirmatn_bold.woff2',
+  './fonts/vazirmatn_extrabold.woff2',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

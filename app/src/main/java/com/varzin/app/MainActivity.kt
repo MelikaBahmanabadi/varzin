@@ -98,7 +98,10 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
 
-            VarzinTheme(darkTheme = darkTheme) {
+            val usePersianFont = state.prefs.appLanguage == com.varzin.app.domain.science.AppLanguage.FA ||
+                state.prefs.appLanguage == com.varzin.app.domain.science.AppLanguage.AR
+
+            VarzinTheme(darkTheme = darkTheme, usePersianFont = usePersianFont) {
                 val activeAccount = state.currentAccount
                 val snackbarHostState = remember { SnackbarHostState() }
                 val appScope = rememberCoroutineScope()

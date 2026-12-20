@@ -664,7 +664,7 @@ fun NutritionScreen(
                     Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.Medication, contentDescription = null, tint = PeachAccent, modifier = Modifier.size(18.dp))
-                            Text(tr("SUPPLEMENTS", "مکمل‌ها"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                            Text(tr("SUPPLEMENTS", "مکمل‌ها"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = if (com.varzin.app.ui.components.isRtlLanguage()) 0.sp else 1.sp)
                         }
 
                         state.supplements.forEach { supp ->

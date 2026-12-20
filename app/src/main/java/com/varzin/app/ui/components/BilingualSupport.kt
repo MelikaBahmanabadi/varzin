@@ -17,6 +17,10 @@ fun tr(en: String, fa: String): String =
 fun isPersian(): Boolean = LocalAppLanguage.current == AppLanguage.FA
 
 @Composable
+fun isRtlLanguage(): Boolean =
+    LocalAppLanguage.current == AppLanguage.FA || LocalAppLanguage.current == AppLanguage.AR
+
+@Composable
 fun tr4(en: String, fa: String, ar: String = en, de: String = en): String = when (LocalAppLanguage.current) {
     AppLanguage.FA -> fa
     AppLanguage.AR -> ar
