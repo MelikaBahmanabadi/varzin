@@ -79,25 +79,11 @@ fun SmartCoachScreen(
                         )
                     }
                 }
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = CircleShape,
-                    modifier = Modifier
-                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                        .clickable {
-                            val order = AppLanguage.entries
-                            val next = order[(order.indexOf(state.prefs.appLanguage) + 1) % order.size]
-                            onSetLanguage(next)
-                        }
-                        .testTag("coach_language_toggle")
-                ) {
-                    Text(
-                        text = state.prefs.appLanguage.code,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = PeachAccent,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                    )
-                }
+                LanguageMenuButton(
+                    currentLanguage = state.prefs.appLanguage,
+                    onSelectLanguage = onSetLanguage,
+                    testTag = "coach_language_toggle"
+                )
             }
 
             // 4-Tab Segmented Row

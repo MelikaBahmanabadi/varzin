@@ -620,7 +620,7 @@
             <div class="muted">${fa ? 'تحلیل تمرینی و تغذیه مبتنی بر شواهد' : 'Personalized training & nutrition engine'}</div>
           </div>
         </div>
-        <button type="button" class="pill-btn small" data-action="toggle-lang">${esc(lang === 'FA' ? 'فارسی' : lang === 'AR' ? 'العربية' : lang === 'DE' ? 'DE' : 'EN')}</button>
+        <button type="button" class="circle-icon-btn lang-icon-btn" data-action="open-lang-menu" aria-label="${fa ? 'انتخاب زبان' : 'Select language'}" title="${esc(lang)}">${A.icon('globe')}</button>
       </div>
       <div class="chip-row">
         ${tabs.map(([id, lbl]) => `<button type="button" class="chip ${coachTab === id ? 'active' : ''}" data-action="coach-tab" data-tab="${id}">${esc(lbl)}</button>`).join('')}

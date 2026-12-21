@@ -1561,13 +1561,11 @@
         <div class="card col-gap">
           <span class="eyebrow">${isFa() ? 'تنظیمات عمومی' : 'GENERAL'}</span>
           <div class="row-between">
-            <span>${isFa() ? 'زبان برنامه' : 'Language'}</span>
-            <div class="seg-pills">
-              <button type="button" class="seg-pill ${p.lang === 'EN' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="EN">EN</button>
-              <button type="button" class="seg-pill ${p.lang === 'FA' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="FA">فا</button>
-              <button type="button" class="seg-pill ${p.lang === 'AR' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="AR">عربي</button>
-              <button type="button" class="seg-pill ${p.lang === 'DE' ? 'active' : ''}" data-action="set-pref" data-key="lang" data-val="DE">DE</button>
+            <div>
+              <div>${isFa() ? 'زبان برنامه' : 'Language'}</div>
+              <div class="muted" style="font-size:12px">${esc(p.lang === 'FA' ? 'فارسی (FA)' : p.lang === 'AR' ? 'العربية (AR)' : p.lang === 'DE' ? 'Deutsch (DE)' : 'English (EN)')}</div>
             </div>
+            <button type="button" class="circle-icon-btn lang-icon-btn" data-action="open-lang-menu" aria-label="${isFa() ? 'انتخاب زبان' : 'Select language'}" title="${esc(p.lang)}">${A.icon('globe')}</button>
           </div>
           <div class="row-between">
             <span>${isFa() ? 'پوسته ظاهری' : 'Appearance'}</span>
@@ -1996,6 +1994,44 @@
       case 'nav': navigateTo(el.dataset.route); break;
       case 'jump-tab': navStack = []; subRoute = null; currentTab = el.dataset.tab; render(); break;
       case 'toggle-lang': state.prefs.lang = nextLangCode(state.prefs.lang); saveState(); render(); break;
+      case 'open-lang-menu': {
+        const cur = state.prefs.lang || 'EN';
+        const langs = [
+          { code: 'EN', label: 'English', sub: 'Left-to-right' },
+          { code: 'FA', label: 'فارسی', sub: 'راست‌به‌چپ' },
+          { code: 'AR', label: 'العربية', sub: 'من اليمين إلى اليسار' },
+          { code: 'DE', label: 'Deutsch', sub: 'Links-nach-rechts' }
+        ];
+        openModal(`
+          <div class="row-between">
+            <div class="row-gap">${A.icon('globe')}<h3 class="h3">${isFa() ? 'انتخاب زبان' : 'Select Language'}</h3></div>
+            <button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="Close">✕</button>
+          </div>
+          <div class="col-gap" style="margin-top:8px">
+            ${langs.map((l) => `
+              <button type="button" class="lang-option-row ${cur === l.code ? 'active' : ''}" data-action="select-lang" data-lang="${l.code}">
+                <div class="col-gap" style="gap:2px;text-align:start">
+                  <strong>${esc(l.label)}</strong>
+                  <span class="muted" style="font-size:11.5px">${esc(l.code)} · ${esc(l.sub)}</span>
+                </div>
+                ${cur === l.code ? `<span class="lang-check">${A.icon('check')}</span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        `);
+        bindModalEvents();
+        break;
+      }
+      case 'select-lang': {
+        const next = el.dataset.lang;
+        if (['EN', 'FA', 'AR', 'DE'].includes(next)) {
+          state.prefs.lang = next;
+          saveState();
+          closeModal();
+          render();
+        }
+        break;
+      }
 
       case 'open-start-sheet': openStartWorkoutModal(); bindModalEvents(); break;
       case 'modal-pick-ex': closeModal(); navigateTo('pick-workout'); break;

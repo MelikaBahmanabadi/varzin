@@ -32,6 +32,7 @@ import com.varzin.app.data.model.LocalAccount
 import com.varzin.app.data.model.ThemeMode
 import com.varzin.app.domain.science.AppLanguage
 import com.varzin.app.ui.components.GymCard
+import com.varzin.app.ui.components.LanguageMenuButton
 import com.varzin.app.ui.theme.PeachAccent
 import com.varzin.app.ui.theme.SageFresh
 
@@ -96,14 +97,12 @@ fun AuthScreen(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(
-                    onClick = { onToggleLanguage(if (fa) AppLanguage.EN else AppLanguage.FA) },
-                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("auth_lang_toggle"),
-                    contentPadding = PaddingValues(horizontal = 12.dp)
-                ) {
-                    Text(if (fa) "EN" else "FA")
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                LanguageMenuButton(
+                    currentLanguage = language,
+                    onSelectLanguage = onToggleLanguage,
+                    testTag = "auth_lang_toggle"
+                )
                 IconButton(
                     onClick = { onToggleTheme(if (themeMode == ThemeMode.LIGHT) ThemeMode.DARK else ThemeMode.LIGHT) },
                     modifier = Modifier.testTag("auth_theme_toggle")

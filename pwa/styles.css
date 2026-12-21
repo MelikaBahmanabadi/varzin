@@ -14,35 +14,35 @@
 }
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('./fonts/vazirmatn.woff2?v=1.2.2') format('woff2');
+  src: url('./fonts/vazirmatn.woff2?v=1.2.3') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('./fonts/vazirmatn_medium.woff2?v=1.2.2') format('woff2');
+  src: url('./fonts/vazirmatn_medium.woff2?v=1.2.3') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('./fonts/vazirmatn_semibold.woff2?v=1.2.2') format('woff2');
+  src: url('./fonts/vazirmatn_semibold.woff2?v=1.2.3') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('./fonts/vazirmatn_bold.woff2?v=1.2.2') format('woff2');
+  src: url('./fonts/vazirmatn_bold.woff2?v=1.2.3') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('./fonts/vazirmatn_extrabold.woff2?v=1.2.2') format('woff2');
+  src: url('./fonts/vazirmatn_extrabold.woff2?v=1.2.3') format('woff2');
   font-weight: 800 900;
   font-style: normal;
   font-display: swap;
@@ -1430,5 +1430,35 @@ html[data-theme="light"] .bottom-nav {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.lang-icon-btn {
+  color: var(--peach);
+  min-width: 44px;
+  min-height: 44px;
+}
+.lang-option-row {
+  width: 100%;
+  min-height: 52px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  background: var(--card-elevated);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-family: 'Vazirmatn', 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.lang-option-row.active {
+  border-color: var(--peach);
+  background: rgba(217, 161, 132, 0.16);
+}
+.lang-check {
+  color: var(--peach);
+  display: inline-flex;
+  align-items: center;
 }
 

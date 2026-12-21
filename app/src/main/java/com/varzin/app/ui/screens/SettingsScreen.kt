@@ -35,6 +35,7 @@ import com.varzin.app.data.storage.ZipInspectionResult
 import com.varzin.app.domain.science.AppLanguage
 import com.varzin.app.ui.components.CircleBackBtn
 import com.varzin.app.ui.components.GymCard
+import com.varzin.app.ui.components.LanguageMenuButton
 import com.varzin.app.ui.components.formatStorageSize
 import com.varzin.app.ui.theme.PeachAccent
 import com.varzin.app.ui.theme.SageFresh
@@ -246,16 +247,24 @@ fun SettingsScreen(
                     expanded = expandedSection == "general" || search.isNotBlank(),
                     onToggle = { expandedSection = if (expandedSection == "general") null else "general" }
                 ) {
-                    Text("Language (Coach & Nutrition)", style = MaterialTheme.typography.labelLarge)
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        AppLanguage.entries.forEachIndexed { idx, lang ->
-                            SegmentedButton(
-                                selected = state.prefs.appLanguage == lang,
-                                onClick = { onSetLanguage(lang) },
-                                shape = SegmentedButtonDefaults.itemShape(idx, AppLanguage.entries.size),
-                                modifier = Modifier.testTag("lang_${lang.code}")
-                            ) { Text(lang.label) }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text("Language", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                "${state.prefs.appLanguage.label} (${state.prefs.appLanguage.code})",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
+                        LanguageMenuButton(
+                            currentLanguage = state.prefs.appLanguage,
+                            onSelectLanguage = onSetLanguage,
+                            testTag = "settings_language_menu"
+                        )
                     }
                     Text("Theme", style = MaterialTheme.typography.labelLarge)
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
