@@ -5,6 +5,14 @@ All notable changes to **Varzin** (Android + PWA) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-12-21
+
+### Fixed
+- **Reliable PWA Cache Refresh on GitHub Pages (`varzin-pwa-v8`)**:
+  - Added `?v=1.2.2` cache-busting query strings to `styles.css`, font preloads, `Vazirmatn` `@font-face` URLs, and JS scripts in `index.html`.
+  - Updated `sw.js` to bypass HTTP disk cache on install (`cache: 'reload'`) and match offline assets with `{ ignoreSearch: true }`.
+  - Triggered immediate `reg.update()` on app load, enforced global `font-family: inherit` across buttons/inputs/selects/textareas/placeholders, and added a visible `Varzin v1.2.2` badge with one-tap **Force Refresh** on the Login/Register screen (preserving all IndexedDB data).
+
 ## [1.2.1] - 2026-12-20
 
 ### Improved

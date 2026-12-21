@@ -156,13 +156,16 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(appText.includes('function localDateStr'));
   assert.ok(appText.includes('SKIP_WAITING'));
   const swText = fs.readFileSync(path.resolve('pwa/sw.js'), 'utf8');
-  assert.ok(swText.includes('varzin-pwa-v7'));
+  assert.ok(swText.includes('varzin-pwa-v8'));
+  assert.ok(swText.includes("cache: 'reload'"));
+  assert.ok(swText.includes('ignoreSearch: true'));
   assert.ok(swText.includes('./fonts/vazirmatn.woff2'));
   assert.ok(swText.includes('./fonts/vazirmatn_bold.woff2'));
   assert.ok(swText.includes('isNetworkFirstAsset'));
   assert.ok(swText.includes('SKIP_WAITING'));
   const htmlText = fs.readFileSync(path.resolve('pwa/index.html'), 'utf8');
   assert.ok(htmlText.includes('id="update-banner"'));
+  assert.ok(htmlText.includes('./styles.css?v=1.2.2'));
   const repoText = fs.readFileSync(path.resolve('pwa/js/db-repository.js'), 'utf8');
   assert.ok(repoText.includes('varzin_local_db'));
   assert.ok(repoText.includes('navigator.storage.persist'));

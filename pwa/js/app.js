@@ -2697,6 +2697,18 @@
       // Auth & Local Roles
       case 'auth-toggle-lang': state.prefs.lang = nextLangCode(state.prefs.lang); saveState(); render(); break;
       case 'auth-toggle-theme': state.prefs.theme = effectiveIsDark() ? 'light' : 'dark'; saveState(); render(); break;
+      case 'force-refresh-app': {
+        toast(isFa() ? 'در حال دریافت آخرین نسخه...' : 'Refreshing app cache...');
+        Promise.resolve()
+          .then(() => ('caches' in window ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))) : null))
+          .then(() => ('serviceWorker' in navigator ? navigator.serviceWorker.getRegistrations().then((regs) => Promise.all(regs.map((r) => r.update().catch(() => {})))) : null))
+          .finally(() => {
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set('r', String(Date.now()));
+            window.location.replace(nextUrl.toString());
+          });
+        break;
+      }
       case 'auth-mode': authMode = el.dataset.mode; authError = ''; render(); break;
       case 'auth-role': authRole = el.dataset.role; authError = ''; render(); break;
       case 'auth-submit-register': {
@@ -3599,6 +3611,7 @@
       });
 
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        reg.update().catch(() => {});
         if (reg.waiting && navigator.serviceWorker.controller) {
           showUpdateReady(reg.waiting);
         }

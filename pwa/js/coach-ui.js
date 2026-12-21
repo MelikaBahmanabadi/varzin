@@ -130,6 +130,10 @@
         <div class="muted" style="text-align:center;font-size:11px">
           ${fa ? 'تمام داده‌ها و تصاویر بدون نیاز به اینترنت و سرور، فقط در حافظه این دستگاه ذخیره می‌شوند.' : 'Zero servers, zero cloud accounts. All structured records & media stay private in IndexedDB on this device.'}
         </div>
+        <div class="row-gap" style="justify-content:center;font-size:11px">
+          <span class="muted">Varzin v1.2.2</span>
+          <button type="button" class="pill-btn small" data-action="force-refresh-app">${fa ? 'به‌روزرسانی نسخه' : 'Force Refresh'}</button>
+        </div>
       </div>
     `;
   }
