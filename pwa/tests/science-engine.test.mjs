@@ -156,16 +156,18 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(appText.includes('function localDateStr'));
   assert.ok(appText.includes('SKIP_WAITING'));
   const swText = fs.readFileSync(path.resolve('pwa/sw.js'), 'utf8');
-  assert.ok(swText.includes('varzin-pwa-v11'));
+  assert.ok(swText.includes('varzin-pwa-v12'));
   assert.ok(swText.includes("cache: 'reload'"));
   assert.ok(swText.includes('ignoreSearch: true'));
+  assert.ok(swText.includes('./js/i18n-dict.js'));
   assert.ok(swText.includes('./fonts/vazirmatn.woff2'));
   assert.ok(swText.includes('./fonts/vazirmatn_bold.woff2'));
   assert.ok(swText.includes('isNetworkFirstAsset'));
   assert.ok(swText.includes('SKIP_WAITING'));
   const htmlText = fs.readFileSync(path.resolve('pwa/index.html'), 'utf8');
   assert.ok(htmlText.includes('id="update-banner"'));
-  assert.ok(htmlText.includes('./styles.css?v=1.2.5'));
+  assert.ok(htmlText.includes('./styles.css?v=1.2.6'));
+  assert.ok(htmlText.includes('./js/i18n-dict.js?v=1.2.6'));
   const cssText = fs.readFileSync(path.resolve('pwa/styles.css'), 'utf8');
   assert.ok(cssText.includes('color: inherit;'));
   assert.ok(cssText.includes('--peach: #A8EE2D;'));
@@ -175,6 +177,8 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.equal(coachJs.includes('ورزشکار / کاربر'), false);
   assert.ok(appText.includes("case 'open-lang-menu'"));
   assert.ok(appText.includes("case 'select-lang'"));
+  assert.ok(appText.includes("function isFa() { return state.prefs.lang === 'FA'; }"));
+  assert.ok(appText.includes('data-no-i18n'));
   const artText = fs.readFileSync(path.resolve('pwa/js/art-and-svg.js'), 'utf8');
   assert.ok(artText.includes('globe:'));
   const repoText = fs.readFileSync(path.resolve('pwa/js/db-repository.js'), 'utf8');
@@ -183,4 +187,30 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(repoText.includes('navigator.storage.persist'));
 });
 
+test('4-language (EN, FA, AR, DE) dictionary translates labels, dynamic counts, and separates Back vs BACK', () => {
+  require('../js/i18n-dict.js');
+  const I = globalThis.VarzinI18N;
+  assert.ok(I);
 
+  // Core navigation in all 4 languages
+  assert.equal(I.translateText('Today', 'FA'), 'امروز');
+  assert.equal(I.translateText('Today', 'AR'), 'اليوم');
+  assert.equal(I.translateText('Today', 'DE'), 'Heute');
+  assert.equal(I.translateText('امروز', 'EN'), 'Today');
+
+  // Case-sensitive Back (nav) vs BACK (body side)
+  assert.equal(I.translateText('Back', 'FA'), 'بازگشت');
+  assert.equal(I.translateText('BACK', 'FA'), 'عقب');
+  assert.equal(I.translateText('back', 'FA'), 'بازگشت');
+  assert.equal(I.translateText('Back', 'AR'), 'رجوع');
+  assert.equal(I.translateText('BACK', 'AR'), 'الخلف');
+  assert.equal(I.translateText('Back', 'DE'), 'Zurück');
+  assert.equal(I.translateText('BACK', 'DE'), 'HINTEN');
+
+  // Dynamic numeric patterns & composites
+  assert.equal(I.translateText('5 exercises', 'FA'), '5 حرکت');
+  assert.equal(I.translateText('5 exercises', 'AR'), '5 تمرين');
+  assert.equal(I.translateText('5 exercises', 'DE'), '5 Übungen');
+  assert.equal(I.translateText('Settings', 'AR'), 'الإعدادات');
+  assert.equal(I.translateText('Settings', 'DE'), 'Einstellungen');
+});

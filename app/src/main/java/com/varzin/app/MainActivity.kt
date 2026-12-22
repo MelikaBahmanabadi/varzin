@@ -40,6 +40,9 @@ import com.varzin.app.ui.components.FloatingPillNavBar
 import com.varzin.app.ui.components.StartWorkoutModalSheet
 import com.varzin.app.ui.components.formatClock
 import com.varzin.app.ui.components.formatVolume
+import com.varzin.app.ui.components.tr4
+import com.varzin.app.ui.i18n.AppStrings
+import com.varzin.app.ui.i18n.lt
 import com.varzin.app.ui.screens.*
 import com.varzin.app.ui.theme.VarzinTheme
 import com.varzin.app.ui.theme.PeachAccent
@@ -203,20 +206,21 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    val railTabs = remember(isCoachRole) {
+                    val railTabs = remember(isCoachRole, state.prefs.appLanguage) {
+                        val lang = state.prefs.appLanguage
                         if (isCoachRole) {
                             listOf(
-                                RailTab(0, "Dashboard", Icons.Rounded.SpaceDashboard, Icons.Outlined.SpaceDashboard, "coach_nav_dashboard"),
-                                RailTab(1, "Clients", Icons.Rounded.Groups, Icons.Outlined.Groups, "coach_nav_clients"),
-                                RailTab(2, "Programs", Icons.Rounded.Assignment, Icons.Outlined.Assignment, "coach_nav_programs"),
-                                RailTab(3, "Exercises", Icons.Rounded.FitnessCenter, Icons.Outlined.FitnessCenter, "coach_nav_library")
+                                RailTab(0, AppStrings.translate("Dashboard", lang), Icons.Rounded.SpaceDashboard, Icons.Outlined.SpaceDashboard, "coach_nav_dashboard"),
+                                RailTab(1, AppStrings.translate("Clients", lang), Icons.Rounded.Groups, Icons.Outlined.Groups, "coach_nav_clients"),
+                                RailTab(2, AppStrings.translate("Programs", lang), Icons.Rounded.Assignment, Icons.Outlined.Assignment, "coach_nav_programs"),
+                                RailTab(3, AppStrings.translate("Exercises", lang), Icons.Rounded.FitnessCenter, Icons.Outlined.FitnessCenter, "coach_nav_library")
                             )
                         } else {
                             listOf(
-                                RailTab(0, "Home", Icons.Rounded.Home, Icons.Outlined.Home, "nav_home"),
-                                RailTab(1, "Progress", Icons.Rounded.ShowChart, Icons.Outlined.ShowChart, "nav_progress"),
-                                RailTab(2, "Exercises", Icons.Rounded.FitnessCenter, Icons.Outlined.FitnessCenter, "nav_exercises"),
-                                RailTab(3, "Profile", Icons.Rounded.AccountCircle, Icons.Outlined.AccountCircle, "nav_profile")
+                                RailTab(0, AppStrings.translate("Home", lang), Icons.Rounded.Home, Icons.Outlined.Home, "nav_home"),
+                                RailTab(1, AppStrings.translate("Progress", lang), Icons.Rounded.ShowChart, Icons.Outlined.ShowChart, "nav_progress"),
+                                RailTab(2, AppStrings.translate("Exercises", lang), Icons.Rounded.FitnessCenter, Icons.Outlined.FitnessCenter, "nav_exercises"),
+                                RailTab(3, AppStrings.translate("Profile", lang), Icons.Rounded.AccountCircle, Icons.Outlined.AccountCircle, "nav_profile")
                             )
                         }
                     }
@@ -251,7 +255,7 @@ class MainActivity : ComponentActivity() {
                                         ) {
                                             Icon(
                                                 imageVector = if (isCoachRole) Icons.Rounded.Add else Icons.Rounded.PlayArrow,
-                                                contentDescription = if (isCoachRole) "Programs" else "Start workout"
+                                                contentDescription = if (isCoachRole) lt("Programs") else lt("Start workout")
                                             )
                                         }
                                         Spacer(Modifier.height(16.dp))
@@ -702,23 +706,48 @@ class MainActivity : ComponentActivity() {
 
                 // Workout Summary & PR Celebration Dialog
                 summaryResult?.let { summary ->
+                    val lang = state.prefs.appLanguage
                     AlertDialog(
                         onDismissRequest = vm::dismissSummary,
                         icon = { Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = PeachAccent) },
-                        title = { Text("Workout Complete!") },
+                        title = { Text(AppStrings.translate("Workout Complete!", lang)) },
                         text = {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(summary.title, style = MaterialTheme.typography.titleMedium)
-                                Text("Duration: ${formatClock(summary.durationSeconds)}", style = MaterialTheme.typography.bodyMedium)
-                                Text("Volume: ${formatVolume(summary.totalVolumeKg, state.prefs.weightUnit)} · ${summary.completedSets} sets", style = MaterialTheme.typography.bodyMedium)
+                                val durLbl = when (lang) {
+                                    com.varzin.app.domain.science.AppLanguage.FA -> "مدت زمان"
+                                    com.varzin.app.domain.science.AppLanguage.AR -> "المدة"
+                                    com.varzin.app.domain.science.AppLanguage.DE -> "Dauer"
+                                    else -> "Duration"
+                                }
+                                val volLbl = when (lang) {
+                                    com.varzin.app.domain.science.AppLanguage.FA -> "حجم"
+                                    com.varzin.app.domain.science.AppLanguage.AR -> "الحجم"
+                                    com.varzin.app.domain.science.AppLanguage.DE -> "Volumen"
+                                    else -> "Volume"
+                                }
+                                val setLbl = when (lang) {
+                                    com.varzin.app.domain.science.AppLanguage.FA -> "ست"
+                                    com.varzin.app.domain.science.AppLanguage.AR -> "مجموعات"
+                                    com.varzin.app.domain.science.AppLanguage.DE -> "Sätze"
+                                    else -> "sets"
+                                }
+                                Text("$durLbl: ${formatClock(summary.durationSeconds)}", style = MaterialTheme.typography.bodyMedium)
+                                Text("$volLbl: ${formatVolume(summary.totalVolumeKg, state.prefs.weightUnit)} · ${summary.completedSets} $setLbl", style = MaterialTheme.typography.bodyMedium)
                                 if (summary.newPrExercises.isNotEmpty()) {
+                                    val prPrefix = when (lang) {
+                                        com.varzin.app.domain.science.AppLanguage.FA -> "رکوردهای جدید ۱RM"
+                                        com.varzin.app.domain.science.AppLanguage.AR -> "أرقام 1RM جديدة"
+                                        com.varzin.app.domain.science.AppLanguage.DE -> "Neue 1RM-PRs"
+                                        else -> "New Est. 1RM PRs"
+                                    }
                                     Surface(
                                         color = MaterialTheme.colorScheme.secondaryContainer,
                                         shape = MaterialTheme.shapes.small,
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
-                                            text = "New Est. 1RM PRs: ${summary.newPrExercises.joinToString(", ")}",
+                                            text = "$prPrefix: ${summary.newPrExercises.joinToString(", ")}",
                                             style = MaterialTheme.typography.labelLarge,
                                             modifier = Modifier.padding(10.dp)
                                         )
@@ -727,7 +756,7 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         confirmButton = {
-                            Button(onClick = vm::dismissSummary) { Text("Awesome") }
+                            Button(onClick = vm::dismissSummary) { Text(AppStrings.translate("Awesome", lang)) }
                         }
                     )
                 }

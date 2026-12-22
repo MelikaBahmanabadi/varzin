@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -132,7 +134,7 @@ fun TodayScreen(
             ) {
                 Column {
                     Text(
-                        text = "TODAY",
+                        text = lt("TODAY"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 1.2.sp
@@ -186,7 +188,7 @@ fun TodayScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("WORKOUT IN PROGRESS", style = MaterialTheme.typography.labelSmall, color = PeachAccent)
+                            Text(lt("WORKOUT IN PROGRESS"), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
                             Text(state.activeSession.session.title, style = MaterialTheme.typography.titleLarge)
                             Text(
                                 "${formatClock(elapsedSeconds)} · ${state.activeSession.exercises.sumOf { ex -> ex.sets.count { it.isCompleted } }} sets done",
@@ -218,7 +220,7 @@ fun TodayScreen(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.AssignmentInd, contentDescription = null, tint = PeachAccent)
-                            Text("COACH PLAN & NOTES", style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = 1.sp)
+                            Text(lt("COACH PLAN & NOTES"), style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = 1.sp)
                         }
                         athleteAssignments.forEach { asgn ->
                             val prog = state.programs.firstOrNull { it.id == asgn.programId }
@@ -244,7 +246,7 @@ fun TodayScreen(
                         scheduledForAthlete.take(2).forEach { sess ->
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text("Scheduled: ${sess.session.title}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                                TextButton(onClick = { onStartScheduledSession(sess.session.id) }) { Text("Start") }
+                                TextButton(onClick = { onStartScheduledSession(sess.session.id) }) { Text(lt("Start")) }
                             }
                         }
                         athleteNotes.filter { it.pinned }.take(2).forEach { note ->
@@ -387,7 +389,7 @@ fun TodayScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "TODAY'S FOCUS",
+                        text = lt("TODAY'S FOCUS"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 1.sp
@@ -483,7 +485,7 @@ fun TodayScreen(
         // "This week" Card (Photo 2)
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("This week", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(lt("This week"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 GymCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenProgress) {
                     Row(
                         modifier = Modifier
@@ -493,7 +495,7 @@ fun TodayScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("VOLUME", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lt("VOLUME"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(4.dp))
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text(
@@ -505,12 +507,12 @@ fun TodayScreen(
                             }
                         }
                         Column {
-                            Text("SETS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lt("SETS"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(4.dp))
                             Text("$weekSets", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                         }
                         Column {
-                            Text("PRS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lt("PRS"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(4.dp))
                             Text("$weekPrs", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                         }
@@ -554,7 +556,7 @@ fun TodayScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Activity", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(lt("Activity"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     SmallPillButton(text = "See all", onClick = onOpenProgress)
                 }
                 GymCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenProgress) {
@@ -573,7 +575,7 @@ fun TodayScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Recommended", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(lt("Recommended"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     SmallPillButton(text = "See all", onClick = onOpenExercises)
                 }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -756,8 +758,8 @@ fun TodayScreen(
                         NutritionBannerArt(modifier = Modifier.padding(horizontal = 16.dp))
                         GymCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
                             Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Nutrition", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                Text("Water, protein and calories", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(lt("Nutrition"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                Text(lt("Water, protein and calories"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -786,7 +788,7 @@ fun TodayScreen(
                             RecoveryCardArtwork(com.varzin.app.data.model.RecoveryKind.COLD_PLUNGE, modifier = Modifier.size(30.dp))
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Recovery", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(lt("Recovery"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             BetaBadge()
                         }
                         Text("$weeklyRecoveryMin min this week", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -813,7 +815,7 @@ fun TodayScreen(
                             Icon(Icons.Rounded.Route, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(26.dp))
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Routes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(lt("Routes"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             BetaBadge()
                         }
                         Text(

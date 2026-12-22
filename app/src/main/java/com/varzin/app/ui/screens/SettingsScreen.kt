@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -141,7 +143,7 @@ fun SettingsScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CircleBackBtn(onClick = onBack)
-                Text("Settings", style = MaterialTheme.typography.displaySmall)
+                Text(lt("Settings"), style = MaterialTheme.typography.displaySmall)
             }
         }
 
@@ -157,7 +159,7 @@ fun SettingsScreen(
                 TextField(
                     value = search,
                     onValueChange = { search = it },
-                    placeholder = { Text("Search settings or ask", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    placeholder = { Text(lt("Search settings or ask"), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     singleLine = true,
                     colors = TextFieldDefaults.colors(
@@ -190,13 +192,13 @@ fun SettingsScreen(
                                 Text("${acc.displayName} (@${acc.username})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             }
                             Surface(color = SageFresh.copy(alpha = 0.2f), shape = CircleShape) {
-                                Text("Offline", color = SageFresh, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                                Text(lt("Offline"), color = SageFresh, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (acc.role == AccountRole.COACH) {
                                 OutlinedButton(onClick = { showCoachProfileDialog = true }, modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)) {
-                                    Text("Edit Coach Profile")
+                                    Text(lt("Edit Coach Profile"))
                                 }
                             }
                             Button(
@@ -205,7 +207,7 @@ fun SettingsScreen(
                             ) {
                                 Icon(Icons.Rounded.SwitchAccount, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Switch / Logout")
+                                Text(lt("Switch / Logout"))
                             }
                         }
                     }
@@ -227,8 +229,8 @@ fun SettingsScreen(
                                 Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.AcUnit, contentDescription = null) }
                             }
                             Column {
-                                Text("Christmas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                Text("Snow, a hat and lights on profile", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(lt("Christmas"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(lt("Snow, a hat and lights on profile"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         Switch(checked = state.prefs.christmasMode, onCheckedChange = onSetChristmasMode)
@@ -237,7 +239,7 @@ fun SettingsScreen(
             }
         }
 
-        item { Text("YOUR APP", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp) }
+        item { Text(lt("YOUR APP"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp) }
 
         if (matches("general", "theme", "unit", "kg", "lb", "dark", "light", "language", "persian", "english", "farsi")) {
             item {
@@ -253,7 +255,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Language", style = MaterialTheme.typography.labelLarge)
+                            Text(lt("Language"), style = MaterialTheme.typography.labelLarge)
                             Text(
                                 "${state.prefs.appLanguage.label} (${state.prefs.appLanguage.code})",
                                 style = MaterialTheme.typography.bodySmall,
@@ -266,7 +268,7 @@ fun SettingsScreen(
                             testTag = "settings_language_menu"
                         )
                     }
-                    Text("Theme", style = MaterialTheme.typography.labelLarge)
+                    Text(lt("Theme"), style = MaterialTheme.typography.labelLarge)
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         ThemeMode.entries.forEachIndexed { idx, mode ->
                             SegmentedButton(
@@ -276,7 +278,7 @@ fun SettingsScreen(
                             ) { Text(mode.label) }
                         }
                     }
-                    Text("Weight Unit", style = MaterialTheme.typography.labelLarge)
+                    Text(lt("Weight Unit"), style = MaterialTheme.typography.labelLarge)
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         WeightUnit.entries.forEachIndexed { idx, unit ->
                             SegmentedButton(
@@ -303,7 +305,7 @@ fun SettingsScreen(
                     Text("Default Rest Timer: ${state.prefs.defaultRestSeconds}s", style = MaterialTheme.typography.labelLarge)
                     Slider(value = state.prefs.defaultRestSeconds.toFloat(), onValueChange = { onSetDefaultRest((it.toInt() / 15) * 15) }, valueRange = 30f..240f)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Text("Places (Equipment Kits)", style = MaterialTheme.typography.labelLarge)
+                    Text(lt("Places (Equipment Kits)"), style = MaterialTheme.typography.labelLarge)
                     state.places.forEach { place ->
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable { onSelectPlace(place.id) }.padding(vertical = 6.dp),
@@ -317,7 +319,7 @@ fun SettingsScreen(
                             }
                         }
                     }
-                    OutlinedButton(onClick = { showCreatePlace = true }, modifier = Modifier.fillMaxWidth()) { Text("+ Add Place") }
+                    OutlinedButton(onClick = { showCreatePlace = true }, modifier = Modifier.fillMaxWidth()) { Text(lt("+ Add Place")) }
                 }
             }
         }
@@ -331,18 +333,18 @@ fun SettingsScreen(
                     onToggle = { expandedSection = if (expandedSection == "reminders") null else "reminders" }
                 ) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Rest timer end sound", style = MaterialTheme.typography.bodyLarge)
+                        Text(lt("Rest timer end sound"), style = MaterialTheme.typography.bodyLarge)
                         Switch(checked = state.prefs.soundEnabled, onCheckedChange = onSetSound)
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Haptic vibration", style = MaterialTheme.typography.bodyLarge)
+                        Text(lt("Haptic vibration"), style = MaterialTheme.typography.bodyLarge)
                         Switch(checked = state.prefs.vibrationEnabled, onCheckedChange = onSetVibration)
                     }
                 }
             }
         }
 
-        item { Text("HOME AND EXTRAS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp) }
+        item { Text(lt("HOME AND EXTRAS"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp) }
 
         if (matches("home", "nutrition", "calories", "protein")) {
             item {
@@ -353,7 +355,7 @@ fun SettingsScreen(
                     onToggle = { expandedSection = if (expandedSection == "home") null else "home" }
                 ) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Show Nutrition card", style = MaterialTheme.typography.bodyLarge)
+                        Text(lt("Show Nutrition card"), style = MaterialTheme.typography.bodyLarge)
                         Switch(checked = state.prefs.nutritionEnabled, onCheckedChange = onSetNutritionEnabled)
                     }
                     if (state.prefs.nutritionEnabled) {
@@ -386,27 +388,27 @@ fun SettingsScreen(
                         onClick = { zipExportLauncher.launch("varzin_backup_${System.currentTimeMillis()}.zip") },
                         colors = ButtonDefaults.buttonColors(containerColor = PeachAccent, contentColor = Color(0xFF0E0E0E)),
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("export_zip_button")
-                    ) { Text("Export Full ZIP Backup (JSON + Media)") }
+                    ) { Text(lt("Export Full ZIP Backup (JSON + Media)")) }
                     OutlinedButton(
                         onClick = { zipImportLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("import_zip_button")
-                    ) { Text("Restore from ZIP Backup") }
+                    ) { Text(lt("Restore from ZIP Backup")) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { jsonExportLauncher.launch("varzin_backup.json") }, modifier = Modifier.weight(1f).testTag("export_json_button")) { Text("Export JSON") }
-                        OutlinedButton(onClick = { csvExportLauncher.launch("varzin_workouts.csv") }, modifier = Modifier.weight(1f).testTag("export_csv_button")) { Text("Export CSV") }
+                        OutlinedButton(onClick = { jsonExportLauncher.launch("varzin_backup.json") }, modifier = Modifier.weight(1f).testTag("export_json_button")) { Text(lt("Export JSON")) }
+                        OutlinedButton(onClick = { csvExportLauncher.launch("varzin_workouts.csv") }, modifier = Modifier.weight(1f).testTag("export_csv_button")) { Text(lt("Export CSV")) }
                     }
-                    OutlinedButton(onClick = { jsonImportLauncher.launch(arrayOf("application/json")) }, modifier = Modifier.fillMaxWidth()) { Text("Import Legacy JSON") }
+                    OutlinedButton(onClick = { jsonImportLauncher.launch(arrayOf("application/json")) }, modifier = Modifier.fillMaxWidth()) { Text(lt("Import Legacy JSON")) }
                     if (state.hasDemoData) {
                         OutlinedButton(
                             onClick = onRemoveDemoData,
                             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("remove_demo_button")
-                        ) { Text("Remove Seeded Demo Data") }
+                        ) { Text(lt("Remove Seeded Demo Data")) }
                     }
                     Button(
                         onClick = { showWipeConfirm = true },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("wipe_data_button")
-                    ) { Text("Delete all local data") }
+                    ) { Text(lt("Delete all local data")) }
                 }
             }
         }
@@ -417,10 +419,10 @@ fun SettingsScreen(
         var selectedEq by remember { mutableStateOf(setOf(Equipment.DUMBBELL, Equipment.BODYWEIGHT)) }
         AlertDialog(
             onDismissRequest = { showCreatePlace = false },
-            title = { Text("New Gym Place") },
+            title = { Text(lt("New Gym Place")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Place Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(lt("Place Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(Equipment.entries) { eq ->
                             FilterChip(
@@ -436,24 +438,24 @@ fun SettingsScreen(
                 Button(enabled = name.isNotBlank() && selectedEq.isNotEmpty(), onClick = {
                     onCreatePlace(name.trim(), selectedEq)
                     showCreatePlace = false
-                }) { Text("Save") }
+                }) { Text(lt("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showCreatePlace = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showCreatePlace = false }) { Text(lt("Cancel")) } }
         )
     }
 
     if (showWipeConfirm) {
         AlertDialog(
             onDismissRequest = { showWipeConfirm = false },
-            title = { Text("Delete Everything?") },
-            text = { Text("All workouts, routines, clients, programs, media, and recovery logs will be permanently erased.") },
+            title = { Text(lt("Delete Everything?")) },
+            text = { Text(lt("All workouts, routines, clients, programs, media, and recovery logs will be permanently erased.")) },
             confirmButton = {
                 Button(colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error), onClick = {
                     onWipeAllData()
                     showWipeConfirm = false
-                }) { Text("Delete All") }
+                }) { Text(lt("Delete All")) }
             },
-            dismissButton = { TextButton(onClick = { showWipeConfirm = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showWipeConfirm = false }) { Text(lt("Cancel")) } }
         )
     }
 
@@ -461,7 +463,7 @@ fun SettingsScreen(
         val m = inspected.manifest
         AlertDialog(
             onDismissRequest = { pendingZipInspection = null },
-            title = { Text("Replace Data with Backup?") },
+            title = { Text(lt("Replace Data with Backup?")) },
             text = {
                 Text(
                     "Archive validated (schema v${m?.schemaVersion}, ${inspected.jsonFiles.size} JSON files, ${inspected.mediaFiles.size} media files, created ${m?.createdAt?.let { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).format(Date(it)) }}). Restoring will replace all current device data."
@@ -471,9 +473,9 @@ fun SettingsScreen(
                 Button(onClick = {
                     onApplyZipBackup(inspected)
                     pendingZipInspection = null
-                }) { Text("Restore Backup") }
+                }) { Text(lt("Restore Backup")) }
             },
-            dismissButton = { TextButton(onClick = { pendingZipInspection = null }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { pendingZipInspection = null }) { Text(lt("Cancel")) } }
         )
     }
 
@@ -485,22 +487,22 @@ fun SettingsScreen(
         var certs by remember { mutableStateOf(cp?.certifications ?: "") }
         AlertDialog(
             onDismissRequest = { showCoachProfileDialog = false },
-            title = { Text("Edit Coach Profile") },
+            title = { Text(lt("Edit Coach Profile")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = dName, onValueChange = { dName = it }, label = { Text("Display Name") }, singleLine = true)
-                    OutlinedTextField(value = spec, onValueChange = { spec = it }, label = { Text("Specialty") }, singleLine = true)
-                    OutlinedTextField(value = certs, onValueChange = { certs = it }, label = { Text("Certifications") }, singleLine = true)
-                    OutlinedTextField(value = bio, onValueChange = { bio = it }, label = { Text("Bio") }, minLines = 2)
+                    OutlinedTextField(value = dName, onValueChange = { dName = it }, label = { Text(lt("Display Name")) }, singleLine = true)
+                    OutlinedTextField(value = spec, onValueChange = { spec = it }, label = { Text(lt("Specialty")) }, singleLine = true)
+                    OutlinedTextField(value = certs, onValueChange = { certs = it }, label = { Text(lt("Certifications")) }, singleLine = true)
+                    OutlinedTextField(value = bio, onValueChange = { bio = it }, label = { Text(lt("Bio")) }, minLines = 2)
                 }
             },
             confirmButton = {
                 Button(onClick = {
                     onUpdateCoachProfile(dName, spec, bio, certs)
                     showCoachProfileDialog = false
-                }) { Text("Save") }
+                }) { Text(lt("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showCoachProfileDialog = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showCoachProfileDialog = false }) { Text(lt("Cancel")) } }
         )
     }
 }

@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -43,7 +45,7 @@ fun JournalScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircleBackBtn(onClick = onBack)
                     Column {
-                        Text("Journal", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                        Text(lt("Journal"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                         Text("${state.journalEntries.size} notes", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -55,8 +57,8 @@ fun JournalScreen(
             item {
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("No training notes yet", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("Write down how sessions felt, technique cues, sleep quality, or PR reflections.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(lt("No training notes yet"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(lt("Write down how sessions felt, technique cues, sleep quality, or PR reflections."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         GymPillButton(text = "Write a note", onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth())
                     }
                 }
@@ -85,25 +87,25 @@ fun JournalScreen(
         var mood by remember { mutableStateOf("Strong") }
         AlertDialog(
             onDismissRequest = { showAdd = false },
-            title = { Text("New training note") },
+            title = { Text(lt("New training note")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(lt("Title")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("Strong", "Dialed", "Tired", "Sore").forEach { m ->
                             FilterChip(selected = mood == m, onClick = { mood = m }, label = { Text(m) })
                         }
                     }
-                    OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text("Notes") }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text(lt("Notes")) }, minLines = 3, modifier = Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
                 Button(enabled = title.isNotBlank() || content.isNotBlank(), onClick = {
                     onSaveJournal(title.ifBlank { "Training Note" }, content, mood)
                     showAdd = false
-                }) { Text("Save") }
+                }) { Text(lt("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showAdd = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showAdd = false }) { Text(lt("Cancel")) } }
         )
     }
 }
@@ -131,7 +133,7 @@ fun PickExercisesForWorkoutScreen(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircleBackBtn(onClick = onBack)
                 Column {
-                    Text("Pick exercises", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                    Text(lt("Pick exercises"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                     Text("${selected.size} selected", style = MaterialTheme.typography.labelMedium, color = PeachAccent)
                 }
             }
@@ -143,7 +145,7 @@ fun PickExercisesForWorkoutScreen(
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Search exercises...") },
+            placeholder = { Text(lt("Search exercises...")) },
             singleLine = true,
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier.fillMaxWidth()

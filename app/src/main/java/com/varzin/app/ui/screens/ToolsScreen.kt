@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -86,8 +88,8 @@ fun ToolsScreen(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             CircleBackBtn(onClick = onBack)
             Column {
-                Text("Tools", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-                Text("12 calculators for your training", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(lt("Tools"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                Text(lt("12 calculators for your training"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -396,7 +398,7 @@ private fun ResultHeroCard(value: String, subtitle: String) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("RESULT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.2.sp)
+            Text(lt("RESULT"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.2.sp)
             Text(value, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -439,7 +441,7 @@ private fun GoalSelectorRow(goalIdx: Int, onSelect: (Int) -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("Goal", style = MaterialTheme.typography.titleMedium)
+        Text(lt("Goal"), style = MaterialTheme.typography.titleMedium)
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = CircleShape) {
             Row(modifier = Modifier.padding(4.dp)) {
                 listOf("Lose", "Hold", "Gain").forEachIndexed { idx, lbl ->

@@ -33,8 +33,11 @@ import com.varzin.app.ui.theme.PeachAccent
 val LocalAppLanguage = compositionLocalOf { AppLanguage.EN }
 
 @Composable
-fun tr(en: String, fa: String): String =
-    if (LocalAppLanguage.current == AppLanguage.FA) fa else en
+fun tr(en: String, fa: String): String = when (val lang = LocalAppLanguage.current) {
+    AppLanguage.FA -> fa
+    AppLanguage.EN -> en
+    AppLanguage.AR, AppLanguage.DE -> com.varzin.app.ui.i18n.AppStrings.translate(en, lang)
+}
 
 @Composable
 fun isPersian(): Boolean = LocalAppLanguage.current == AppLanguage.FA

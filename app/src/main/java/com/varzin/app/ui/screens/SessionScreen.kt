@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -59,8 +61,8 @@ fun SessionScreen(
     if (session == null) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("No active workout", style = MaterialTheme.typography.titleLarge)
-                Button(onClick = onBack) { Text("Go Back") }
+                Text(lt("No active workout"), style = MaterialTheme.typography.titleLarge)
+                Button(onClick = onBack) { Text(lt("Go Back")) }
             }
         }
         return
@@ -116,7 +118,7 @@ fun SessionScreen(
                             .testTag("finish_workout_button"),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Finish")
+                        Text(lt("Finish"))
                     }
                 }
             )
@@ -184,7 +186,7 @@ fun SessionScreen(
                                 Icon(if (restTimer.isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, contentDescription = "Pause rest")
                             }
                             Button(onClick = onSkipRest, modifier = Modifier.weight(1f)) {
-                                Text("Skip")
+                                Text(lt("Skip"))
                             }
                         }
                     }
@@ -234,7 +236,7 @@ fun SessionScreen(
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Add Exercise")
+                        Text(lt("Add Exercise"))
                     }
                 }
             }
@@ -255,14 +257,14 @@ fun SessionScreen(
     if (showFinishDialog) {
         AlertDialog(
             onDismissRequest = { showFinishDialog = false },
-            title = { Text("Finish Workout?") },
+            title = { Text(lt("Finish Workout?")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("$totalCompletedSets completed sets · ${formatVolume(totalVolumeKg, weightUnit)}")
                     OutlinedTextField(
                         value = workoutNotes,
                         onValueChange = { workoutNotes = it },
-                        label = { Text("Session Notes (optional)") },
+                        label = { Text(lt("Session Notes (optional)")) },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -271,10 +273,10 @@ fun SessionScreen(
                 Button(onClick = {
                     showFinishDialog = false
                     onFinishWorkout(workoutNotes)
-                }) { Text("Complete & Save") }
+                }) { Text(lt("Complete & Save")) }
             },
             dismissButton = {
-                TextButton(onClick = { showFinishDialog = false }) { Text("Keep Training") }
+                TextButton(onClick = { showFinishDialog = false }) { Text(lt("Keep Training")) }
             }
         )
     }
@@ -282,8 +284,8 @@ fun SessionScreen(
     if (showDiscardDialog) {
         AlertDialog(
             onDismissRequest = { showDiscardDialog = false },
-            title = { Text("Discard Workout?") },
-            text = { Text("This active workout and its sets will be deleted.") },
+            title = { Text(lt("Discard Workout?")) },
+            text = { Text(lt("This active workout and its sets will be deleted.")) },
             confirmButton = {
                 Button(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
@@ -291,10 +293,10 @@ fun SessionScreen(
                         showDiscardDialog = false
                         onDiscardWorkout()
                     }
-                ) { Text("Discard") }
+                ) { Text(lt("Discard")) }
             },
             dismissButton = {
-                TextButton(onClick = { showDiscardDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showDiscardDialog = false }) { Text(lt("Cancel")) }
             }
         )
     }
@@ -362,7 +364,7 @@ private fun ExerciseSessionCard(
                 FilterChip(
                     selected = item.exercise.supersetGroup != null,
                     onClick = onToggleSuperset,
-                    label = { Text("Superset") }
+                    label = { Text(lt("Superset")) }
                 )
                 AssistChip(
                     onClick = {
@@ -380,7 +382,7 @@ private fun ExerciseSessionCard(
                 if (showBarbellPlates) {
                     AssistChip(
                         onClick = { showPlates = !showPlates },
-                        label = { Text("Plates") }
+                        label = { Text(lt("Plates")) }
                     )
                 }
             }
@@ -404,10 +406,10 @@ private fun ExerciseSessionCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("SET", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(42.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("PREV", style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(lt("SET"), style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(42.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(lt("PREV"), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(weightUnit.label.uppercase(), style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(74.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("REPS", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(64.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(lt("REPS"), style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(64.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(48.dp))
             }
 
@@ -428,7 +430,7 @@ private fun ExerciseSessionCard(
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
-                Text("Add Set")
+                Text(lt("Add Set"))
             }
         }
     }
@@ -574,13 +576,13 @@ private fun AddExercisePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Exercise") },
+        title = { Text(lt("Add Exercise")) },
         text = {
             Column(modifier = Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text("Search 470+ exercises") },
+                    label = { Text(lt("Search 470+ exercises")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -610,7 +612,7 @@ private fun AddExercisePickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
+            TextButton(onClick = onDismiss) { Text(lt("Close")) }
         }
     )
 }

@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -271,7 +273,7 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Medals", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(lt("Medals"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text("${unlockedMedals.size}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         SmallPillButton(text = "See all", onClick = { showAllMedals = true })
@@ -399,9 +401,9 @@ fun ProfileScreen(
                                 }
                             }
                             if (state.gymPasses.isEmpty()) {
-                                Text("Add pass", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(lt("Add pass"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text(
-                                    "Keep your gym's code here and get in without the card",
+                                    lt("Keep your gym's code here and get in without the card"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center
@@ -427,7 +429,7 @@ fun ProfileScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Gym pass", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(lt("Gym pass"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         SmallPillButton(text = "See all", onClick = { showPassDialog = true })
                     }
                 }
@@ -441,21 +443,21 @@ fun ProfileScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column {
                             Text("${completed.size}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-                            Text("WORKOUTS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lt("WORKOUTS"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Column {
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text("$totalKg", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                                 Text(" kg", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Text("LIFTED", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lt("LIFTED"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Column {
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text("$activeMonthsCount", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                                 Text(" /12", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Text("MONTHS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lt("MONTHS"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
 
@@ -497,7 +499,7 @@ fun ProfileScreen(
                         }
                     }
 
-                    Text("History", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(lt("History"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -510,14 +512,14 @@ fun ProfileScreen(
         var ht by remember { mutableStateOf(state.prefs.heightCm.toString()) }
         AlertDialog(
             onDismissRequest = { showEditProfile = false },
-            title = { Text("Edit profile") },
+            title = { Text(lt("Edit profile")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Display name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = user, onValueChange = { user = it }, label = { Text("Username") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(lt("Display name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = user, onValueChange = { user = it }, label = { Text(lt("Username")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = wt, onValueChange = { wt = it }, label = { Text("Weight (kg)") }, singleLine = true, modifier = Modifier.weight(1f))
-                        OutlinedTextField(value = ht, onValueChange = { ht = it }, label = { Text("Height (cm)") }, singleLine = true, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = wt, onValueChange = { wt = it }, label = { Text(lt("Weight (kg)")) }, singleLine = true, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = ht, onValueChange = { ht = it }, label = { Text(lt("Height (cm)")) }, singleLine = true, modifier = Modifier.weight(1f))
                     }
                 }
             },
@@ -525,9 +527,9 @@ fun ProfileScreen(
                 Button(onClick = {
                     onUpdateProfile(name.trim(), user.trim(), wt.toIntOrNull() ?: 75, ht.toIntOrNull() ?: 178)
                     showEditProfile = false
-                }) { Text("Save") }
+                }) { Text(lt("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showEditProfile = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showEditProfile = false }) { Text(lt("Cancel")) } }
         )
     }
 
@@ -561,7 +563,7 @@ fun ProfileScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showAllMedals = false }) { Text("Close") } }
+            confirmButton = { TextButton(onClick = { showAllMedals = false }) { Text(lt("Close")) } }
         )
     }
 
@@ -570,7 +572,7 @@ fun ProfileScreen(
         var code by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showPassDialog = false },
-            title = { Text("Gym Passes") },
+            title = { Text(lt("Gym Passes")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     state.gymPasses.forEach { p ->
@@ -586,24 +588,24 @@ fun ProfileScreen(
                             }
                         }
                     }
-                    OutlinedTextField(value = gym, onValueChange = { gym = it }, label = { Text("Gym name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = code, onValueChange = { code = it }, label = { Text("Barcode / Member ID") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = gym, onValueChange = { gym = it }, label = { Text(lt("Gym name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = code, onValueChange = { code = it }, label = { Text(lt("Barcode / Member ID")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
                 Button(enabled = gym.isNotBlank() && code.isNotBlank(), onClick = {
                     onAddGymPass(gym.trim(), code.trim())
                     gym = ""; code = ""
-                }) { Text("Add") }
+                }) { Text(lt("Add")) }
             },
-            dismissButton = { TextButton(onClick = { showPassDialog = false }) { Text("Close") } }
+            dismissButton = { TextButton(onClick = { showPassDialog = false }) { Text(lt("Close")) } }
         )
     }
 
     inspectedPhoto?.let { photo ->
         AlertDialog(
             onDismissRequest = { inspectedPhoto = null },
-            title = { Text("Progress Photo") },
+            title = { Text(lt("Progress Photo")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(
@@ -629,7 +631,7 @@ fun ProfileScreen(
                     replacePhotoId = photo.id
                     inspectedPhoto = null
                     photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }) { Text("Replace") }
+                }) { Text(lt("Replace")) }
             },
             dismissButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -639,8 +641,8 @@ fun ProfileScreen(
                             inspectedPhoto = null
                         },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                    ) { Text("Delete") }
-                    TextButton(onClick = { inspectedPhoto = null }) { Text("Close") }
+                    ) { Text(lt("Delete")) }
+                    TextButton(onClick = { inspectedPhoto = null }) { Text(lt("Close")) }
                 }
             }
         )

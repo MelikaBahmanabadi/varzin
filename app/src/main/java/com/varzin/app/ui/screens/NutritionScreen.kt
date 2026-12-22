@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -786,11 +788,11 @@ fun NutritionScreen(
                 title = { Text(tr4("Add Custom Food", "افزودن غذای اختصاصی", "إضافة طعام مخصص", "Eigenes Lebensmittel")) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = nameEn, onValueChange = { nameEn = it }, label = { Text("Name (EN)") }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("custom_food_name_input"))
+                        OutlinedTextField(value = nameEn, onValueChange = { nameEn = it }, label = { Text(lt("Name (EN)")) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("custom_food_name_input"))
                         OutlinedTextField(value = nameFa, onValueChange = { nameFa = it }, label = { Text("نام فارسی (اختیاری)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = gramsStr, onValueChange = { gramsStr = it }, label = { Text("Serving g") }, singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = kcalStr, onValueChange = { kcalStr = it }, label = { Text("kcal") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = gramsStr, onValueChange = { gramsStr = it }, label = { Text(lt("Serving g")) }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = kcalStr, onValueChange = { kcalStr = it }, label = { Text(lt("kcal")) }, singleLine = true, modifier = Modifier.weight(1f))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             OutlinedTextField(value = pStr, onValueChange = { pStr = it }, label = { Text("P (g)") }, singleLine = true, modifier = Modifier.weight(1f))

@@ -257,7 +257,7 @@
   }
 
   function isRtl() { return state.prefs.lang === 'FA' || state.prefs.lang === 'AR'; }
-  function isFa() { return isRtl(); }
+  function isFa() { return state.prefs.lang === 'FA'; }
   function nextLangCode(cur) {
     const order = ['EN', 'FA', 'AR', 'DE'];
     const i = order.indexOf(cur || 'EN');
@@ -284,7 +284,7 @@
 
   function toast(msg) {
     const el = document.getElementById('toast-pill');
-    el.textContent = msg;
+    el.textContent = window.VarzinI18N ? window.VarzinI18N.translateText(msg, state.prefs.lang) : msg;
     el.classList.remove('hidden');
     clearTimeout(toast._t);
     toast._t = setTimeout(() => el.classList.add('hidden'), 2400);
@@ -327,6 +327,7 @@
     const metaTheme = document.getElementById('meta-theme-color');
     if (metaTheme) metaTheme.setAttribute('content', isDark ? '#050505' : '#F4F6F3');
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
+    if (window.VarzinI18N) window.VarzinI18N.apply(state.prefs.lang);
   }
 
   function navigateTo(route, tab) {
@@ -562,6 +563,7 @@
         appState: state
       });
       bindDynamicEvents();
+      if (window.VarzinI18N) window.VarzinI18N.apply(state.prefs.lang);
       return;
     }
 
@@ -611,6 +613,7 @@
     else if (currentTab === 'profile') main.innerHTML = renderProfileScreen();
 
     bindDynamicEvents();
+    if (window.VarzinI18N) window.VarzinI18N.apply(state.prefs.lang);
   }
 
   // ===================== TODAY SCREEN =====================
@@ -618,7 +621,8 @@
     const fa = isFa();
     const today = todayStr();
     const streak = S.computeStreak(state.workouts, state.prefs.restDays);
-    const dateLabel = new Date().toLocaleDateString(fa ? 'fa-IR' : 'en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    const loc = window.VarzinI18N ? window.VarzinI18N.locale(state.prefs.lang) : (fa ? 'fa-IR' : 'en-US');
+    const dateLabel = new Date().toLocaleDateString(loc, { weekday: 'long', month: 'short', day: 'numeric' });
     const dow = (new Date().getDay() + 6) % 7;
     const focusRoutine = state.routines[dow % Math.max(1, state.routines.length)] || { id: 'free', name: 'Full Body', desc: 'Compound strength session', slugs: ['squat', 'barbell-bench-press', 'barbell-bent-over-row'] };
 
@@ -1670,7 +1674,9 @@
 
   // ===================== MODALS & SHEETS =====================
   function openModal(html) {
-    document.getElementById('modal-sheet').innerHTML = html;
+    const sheet = document.getElementById('modal-sheet');
+    sheet.innerHTML = html;
+    if (window.VarzinI18N) window.VarzinI18N.translateTree(sheet, state.prefs.lang);
     document.getElementById('modal-backdrop').classList.remove('hidden');
   }
 
@@ -2030,7 +2036,7 @@
           </div>
           <div class="col-gap" style="margin-top:8px">
             ${langs.map((l) => `
-              <button type="button" class="lang-option-row ${cur === l.code ? 'active' : ''}" data-action="select-lang" data-lang="${l.code}">
+              <button type="button" class="lang-option-row ${cur === l.code ? 'active' : ''}" data-action="select-lang" data-lang="${l.code}" data-no-i18n>
                 <div class="col-gap" style="gap:2px;text-align:start">
                   <strong>${esc(l.label)}</strong>
                   <span class="muted" style="font-size:11.5px">${esc(l.code)} · ${esc(l.sub)}</span>

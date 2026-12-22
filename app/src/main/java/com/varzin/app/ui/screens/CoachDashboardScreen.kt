@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -521,9 +523,9 @@ fun CoachProgramsScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (state.clients.isEmpty()) {
-                        Text("Create a client first in the Clients tab.")
+                        Text(lt("Create a client first in the Clients tab."))
                     } else {
-                        Text("Select Client", style = MaterialTheme.typography.labelLarge)
+                        Text(lt("Select Client"), style = MaterialTheme.typography.labelLarge)
                         state.clients.forEach { cli ->
                             Row(
                                 modifier = Modifier.fillMaxWidth().clickable { selectedClientId = cli.id }.padding(vertical = 4.dp),
@@ -536,7 +538,7 @@ fun CoachProgramsScreen(
                         OutlinedTextField(
                             value = notes,
                             onValueChange = { notes = it },
-                            label = { Text("Coaching Cues / Notes") },
+                            label = { Text(lt("Coaching Cues / Notes")) },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -549,10 +551,10 @@ fun CoachProgramsScreen(
                         onAssignProgram(prog.id, selectedClientId, notes)
                         assignTargetProgram = null
                     }
-                ) { Text("Assign") }
+                ) { Text(lt("Assign")) }
             },
             dismissButton = {
-                TextButton(onClick = { assignTargetProgram = null }) { Text("Cancel") }
+                TextButton(onClick = { assignTargetProgram = null }) { Text(lt("Cancel")) }
             }
         )
     }
@@ -591,16 +593,16 @@ fun ProgramBuilderDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New Workout Program") },
+        title = { Text(lt("New Workout Program")) },
         text = {
             Column(modifier = Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Program Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("Description") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(lt("Program Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text(lt("Description")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = goal, onValueChange = { goal = it }, label = { Text("Goal") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = weeks, onValueChange = { weeks = it.filter(Char::isDigit) }, label = { Text("Weeks") }, singleLine = true, modifier = Modifier.width(90.dp))
+                    OutlinedTextField(value = goal, onValueChange = { goal = it }, label = { Text(lt("Goal")) }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = weeks, onValueChange = { weeks = it.filter(Char::isDigit) }, label = { Text(lt("Weeks")) }, singleLine = true, modifier = Modifier.width(90.dp))
                 }
-                OutlinedTextField(value = dayTitle, onValueChange = { dayTitle = it }, label = { Text("Day 1 Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = dayTitle, onValueChange = { dayTitle = it }, label = { Text(lt("Day 1 Title")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Pick Exercises (${pickedSlugs.size} selected)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 LazyColumn(modifier = Modifier.height(160.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     items(filtered, key = { it.slug }) { ex ->
@@ -673,8 +675,8 @@ fun ProgramBuilderDialog(
                         )
                     )
                 }
-            ) { Text("Save Program") }
+            ) { Text(lt("Save Program")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(lt("Cancel")) } }
     )
 }

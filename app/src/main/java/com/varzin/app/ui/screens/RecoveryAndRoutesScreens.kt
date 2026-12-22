@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -80,7 +82,7 @@ fun RecoveryScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircleBackBtn(onClick = onBack)
-                Text("Recovery", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                Text(lt("Recovery"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
             }
         }
 
@@ -90,7 +92,7 @@ fun RecoveryScreen(
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Column(modifier = Modifier.weight(1.3f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("HEAT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lt("HEAT"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text("$heatMin", style = MaterialTheme.typography.displaySmall)
                                 Text(" min", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -101,10 +103,10 @@ fun RecoveryScreen(
                                 trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape)
                             )
-                            Text("of 60 min this week", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lt("of 60 min this week"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("COLD", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lt("COLD"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text("$coldMin", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                                 Text(" min", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -115,7 +117,7 @@ fun RecoveryScreen(
                                 trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape)
                             )
-                            Text("of 11 min this week", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lt("of 11 min this week"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
 
@@ -134,7 +136,7 @@ fun RecoveryScreen(
 
         // LOG 2x2 Cards (Photo 22)
         item {
-            Text("LOG", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+            Text(lt("LOG"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -164,8 +166,8 @@ fun RecoveryScreen(
                             }
                         }
                         Column {
-                            Text("Mobility and stretching", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text("Open the stretches in the library", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(lt("Mobility and stretching"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(lt("Open the stretches in the library"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -174,10 +176,10 @@ fun RecoveryScreen(
         }
 
         // LATEST logs
-        item { Text("LATEST", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp) }
+        item { Text(lt("LATEST"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp) }
         if (state.recoveryLogs.isEmpty()) {
             item {
-                Text("No recovery sessions logged yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(lt("No recovery sessions logged yet."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             items(state.recoveryLogs, key = { it.id }) { log ->
@@ -298,7 +300,7 @@ private fun ThermalRecoverySheet(
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Icon(Icons.Rounded.Info, contentDescription = null, tint = AmberWarm, modifier = Modifier.size(16.dp))
-                            Text("Before you start", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(lt("Before you start"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
                         Text(
                             "Drink water, get out if you feel dizzy and never push extreme temperatures alone. If you have a heart or blood pressure condition, ask your doctor first.",
@@ -307,7 +309,7 @@ private fun ThermalRecoverySheet(
                         )
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             Text(
-                                "Got it",
+                                lt("Got it"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.clickable { showSafety = false }.padding(4.dp)
@@ -319,7 +321,7 @@ private fun ThermalRecoverySheet(
 
             if (timerRunning) {
                 Column(modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("ACTIVE SESSION", style = MaterialTheme.typography.labelSmall, color = PeachAccent)
+                    Text(lt("ACTIVE SESSION"), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
                     Text(formatClock(remainingSec.toLong()), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
                     GymPillButton(text = "Finish & Save", onClick = {
                         timerRunning = false
@@ -372,7 +374,7 @@ private fun ThermalRecoverySheet(
                 OutlinedTextField(
                     value = feeling,
                     onValueChange = { feeling = it },
-                    placeholder = { Text("How did it feel? (optional)") },
+                    placeholder = { Text(lt("How did it feel? (optional)")) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -385,7 +387,7 @@ private fun ThermalRecoverySheet(
                 )
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text(
-                        "Log without the timer",
+                        lt("Log without the timer"),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.clickable {
@@ -513,8 +515,8 @@ private fun BreathingBottomSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Breathing", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                Text("Guided, to slow everything down", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(lt("Breathing"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
+                Text(lt("Guided, to slow everything down"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             // Mode switcher (Photo 24)
@@ -623,7 +625,7 @@ fun RoutesScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircleBackBtn(onClick = onBack)
-                    Text("Routes", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                    Text(lt("Routes"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                     BetaBadge()
                 }
                 CircleIconBtn(
@@ -639,7 +641,7 @@ fun RoutesScreen(
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(
-                            "Import a run, ride or hike from Strava, Garmin, Komoot or your watch (GPX or FIT) and it shows up here with its map, splits and bests.",
+                            lt("Import a run, ride or hike from Strava, Garmin, Komoot or your watch (GPX or FIT) and it shows up here with its map, splits and bests."),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

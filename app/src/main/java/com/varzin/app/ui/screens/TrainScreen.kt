@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -159,7 +161,7 @@ fun TrainScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Tap muscles to target", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(lt("Tap muscles to target"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 if (selectedMuscles.isNotEmpty()) {
                                     SmallPillButton(text = "Clear", onClick = { selectedMuscles = emptySet() })
                                 }
@@ -223,9 +225,9 @@ fun TrainScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Deload / Light Session", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(lt("Deload / Light Session"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text(
-                                    "Reduces target weights to 70% for recovery",
+                                    lt("Reduces target weights to 70% for recovery"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -286,9 +288,9 @@ fun TrainScreen(
                     item {
                         GymCard(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Text("No routines yet", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                Text(lt("No routines yet"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                                 Text(
-                                    "Create reusable templates with your favourite splits and scheduled days.",
+                                    lt("Create reusable templates with your favourite splits and scheduled days."),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -404,7 +406,7 @@ private fun CreateRoutineDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New Routine") },
+        title = { Text(lt("New Routine")) },
         text = {
             Column(
                 modifier = Modifier
@@ -415,18 +417,18 @@ private fun CreateRoutineDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Routine Name") },
+                    label = { Text(lt("Routine Name")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Notes (optional)") },
+                    label = { Text(lt("Notes (optional)")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("Schedule Days", style = MaterialTheme.typography.labelMedium)
+                Text(lt("Schedule Days"), style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("M", "T", "W", "T", "F", "S", "S").forEachIndexed { i, lbl ->
                         val d = i + 1
@@ -480,10 +482,10 @@ private fun CreateRoutineDialog(
                         )
                     )
                 }
-            ) { Text("Save") }
+            ) { Text(lt("Save")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(lt("Cancel")) }
         }
     )
 }

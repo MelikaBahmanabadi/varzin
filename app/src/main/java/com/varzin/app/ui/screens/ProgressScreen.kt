@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -176,7 +178,7 @@ fun ProgressScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Progress", style = MaterialTheme.typography.displaySmall)
+                Text(lt("Progress"), style = MaterialTheme.typography.displaySmall)
                 SmallPillButton(
                     text = "Share",
                     icon = Icons.Rounded.IosShare,
@@ -198,12 +200,12 @@ fun ProgressScreen(
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
-                            text = "Fill these in and the rest of the page fills itself",
+                            text = lt("Fill these in and the rest of the page fills itself"),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Every number here comes from what you log. Nothing is sent anywhere.",
+                            text = lt("Every number here comes from what you log. Nothing is sent anywhere."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -223,7 +225,7 @@ fun ProgressScreen(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 GymCard(modifier = Modifier.weight(1f)) {
                     Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("VOLUME · 30D", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(lt("VOLUME · 30D"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(
                                 text = if (volume30dTonnes == 0.0) "0" else String.format(Locale.ROOT, "%.1f", volume30dTonnes),
@@ -235,7 +237,7 @@ fun ProgressScreen(
                 }
                 GymCard(modifier = Modifier.weight(1f), onClick = { showWeightDialog = true }) {
                     Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("WEIGHT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(lt("WEIGHT"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             text = latestWeightKg?.let { formatWeight(it, unit) } ?: "—",
                             style = MaterialTheme.typography.displaySmall
@@ -259,7 +261,7 @@ fun ProgressScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("CONSISTENCY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                        Text(lt("CONSISTENCY"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Box(Modifier.size(9.dp).clip(CircleShape).background(Color(0xFFB06635)))
                             Box(Modifier.size(9.dp).clip(CircleShape).background(Color(0xFFDE8E35)))
@@ -389,7 +391,7 @@ fun ProgressScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("MUSCLE MAP", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                        Text(lt("MUSCLE MAP"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
                         SmallPillButton(
                             text = if (mapMode == MuscleMapMode.RECOVERY) "Adjust" else "Goals",
                             icon = if (mapMode == MuscleMapMode.RECOVERY) Icons.Rounded.Tune else Icons.Rounded.TrackChanges,
@@ -521,13 +523,13 @@ fun ProgressScreen(
         // Logged Sessions / History Section
         if (completed.isNotEmpty() || showHistoryList) {
             item {
-                Text("RECENT SESSIONS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                Text(lt("RECENT SESSIONS"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
             }
             if (completed.isEmpty()) {
                 item {
                     GymCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            "No workouts logged yet. Tap the play button below to start.",
+                            lt("No workouts logged yet. Tap the play button below to start."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(16.dp)
@@ -579,9 +581,9 @@ fun ProgressScreen(
                         onLogBodyMetric(displayToKg(v, unit), null, null, null, null, null, null, "")
                         showWeightDialog = false
                     }
-                }) { Text("Save") }
+                }) { Text(lt("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showWeightDialog = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showWeightDialog = false }) { Text(lt("Cancel")) } }
         )
     }
 
@@ -591,21 +593,21 @@ fun ProgressScreen(
         var arm by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showMeasureDialog = false },
-            title = { Text("Body Measurements") },
+            title = { Text(lt("Body Measurements")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = bf, onValueChange = { bf = it }, label = { Text("Body Fat %") }, singleLine = true)
-                    OutlinedTextField(value = waist, onValueChange = { waist = it }, label = { Text("Waist (cm)") }, singleLine = true)
-                    OutlinedTextField(value = arm, onValueChange = { arm = it }, label = { Text("Arm (cm)") }, singleLine = true)
+                    OutlinedTextField(value = bf, onValueChange = { bf = it }, label = { Text(lt("Body Fat %")) }, singleLine = true)
+                    OutlinedTextField(value = waist, onValueChange = { waist = it }, label = { Text(lt("Waist (cm)")) }, singleLine = true)
+                    OutlinedTextField(value = arm, onValueChange = { arm = it }, label = { Text(lt("Arm (cm)")) }, singleLine = true)
                 }
             },
             confirmButton = {
                 Button(onClick = {
                     onLogBodyMetric(null, bf.toDoubleOrNull(), waist.toDoubleOrNull(), arm.toDoubleOrNull(), null, null, null, "Measurements")
                     showMeasureDialog = false
-                }) { Text("Save") }
+                }) { Text(lt("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showMeasureDialog = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showMeasureDialog = false }) { Text(lt("Cancel")) } }
         )
     }
 
@@ -613,7 +615,7 @@ fun ProgressScreen(
         var goal by remember { mutableIntStateOf(state.prefs.weeklyGoal) }
         AlertDialog(
             onDismissRequest = { showGoalDialog = false },
-            title = { Text("Weekly Training Goal") },
+            title = { Text(lt("Weekly Training Goal")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("$goal workouts per week", style = MaterialTheme.typography.titleMedium)
@@ -621,9 +623,9 @@ fun ProgressScreen(
                 }
             },
             confirmButton = {
-                Button(onClick = { onSetWeeklyGoal(goal); showGoalDialog = false }) { Text("Save") }
+                Button(onClick = { onSetWeeklyGoal(goal); showGoalDialog = false }) { Text(lt("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showGoalDialog = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showGoalDialog = false }) { Text(lt("Cancel")) } }
         )
     }
 }

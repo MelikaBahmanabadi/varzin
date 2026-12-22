@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -92,7 +94,7 @@ fun LibraryScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Exercises", style = MaterialTheme.typography.displaySmall)
+                    Text(lt("Exercises"), style = MaterialTheme.typography.displaySmall)
                     Text(
                         "${state.exercises.size} exercises in your library",
                         style = MaterialTheme.typography.bodyMedium,
@@ -120,7 +122,7 @@ fun LibraryScreen(
                 TextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("Search exercises", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    placeholder = { Text(lt("Search exercises"), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
@@ -180,10 +182,10 @@ fun LibraryScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(Icons.Rounded.SearchOff, contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("No exercises match", style = MaterialTheme.typography.titleMedium)
+                        Text(lt("No exercises match"), style = MaterialTheme.typography.titleMedium)
                         TextButton(onClick = {
                             query = ""; selectedMuscle = null; selectedEquipment = null; onlyFavorites = false
-                        }) { Text("Reset filters") }
+                        }) { Text(lt("Reset filters")) }
                     }
                 }
             }
@@ -268,7 +270,7 @@ fun LibraryScreen(
     if (showFiltersSheet) {
         AlertDialog(
             onDismissRequest = { showFiltersSheet = false },
-            title = { Text("Filter by equipment") },
+            title = { Text(lt("Filter by equipment")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -284,7 +286,7 @@ fun LibraryScreen(
                 }
             },
             confirmButton = {
-                Button(onClick = { showFiltersSheet = false }) { Text("Done") }
+                Button(onClick = { showFiltersSheet = false }) { Text(lt("Done")) }
             }
         )
     }
@@ -502,12 +504,12 @@ fun ExerciseDetailScreen(
                 Text(exercise.name, style = MaterialTheme.typography.displaySmall)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("PRIMARY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(lt("PRIMARY"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
                         Text(exercise.primaryMuscle.label, style = MaterialTheme.typography.titleMedium)
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("SECONDARY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(lt("SECONDARY"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
                         Text(
                             exercise.secondaryMuscles.joinToString(", ") { it.label }.ifBlank { "None" },
@@ -517,7 +519,7 @@ fun ExerciseDetailScreen(
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("EQUIPMENT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(lt("EQUIPMENT"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
                         Text(exercise.equipment.label, style = MaterialTheme.typography.titleMedium)
                     }
@@ -536,7 +538,7 @@ fun ExerciseDetailScreen(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(Icons.Rounded.PlaylistAdd, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Column {
-                            Text("Add to routine", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(lt("Add to routine"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             val routineMatches = state.routines.count {
                                 it.exerciseSlugsCsv.split(",").contains(exercise.slug)
                             }
@@ -567,7 +569,7 @@ fun ExerciseDetailScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Icon(Icons.Rounded.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                            Text("Settings for this exercise", style = MaterialTheme.typography.titleMedium)
+                            Text(lt("Settings for this exercise"), style = MaterialTheme.typography.titleMedium)
                         }
                         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -578,7 +580,7 @@ fun ExerciseDetailScreen(
                             modifier = Modifier.weight(1f)
                         ) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("REST TIMER", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(lt("REST TIMER"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(
                                     "${config.restSeconds / 60}:${(config.restSeconds % 60).toString().padStart(2, '0')}",
                                     style = MaterialTheme.typography.titleMedium,
@@ -592,7 +594,7 @@ fun ExerciseDetailScreen(
                             modifier = Modifier.weight(1f)
                         ) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("LOG BY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(lt("LOG BY"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(if (config.logByTime) "Time" else "Reps & Weight", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             }
                         }
@@ -609,7 +611,7 @@ fun ExerciseDetailScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("How to", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(lt("How to"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Icon(
                         if (howToExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                         contentDescription = null,
@@ -644,10 +646,10 @@ fun ExerciseDetailScreen(
         // History (Photo 9)
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("History", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(lt("History"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 if (historyEntries.isEmpty()) {
                     Text(
-                        "No sessions logged yet. Train this exercise to build history.",
+                        lt("No sessions logged yet. Train this exercise to build history."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -678,7 +680,7 @@ fun ExerciseDetailScreen(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
                         Icon(Icons.Rounded.StickyNote2, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Column {
-                            Text("Notes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(lt("Notes"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(
                                 config.notes.ifBlank { "No notes on this exercise yet." },
                                 style = MaterialTheme.typography.bodyMedium,
@@ -694,7 +696,7 @@ fun ExerciseDetailScreen(
         // Stopwatch Card (Photo 9)
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Stopwatch", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(lt("Stopwatch"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
@@ -739,7 +741,7 @@ fun ExerciseDetailScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Similar", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(lt("Similar"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Icon(
                         if (similarExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                         contentDescription = null,
@@ -772,7 +774,7 @@ fun ExerciseDetailScreen(
     if (showRoutinePicker) {
         AlertDialog(
             onDismissRequest = { showRoutinePicker = false },
-            title = { Text("Add to routine") },
+            title = { Text(lt("Add to routine")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     state.routines.forEach { r ->
@@ -789,7 +791,7 @@ fun ExerciseDetailScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showRoutinePicker = false }) { Text("Close") } }
+            confirmButton = { TextButton(onClick = { showRoutinePicker = false }) { Text(lt("Close")) } }
         )
     }
 
@@ -798,13 +800,13 @@ fun ExerciseDetailScreen(
         var byTime by remember { mutableStateOf(config.logByTime) }
         AlertDialog(
             onDismissRequest = { showSettingsDialog = false },
-            title = { Text("Exercise settings") },
+            title = { Text(lt("Exercise settings")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Rest timer: ${rest}s", style = MaterialTheme.typography.titleMedium)
                     Slider(value = rest.toFloat(), onValueChange = { rest = ((it.toInt() / 15) * 15).coerceAtLeast(30) }, valueRange = 30f..240f)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Log by Time instead of Reps", style = MaterialTheme.typography.bodyMedium)
+                        Text(lt("Log by Time instead of Reps"), style = MaterialTheme.typography.bodyMedium)
                         Switch(checked = byTime, onCheckedChange = { byTime = it })
                     }
                 }
@@ -813,9 +815,9 @@ fun ExerciseDetailScreen(
                 Button(onClick = {
                     onSaveConfig(exercise.slug, rest, byTime, config.notes)
                     showSettingsDialog = false
-                }) { Text("Save") }
+                }) { Text(lt("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showSettingsDialog = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showSettingsDialog = false }) { Text(lt("Cancel")) } }
         )
     }
 
@@ -823,17 +825,17 @@ fun ExerciseDetailScreen(
         var note by remember { mutableStateOf(config.notes) }
         AlertDialog(
             onDismissRequest = { showNoteDialog = false },
-            title = { Text("Exercise notes") },
+            title = { Text(lt("Exercise notes")) },
             text = {
-                OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Cues, seat height, grip width...") }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text(lt("Cues, seat height, grip width...")) }, minLines = 3, modifier = Modifier.fillMaxWidth())
             },
             confirmButton = {
                 Button(onClick = {
                     onSaveConfig(exercise.slug, config.restSeconds, config.logByTime, note.trim())
                     showNoteDialog = false
-                }) { Text("Save") }
+                }) { Text(lt("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showNoteDialog = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showNoteDialog = false }) { Text(lt("Cancel")) } }
         )
     }
 }
@@ -850,28 +852,28 @@ private fun CreateCustomExerciseDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Custom exercise") },
+        title = { Text(lt("Custom exercise")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Exercise name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Text("Primary muscle", style = MaterialTheme.typography.labelMedium)
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(lt("Exercise name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Text(lt("Primary muscle"), style = MaterialTheme.typography.labelMedium)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(MuscleGroup.entries) { m ->
                         FilterChip(selected = muscle == m, onClick = { muscle = m }, label = { Text(m.label) })
                     }
                 }
-                Text("Equipment", style = MaterialTheme.typography.labelMedium)
+                Text(lt("Equipment"), style = MaterialTheme.typography.labelMedium)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(Equipment.entries) { eq ->
                         FilterChip(selected = equipment == eq, onClick = { equipment = eq }, label = { Text(eq.label) })
                     }
                 }
-                OutlinedTextField(value = instructions, onValueChange = { instructions = it }, label = { Text("How-to notes (optional)") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = instructions, onValueChange = { instructions = it }, label = { Text(lt("How-to notes (optional)")) }, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
-            Button(enabled = name.isNotBlank(), onClick = { onCreate(name.trim(), muscle, equipment, Difficulty.INTERMEDIATE, instructions.trim()) }) { Text("Create") }
+            Button(enabled = name.isNotBlank(), onClick = { onCreate(name.trim(), muscle, equipment, Difficulty.INTERMEDIATE, instructions.trim()) }) { Text(lt("Create")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(lt("Cancel")) } }
     )
 }

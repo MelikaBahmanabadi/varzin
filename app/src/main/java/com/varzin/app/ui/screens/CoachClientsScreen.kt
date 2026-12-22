@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.lt
+
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -210,7 +212,7 @@ fun CoachClientDetailScreen(
                 FilledTonalButton(onClick = { showEditClient = true }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
                     Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Edit Profile")
+                    Text(lt("Edit Profile"))
                 }
             }
         }
@@ -245,7 +247,7 @@ fun CoachClientDetailScreen(
                                 onClick = { onDeleteAvatar(clientId) },
                                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                             ) {
-                                Text("Remove")
+                                Text(lt("Remove"))
                             }
                         }
                     }
@@ -260,12 +262,12 @@ fun CoachClientDetailScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("Assigned Programs (${clientAssignments.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            TextButton(onClick = { showAssignDialog = true }) { Text("+ Assign") }
-                            TextButton(onClick = { showScheduleDialog = true }) { Text("+ Schedule") }
+                            TextButton(onClick = { showAssignDialog = true }) { Text(lt("+ Assign")) }
+                            TextButton(onClick = { showScheduleDialog = true }) { Text(lt("+ Schedule")) }
                         }
                     }
                     if (clientAssignments.isEmpty()) {
-                        Text("No programs assigned yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(lt("No programs assigned yet."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         clientAssignments.forEach { asgn ->
                             val prog = state.programs.firstOrNull { it.id == asgn.programId }
@@ -300,10 +302,10 @@ fun CoachClientDetailScreen(
             GymCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Measurements & Progress", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(lt("Measurements & Progress"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Row {
-                            TextButton(onClick = { showMeasureDialog = true }) { Text("+ Metric") }
-                            TextButton(onClick = { progressPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("+ Photo") }
+                            TextButton(onClick = { showMeasureDialog = true }) { Text(lt("+ Metric")) }
+                            TextButton(onClick = { progressPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(lt("+ Photo")) }
                         }
                     }
                     clientMetrics.take(5).forEach { m ->
@@ -343,10 +345,10 @@ fun CoachClientDetailScreen(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("Coach Notes (${clientNotes.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        TextButton(onClick = { showNoteDialog = true }) { Text("+ Add Note") }
+                        TextButton(onClick = { showNoteDialog = true }) { Text(lt("+ Add Note")) }
                     }
                     if (clientNotes.isEmpty()) {
-                        Text("Record technique cues, feedback, or check-in notes offline.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(lt("Record technique cues, feedback, or check-in notes offline."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         clientNotes.forEach { n ->
                             Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
@@ -388,14 +390,14 @@ fun CoachClientDetailScreen(
         var pinned by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { showNoteDialog = false },
-            title = { Text("Add Coach Note") },
+            title = { Text(lt("Add Coach Note")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text("Note Content") }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(lt("Title")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text(lt("Note Content")) }, minLines = 3, modifier = Modifier.fillMaxWidth())
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = pinned, onCheckedChange = { pinned = it })
-                        Text("Pin for athlete dashboard")
+                        Text(lt("Pin for athlete dashboard"))
                     }
                 }
             },
@@ -403,9 +405,9 @@ fun CoachClientDetailScreen(
                 Button(enabled = content.isNotBlank(), onClick = {
                     onSaveNote(CoachNote(id = "", coachId = coachId, clientId = clientId, title = title.trim(), content = content.trim(), pinned = pinned))
                     showNoteDialog = false
-                }) { Text("Save") }
+                }) { Text(lt("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showNoteDialog = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showNoteDialog = false }) { Text(lt("Cancel")) } }
         )
     }
 
@@ -414,7 +416,7 @@ fun CoachClientDetailScreen(
         var notes by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showAssignDialog = false },
-            title = { Text("Assign Program") },
+            title = { Text(lt("Assign Program")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     state.programs.forEach { p ->
@@ -423,16 +425,16 @@ fun CoachClientDetailScreen(
                             Text(p.name)
                         }
                     }
-                    OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(lt("Notes")) }, modifier = Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
                 Button(enabled = selectedProgId.isNotBlank(), onClick = {
                     onAssignProgram(selectedProgId, clientId, notes)
                     showAssignDialog = false
-                }) { Text("Assign") }
+                }) { Text(lt("Assign")) }
             },
-            dismissButton = { TextButton(onClick = { showAssignDialog = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showAssignDialog = false }) { Text(lt("Cancel")) } }
         )
     }
 
@@ -443,22 +445,22 @@ fun CoachClientDetailScreen(
         var notes by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showMeasureDialog = false },
-            title = { Text("Log Client Measurement") },
+            title = { Text(lt("Log Client Measurement")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = weight, onValueChange = { weight = it }, label = { Text("Weight (kg)") }, singleLine = true)
-                    OutlinedTextField(value = bf, onValueChange = { bf = it }, label = { Text("Body Fat (%)") }, singleLine = true)
-                    OutlinedTextField(value = waist, onValueChange = { waist = it }, label = { Text("Waist (cm)") }, singleLine = true)
-                    OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
+                    OutlinedTextField(value = weight, onValueChange = { weight = it }, label = { Text(lt("Weight (kg)")) }, singleLine = true)
+                    OutlinedTextField(value = bf, onValueChange = { bf = it }, label = { Text(lt("Body Fat (%)")) }, singleLine = true)
+                    OutlinedTextField(value = waist, onValueChange = { waist = it }, label = { Text(lt("Waist (cm)")) }, singleLine = true)
+                    OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(lt("Notes")) })
                 }
             },
             confirmButton = {
                 Button(onClick = {
                     onLogMeasurement(clientId, weight.toDoubleOrNull(), bf.toDoubleOrNull(), waist.toDoubleOrNull(), notes)
                     showMeasureDialog = false
-                }) { Text("Save") }
+                }) { Text(lt("Save")) }
             },
-            dismissButton = { TextButton(onClick = { showMeasureDialog = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showMeasureDialog = false }) { Text(lt("Cancel")) } }
         )
     }
 
@@ -466,17 +468,17 @@ fun CoachClientDetailScreen(
         var title by remember { mutableStateOf("${client.displayName} Check-In Session") }
         AlertDialog(
             onDismissRequest = { showScheduleDialog = false },
-            title = { Text("Schedule Session") },
+            title = { Text(lt("Schedule Session")) },
             text = {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Session Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(lt("Session Title")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             },
             confirmButton = {
                 Button(enabled = title.isNotBlank(), onClick = {
                     onScheduleSession(clientId, title.trim(), listOf("squat", "barbell-bench-press", "barbell-bent-over-row"), System.currentTimeMillis() + 86400000L)
                     showScheduleDialog = false
-                }) { Text("Schedule Tomorrow") }
+                }) { Text(lt("Schedule Tomorrow")) }
             },
-            dismissButton = { TextButton(onClick = { showScheduleDialog = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showScheduleDialog = false }) { Text(lt("Cancel")) } }
         )
     }
 }
@@ -500,12 +502,12 @@ fun ClientEditorDialog(
         title = { Text(if (initial == null) "Add Client" else "Edit Client") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email / Contact") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = goal, onValueChange = { goal = it }, label = { Text("Goal") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(lt("Full Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text(lt("Email / Contact")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = goal, onValueChange = { goal = it }, label = { Text(lt("Goal")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = weight, onValueChange = { weight = it }, label = { Text("Weight kg") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(value = height, onValueChange = { height = it }, label = { Text("Height cm") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = weight, onValueChange = { weight = it }, label = { Text(lt("Weight kg")) }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = height, onValueChange = { height = it }, label = { Text(lt("Height cm")) }, singleLine = true, modifier = Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ClientStatus.entries.forEach { st ->
@@ -526,8 +528,8 @@ fun ClientEditorDialog(
                         status = status
                     )
                 )
-            }) { Text("Save") }
+            }) { Text(lt("Save")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(lt("Cancel")) } }
     )
 }

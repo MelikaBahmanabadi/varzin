@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.varzin.app.data.local.RoutineEntity
 import com.varzin.app.data.local.WorkoutSessionFull
 import com.varzin.app.data.repository.GymRepository
+import com.varzin.app.ui.i18n.lt
 import com.varzin.app.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -282,7 +283,7 @@ fun CircleIconBtn(
 fun CircleBackBtn(onClick: () -> Unit, modifier: Modifier = Modifier) {
     CircleIconBtn(
         icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-        contentDescription = "Back",
+        contentDescription = lt("Back"),
         onClick = onClick,
         modifier = modifier
     )
@@ -301,7 +302,7 @@ fun BetaBadge(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Icon(Icons.Rounded.Science, contentDescription = null, tint = BetaPurpleText, modifier = Modifier.size(11.dp))
-            Text("BETA", fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, color = BetaPurpleText, letterSpacing = 0.6.sp)
+            Text(lt("BETA"), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, color = BetaPurpleText, letterSpacing = 0.6.sp)
         }
     }
 }
@@ -344,14 +345,14 @@ fun FloatingPillNavBar(
                 NavIconSlot(
                     selected = selectedIndex == 0,
                     icon = Icons.Rounded.Home,
-                    contentDescription = "Home",
+                    contentDescription = lt("Home"),
                     testTag = "nav_home",
                     onClick = { onSelectTab(0) }
                 )
                 NavIconSlot(
                     selected = selectedIndex == 1,
                     icon = Icons.Rounded.ShowChart,
-                    contentDescription = "Progress",
+                    contentDescription = lt("Progress"),
                     testTag = "nav_progress",
                     onClick = { onSelectTab(1) }
                 )
@@ -370,7 +371,7 @@ fun FloatingPillNavBar(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = "Start workout",
+                            contentDescription = lt("Start workout"),
                             tint = Color(0xFF0E0E0E),
                             modifier = Modifier.size(30.dp)
                         )
@@ -380,14 +381,14 @@ fun FloatingPillNavBar(
                 NavIconSlot(
                     selected = selectedIndex == 2,
                     icon = Icons.Rounded.FitnessCenter,
-                    contentDescription = "Exercises",
+                    contentDescription = lt("Exercises"),
                     testTag = "nav_exercises",
                     onClick = { onSelectTab(2) }
                 )
                 NavIconSlot(
                     selected = selectedIndex == 3,
                     icon = Icons.Rounded.AccountCircle,
-                    contentDescription = "Profile",
+                    contentDescription = lt("Profile"),
                     testTag = "nav_profile",
                     onClick = { onSelectTab(3) }
                 )
@@ -430,14 +431,14 @@ fun CoachFloatingPillNavBar(
                 NavIconSlot(
                     selected = selectedIndex == 0,
                     icon = Icons.Rounded.SpaceDashboard,
-                    contentDescription = "Dashboard",
+                    contentDescription = lt("Dashboard"),
                     testTag = "coach_nav_dashboard",
                     onClick = { onSelectTab(0) }
                 )
                 NavIconSlot(
                     selected = selectedIndex == 1,
                     icon = Icons.Rounded.Groups,
-                    contentDescription = "Clients",
+                    contentDescription = lt("Clients"),
                     testTag = "coach_nav_clients",
                     onClick = { onSelectTab(1) }
                 )
@@ -455,7 +456,7 @@ fun CoachFloatingPillNavBar(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Add,
-                            contentDescription = "New program",
+                            contentDescription = lt("New program"),
                             tint = Color(0xFF0E0E0E),
                             modifier = Modifier.size(30.dp)
                         )
@@ -465,14 +466,14 @@ fun CoachFloatingPillNavBar(
                 NavIconSlot(
                     selected = selectedIndex == 2,
                     icon = Icons.Rounded.Assignment,
-                    contentDescription = "Programs",
+                    contentDescription = lt("Programs"),
                     testTag = "coach_nav_programs",
                     onClick = { onSelectTab(2) }
                 )
                 NavIconSlot(
                     selected = selectedIndex == 3,
                     icon = Icons.Rounded.FitnessCenter,
-                    contentDescription = "Exercises",
+                    contentDescription = lt("Exercises"),
                     testTag = "coach_nav_library",
                     onClick = { onSelectTab(3) }
                 )
@@ -622,9 +623,19 @@ fun StartWorkoutModalSheet(
     onStartRoutine: (RoutineEntity) -> Unit,
     onStartFreestyle: () -> Unit
 ) {
-    val todayLabel = remember {
-        SimpleDateFormat("EEEE, MMM d", Locale.ENGLISH).format(Date())
+    val activeLang = LocalAppLanguage.current
+    val locale = remember(activeLang) {
+        when (activeLang) {
+            com.varzin.app.domain.science.AppLanguage.FA -> Locale("fa", "IR")
+            com.varzin.app.domain.science.AppLanguage.AR -> Locale("ar")
+            com.varzin.app.domain.science.AppLanguage.DE -> Locale.GERMAN
+            else -> Locale.ENGLISH
+        }
     }
+    val todayLabel = remember(locale) {
+        SimpleDateFormat("EEEE, MMM d", locale).format(Date())
+    }
+    val exercisesWord = tr4("exercises", "حرکت", "تمرين", "Übungen")
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -638,40 +649,40 @@ fun StartWorkoutModalSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Column {
-                Text("Start workout", style = MaterialTheme.typography.headlineMedium)
+                Text(lt("Start workout"), style = MaterialTheme.typography.headlineMedium)
                 Text(todayLabel, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Spacer(Modifier.height(4.dp))
-            Text("OR START FROM", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+            Text(lt("OR START FROM"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
 
             SheetOptionRow(
                 icon = Icons.Rounded.PlaylistAdd,
-                title = "Pick exercises",
+                title = lt("Pick exercises"),
                 onClick = onPickExercises,
                 testTag = "sheet_pick_exercises"
             )
             SheetOptionRow(
                 icon = Icons.Rounded.AccessibilityNew,
-                title = "Choose a focus",
+                title = lt("Choose a focus"),
                 onClick = onChooseFocus,
                 testTag = "sheet_choose_focus"
             )
             SheetOptionRow(
                 icon = Icons.Rounded.FlashOn,
-                title = "Quick freestyle session",
+                title = lt("Quick freestyle session"),
                 onClick = onStartFreestyle,
                 testTag = "sheet_freestyle"
             )
 
             if (routines.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
-                Text("YOUR ROUTINES", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                Text(lt("YOUR ROUTINES"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
                 routines.take(3).forEach { r ->
                     SheetOptionRow(
                         icon = Icons.Rounded.PlayArrow,
                         title = r.name,
-                        subtitle = "${r.exerciseSlugsCsv.split(",").count { it.isNotBlank() }} exercises",
+                        subtitle = "${r.exerciseSlugsCsv.split(",").count { it.isNotBlank() }} $exercisesWord",
                         onClick = { onStartRoutine(r) }
                     )
                 }

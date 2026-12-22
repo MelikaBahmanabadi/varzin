@@ -5,6 +5,19 @@ All notable changes to **Varzin** (Android + PWA) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.6] - 2026-12-22
+
+### Added
+- **Full 4-Language Localization (EN, FA, AR, DE) Across Android & PWA**:
+  - Added `pwa/js/i18n-dict.js` (`window.VarzinI18N`) translating all static headings, tabs, buttons, placeholders, aria labels, modals, badges, toasts, dynamic counters, and composite labels across English, Persian, Arabic, and German with reversible original caching.
+  - Added `AppStrings.kt` on Android covering 310+ screen labels, navigation tabs, FAB descriptions, workout completion dialogs, and `StartWorkoutModalSheet` across all 4 languages.
+  - Upgraded Android's `tr(en, fa)` helper to route Arabic and German lookups through `AppStrings` so Nutrition and Smart Coach screens translate completely in every language.
+
+### Fixed
+- **Arabic Mode Showing Persian Text (PWA)**: Fixed `isFa()` returning `true` for RTL Arabic in `pwa/js/app.js`, updated date formatting locales to match all 4 languages, and protected native language names in the language picker modal via `data-no-i18n`.
+- **Reverse-Lookup Case Collision (PWA)**: Preserved first-key priority in `LOW` reverse mapping so navigation `Back` (`بازگشت`/`رجوع`/`Zurück`) never collides with body-map `BACK` (`عقب`/`الخلف`/`HINTEN`).
+- Bumped PWA cache-busting to `?v=1.2.6` and Service Worker cache to `varzin-pwa-v12`.
+
 ## [1.2.5] - 2026-12-22
 
 ### Changed
