@@ -156,7 +156,7 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(appText.includes('function localDateStr'));
   assert.ok(appText.includes('SKIP_WAITING'));
   const swText = fs.readFileSync(path.resolve('pwa/sw.js'), 'utf8');
-  assert.ok(swText.includes('varzin-pwa-v10'));
+  assert.ok(swText.includes('varzin-pwa-v11'));
   assert.ok(swText.includes("cache: 'reload'"));
   assert.ok(swText.includes('ignoreSearch: true'));
   assert.ok(swText.includes('./fonts/vazirmatn.woff2'));
@@ -165,9 +165,14 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(swText.includes('SKIP_WAITING'));
   const htmlText = fs.readFileSync(path.resolve('pwa/index.html'), 'utf8');
   assert.ok(htmlText.includes('id="update-banner"'));
-  assert.ok(htmlText.includes('./styles.css?v=1.2.4'));
+  assert.ok(htmlText.includes('./styles.css?v=1.2.5'));
   const cssText = fs.readFileSync(path.resolve('pwa/styles.css'), 'utf8');
   assert.ok(cssText.includes('color: inherit;'));
+  assert.ok(cssText.includes('--peach: #A8EE2D;'));
+  const coachJs = fs.readFileSync(path.resolve('pwa/js/coach-ui.js'), 'utf8');
+  assert.ok(coachJs.includes('TRAINING_GOAL_OPTIONS'));
+  assert.ok(coachJs.includes('auth-toggle-goals'));
+  assert.equal(coachJs.includes('ورزشکار / کاربر'), false);
   assert.ok(appText.includes("case 'open-lang-menu'"));
   assert.ok(appText.includes("case 'select-lang'"));
   const artText = fs.readFileSync(path.resolve('pwa/js/art-and-svg.js'), 'utf8');

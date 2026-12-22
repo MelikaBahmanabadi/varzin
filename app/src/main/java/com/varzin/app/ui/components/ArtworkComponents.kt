@@ -56,8 +56,8 @@ fun BentoFolderHeaderRoutines(modifier: Modifier = Modifier) {
             size = Size(w * 0.56f, 32.dp.toPx()),
             cornerRadius = CornerRadius(8.dp.toPx(), 8.dp.toPx())
         )
-        drawLine(Color(0xFF6B4C3B), Offset(w * 0.30f, 10.dp.toPx()), Offset(w * 0.68f, 10.dp.toPx()), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-        drawLine(Color(0xFF6B4C3B), Offset(w * 0.30f, 17.dp.toPx()), Offset(w * 0.56f, 17.dp.toPx()), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(Color(0xFF1E3306), Offset(w * 0.30f, 10.dp.toPx()), Offset(w * 0.68f, 10.dp.toPx()), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(Color(0xFF1E3306), Offset(w * 0.30f, 17.dp.toPx()), Offset(w * 0.56f, 17.dp.toPx()), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
     }
 }
 
@@ -67,13 +67,13 @@ fun BentoFolderHeaderTools(modifier: Modifier = Modifier) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             drawRoundRect(
-                color = Color(0xFF5A4D45),
+                color = Color(0xFF3E4A39),
                 topLeft = Offset(w * 0.08f, 6.dp.toPx()),
                 size = Size(w * 0.36f, 24.dp.toPx()),
                 cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
             )
             drawRoundRect(
-                color = Color(0xFF69605A),
+                color = Color(0xFF4F594C),
                 topLeft = Offset(w * 0.56f, 6.dp.toPx()),
                 size = Size(w * 0.36f, 24.dp.toPx()),
                 cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
@@ -124,7 +124,7 @@ fun NutritionBannerArt(modifier: Modifier = Modifier) {
         drawCircle(color = SageFresh, radius = 14.dp.toPx(), center = Offset(w * 0.10f, 22.dp.toPx()))
         drawCircle(color = Color(0xFFF3E7C9), radius = 8.dp.toPx(), center = Offset(w * 0.11f, 21.dp.toPx()))
         // Protein tub
-        drawRoundRect(color = Color(0xFF5E5550), topLeft = Offset(w * 0.21f, 8.dp.toPx()), size = Size(24.dp.toPx(), 28.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx()))
+        drawRoundRect(color = Color(0xFF4A5349), topLeft = Offset(w * 0.21f, 8.dp.toPx()), size = Size(24.dp.toPx(), 28.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx()))
         // Water bottle
         drawRoundRect(color = WaterBlue, topLeft = Offset(w * 0.34f, 5.dp.toPx()), size = Size(18.dp.toPx(), 32.dp.toPx()), cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()))
         // Egg pan
@@ -199,7 +199,7 @@ fun ProteinShakerGraphic(fillFraction: Float, modifier: Modifier = Modifier) {
             val h = size.height
             // Spout lid
             drawRoundRect(
-                color = Color(0xFF4E4A47),
+                color = Color(0xFF3E453E),
                 topLeft = Offset(w * 0.18f, h * 0.04f),
                 size = Size(w * 0.64f, h * 0.16f),
                 cornerRadius = CornerRadius(7.dp.toPx(), 7.dp.toPx())
@@ -212,7 +212,7 @@ fun ProteinShakerGraphic(fillFraction: Float, modifier: Modifier = Modifier) {
                 lineTo(w * 0.26f, h * 0.96f)
                 close()
             }
-            drawPath(path, Color(0xFF393634))
+            drawPath(path, Color(0xFF2B312B))
             if (clamped > 0.01f) {
                 val fillTop = h * (0.96f - 0.70f * clamped)
                 val fillPath = Path().apply {

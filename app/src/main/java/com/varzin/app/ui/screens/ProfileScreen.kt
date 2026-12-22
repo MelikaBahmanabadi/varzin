@@ -120,7 +120,7 @@ fun ProfileScreen(
                         .height(170.dp)
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color(0xFF282624), Color(0xFF161514), MaterialTheme.colorScheme.background)
+                                listOf(Color(0xFF1A2911), Color(0xFF0E120C), MaterialTheme.colorScheme.background)
                             )
                         )
                 ) {

@@ -68,7 +68,7 @@ fun LanguageMenuButton(
             Icon(
                 imageVector = Icons.Rounded.Language,
                 contentDescription = tr4("Select language", "انتخاب زبان", "اختر اللغة", "Sprache wählen"),
-                tint = PeachAccent,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
             )
         }
@@ -87,7 +87,7 @@ fun LanguageMenuButton(
                             Text(
                                 text = lang.label,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selected) PeachAccent else MaterialTheme.colorScheme.onSurface
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = lang.code,
@@ -101,7 +101,7 @@ fun LanguageMenuButton(
                             Icon(
                                 imageVector = Icons.Rounded.Check,
                                 contentDescription = null,
-                                tint = PeachAccent,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }

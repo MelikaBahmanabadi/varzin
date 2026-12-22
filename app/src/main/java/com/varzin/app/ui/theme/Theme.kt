@@ -16,87 +16,87 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.varzin.app.R
 
-// Varzin Official Palette
-val PeachAccent = Color(0xFFD9A184)
-val PeachDeep = Color(0xFF9E4E27)
-val SageFresh = Color(0xFF8FA377)
-val SageLight = Color(0xFF3D7A52)
-val AmberWarm = Color(0xFFE0B15A)
-val CoralFatigued = Color(0xFFD95C4A)
-val BetaPurpleBg = Color(0xFF281F36)
-val BetaPurpleText = Color(0xFFBA96F0)
-val WaterBlue = Color(0xFF6BB5E8)
+// Varzin Official Palette (openGym Electric Lime & Obsidian Black)
+val PeachAccent = Color(0xFFA8EE2D)   // Electric Lime primary accent (dark mode)
+val PeachDeep = Color(0xFF3B7A00)     // Rich Athletic Green primary (light mode)
+val SageFresh = Color(0xFF8BE02E)     // Fresh Lime secondary accent
+val SageLight = Color(0xFF2E6B1E)     // Deep Forest Green (light mode secondary)
+val AmberWarm = Color(0xFFF59E0B)     // Challenge Amber accent
+val CoralFatigued = Color(0xFFEF4444) // Crisp Alert Red
+val BetaPurpleBg = Color(0xFF1F1C2E)
+val BetaPurpleText = Color(0xFFB79CFF)
+val WaterBlue = Color(0xFF38BDF8)
 
-// Dark Matte Obsidian Tokens (matches all 26 screenshots)
-val ObsidianBg = Color(0xFF0E0E0E)
-val ObsidianDot = Color(0xFF242424)
-val CardDark = Color(0xFF191919)
-val CardDarkElevated = Color(0xFF232323)
-val CardDarkBorder = Color(0xFF2A2A2A)
-val InkWhite = Color(0xFFF6F6F6)
-val InkMuted = Color(0xFF8E8E93)
+// Dark Obsidian Black Tokens (inspired by openGym)
+val ObsidianBg = Color(0xFF050505)
+val ObsidianDot = Color(0xFF171A16)
+val CardDark = Color(0xFF141514)
+val CardDarkElevated = Color(0xFF1D1F1D)
+val CardDarkBorder = Color(0xFF2A2D2A)
+val InkWhite = Color(0xFFF5F7F5)
+val InkMuted = Color(0xFF9AA39A)
 
-// Light Ivory Tokens
-val IvoryBg = Color(0xFFFAF7F3)
-val IvoryDot = Color(0xFFE3DDD5)
-val CardLight = Color(0xFFF0ECE6)
-val CardLightElevated = Color(0xFFE6E0D8)
-val CardLightBorder = Color(0xFFD6CEC4)
-val EspressoInk = Color(0xFF1A1713)
-val EspressoMuted = Color(0xFF6B6259)
+// Light Crisp Neutral Tokens
+val IvoryBg = Color(0xFFF4F6F3)
+val IvoryDot = Color(0xFFDCE1DA)
+val CardLight = Color(0xFFFFFFFF)
+val CardLightElevated = Color(0xFFEDF0EC)
+val CardLightBorder = Color(0xFFD4DAD2)
+val EspressoInk = Color(0xFF101410)
+val EspressoMuted = Color(0xFF566056)
 
 val LightColors = lightColorScheme(
     primary = PeachDeep,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFF6DFD3),
-    onPrimaryContainer = Color(0xFF471C06),
+    primaryContainer = Color(0xFFE0F7B5),
+    onPrimaryContainer = Color(0xFF173600),
     secondary = SageLight,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD6EBD9),
-    onSecondaryContainer = Color(0xFF10381F),
-    tertiary = Color(0xFF9A6A12),
+    secondaryContainer = Color(0xFFD7F2C8),
+    onSecondaryContainer = Color(0xFF12360A),
+    tertiary = Color(0xFFB45309),
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFF7E7C4),
-    onTertiaryContainer = Color(0xFF3D2800),
+    tertiaryContainer = Color(0xFFFEF0C7),
+    onTertiaryContainer = Color(0xFF3D2200),
     background = IvoryBg,
     onBackground = EspressoInk,
     surface = IvoryBg,
     onSurface = EspressoInk,
     surfaceVariant = CardLight,
     onSurfaceVariant = EspressoMuted,
-    surfaceContainerLow = Color(0xFFF5F1EB),
+    surfaceContainerLow = Color(0xFFF0F3EF),
     surfaceContainer = CardLight,
     surfaceContainerHigh = CardLightElevated,
     outline = CardLightBorder,
-    outlineVariant = Color(0xFFE2DCD3),
-    error = Color(0xFFB3261E),
+    outlineVariant = Color(0xFFE0E5DE),
+    error = Color(0xFFDC2626),
     onError = Color.White
 )
 
 val DarkColors = darkColorScheme(
     primary = PeachAccent,
-    onPrimary = ObsidianBg,
-    primaryContainer = Color(0xFF3A2920),
-    onPrimaryContainer = Color(0xFFFFDFD0),
+    onPrimary = Color(0xFF090D04),
+    primaryContainer = Color(0xFF1D2B0E),
+    onPrimaryContainer = Color(0xFFD9FB9A),
     secondary = SageFresh,
-    onSecondary = ObsidianBg,
-    secondaryContainer = Color(0xFF242E1F),
-    onSecondaryContainer = Color(0xFFD5E6C4),
+    onSecondary = Color(0xFF090D04),
+    secondaryContainer = Color(0xFF18260E),
+    onSecondaryContainer = Color(0xFFC9F27E),
     tertiary = AmberWarm,
-    onTertiary = ObsidianBg,
-    tertiaryContainer = Color(0xFF3A2D14),
-    onTertiaryContainer = Color(0xFFFFE4AF),
+    onTertiary = Color(0xFF090D04),
+    tertiaryContainer = Color(0xFF2E220D),
+    onTertiaryContainer = Color(0xFFFDE3A1),
     background = ObsidianBg,
     onBackground = InkWhite,
     surface = ObsidianBg,
     onSurface = InkWhite,
     surfaceVariant = CardDark,
     onSurfaceVariant = InkMuted,
-    surfaceContainerLow = Color(0xFF141414),
+    surfaceContainerLow = Color(0xFF0E0F0E),
     surfaceContainer = CardDark,
     surfaceContainerHigh = CardDarkElevated,
     outline = CardDarkBorder,
-    outlineVariant = Color(0xFF262626),
+    outlineVariant = Color(0xFF222522),
     error = CoralFatigued,
     onError = Color(0xFF2B0704)
 )

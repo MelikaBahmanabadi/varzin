@@ -162,6 +162,24 @@
   let authMode = 'login';
   let authRole = 'USER';
   let authError = '';
+  const authSelectedGoals = new Set();
+  let authGoalsOpen = false;
+  let authDraft = { name: '', username: '', password: '', extra: '', loginUser: '', loginPass: '' };
+
+  function captureAuthDraft() {
+    const rName = document.getElementById('auth-reg-name');
+    const rUser = document.getElementById('auth-reg-user');
+    const rPass = document.getElementById('auth-reg-pass');
+    const rExtra = document.getElementById('auth-reg-extra');
+    const lUser = document.getElementById('auth-login-user');
+    const lPass = document.getElementById('auth-login-pass');
+    if (rName) authDraft.name = rName.value;
+    if (rUser) authDraft.username = rUser.value;
+    if (rPass) authDraft.password = rPass.value;
+    if (rExtra) authDraft.extra = rExtra.value;
+    if (lUser) authDraft.loginUser = lUser.value;
+    if (lPass) authDraft.loginPass = lPass.value;
+  }
   let coachClientQuery = '';
   let currentTab = 'today';
   let navStack = []; // history of { tab, subRoute }
@@ -307,7 +325,7 @@
     html.setAttribute('lang', state.prefs.lang === 'FA' ? 'fa' : state.prefs.lang === 'AR' ? 'ar' : state.prefs.lang === 'DE' ? 'de' : 'en');
     document.body.classList.toggle('snow-on', !!state.prefs.snow);
     const metaTheme = document.getElementById('meta-theme-color');
-    if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0E0E0E' : '#FAF7F3');
+    if (metaTheme) metaTheme.setAttribute('content', isDark ? '#050505' : '#F4F6F3');
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
   }
 
@@ -536,6 +554,9 @@
         authMode,
         authRole,
         authError,
+        authSelectedGoals,
+        authGoalsOpen,
+        authDraft,
         accounts,
         meta,
         appState: state
@@ -654,7 +675,7 @@
       </div>
 
       ${state.activeSession ? `
-        <div class="card card-interactive row-between" style="border-color:var(--peach);background:rgba(217,161,132,0.12)" data-action="nav" data-route="session">
+        <div class="card card-interactive row-between" style="border-color:var(--peach);background:rgba(168,238,45,0.12)" data-action="nav" data-route="session">
           <div><span class="badge-pill warn">LIVE WORKOUT</span> <strong style="margin-inline-start:6px">${esc(state.activeSession.title)}</strong></div>
           <span class="pill-btn small peach-btn">${t('resume_workout')}</span>
         </div>
@@ -770,7 +791,7 @@
       </div>
 
       <!-- Smart Science Coach Bento -->
-      <div class="card card-interactive col-gap" data-action="nav" data-route="coach" style="border-color:rgba(217,161,132,0.45)">
+      <div class="card card-interactive col-gap" data-action="nav" data-route="coach" style="border-color:rgba(168,238,45,0.45)">
         <div class="row-between">
           <div class="row-gap">
             <span class="circle-icon-btn" style="color:var(--peach);pointer-events:none">${A.icon('brain')}</span>
@@ -1141,7 +1162,7 @@
         const dl = bestMatch(['deadlift']);
         const tot = sq + bp + dl;
         return `
-          <div class="card col-gap" style="border-color:rgba(217,161,132,0.4)">
+          <div class="card col-gap" style="border-color:rgba(168,238,45,0.4)">
             <div class="row-between">
               <span class="eyebrow" style="color:var(--peach)">${isFa() ? 'تخمین رکورد ۱RM سه حرکت اصلی' : 'BIG-3 ESTIMATED 1RM (EPLEY)'}</span>
               <span class="badge-pill good mono">${isFa() ? 'مجموع' : 'Total'}: ${formatWeight(tot)}</span>
@@ -2025,6 +2046,7 @@
       case 'select-lang': {
         const next = el.dataset.lang;
         if (['EN', 'FA', 'AR', 'DE'].includes(next)) {
+          captureAuthDraft();
           state.prefs.lang = next;
           saveState();
           closeModal();
@@ -2731,8 +2753,8 @@
       case 'del-gym-pass': state.gymPasses = []; saveState(); closeModal(); render(); break;
 
       // Auth & Local Roles
-      case 'auth-toggle-lang': state.prefs.lang = nextLangCode(state.prefs.lang); saveState(); render(); break;
-      case 'auth-toggle-theme': state.prefs.theme = effectiveIsDark() ? 'light' : 'dark'; saveState(); render(); break;
+      case 'auth-toggle-lang': captureAuthDraft(); state.prefs.lang = nextLangCode(state.prefs.lang); saveState(); render(); break;
+      case 'auth-toggle-theme': captureAuthDraft(); state.prefs.theme = effectiveIsDark() ? 'light' : 'dark'; saveState(); render(); break;
       case 'force-refresh-app': {
         toast(isFa() ? 'در حال دریافت آخرین نسخه...' : 'Refreshing app cache...');
         Promise.resolve()
@@ -2745,17 +2767,39 @@
           });
         break;
       }
-      case 'auth-mode': authMode = el.dataset.mode; authError = ''; render(); break;
-      case 'auth-role': authRole = el.dataset.role; authError = ''; render(); break;
+      case 'auth-mode': captureAuthDraft(); authMode = el.dataset.mode; authError = ''; authGoalsOpen = false; render(); break;
+      case 'auth-role': captureAuthDraft(); authRole = el.dataset.role; authError = ''; if (authRole === 'COACH') authGoalsOpen = false; render(); break;
+      case 'auth-toggle-goals': captureAuthDraft(); authGoalsOpen = !authGoalsOpen; render(); break;
+      case 'auth-toggle-goal-opt': {
+        captureAuthDraft();
+        const gid = el.dataset.goalId;
+        if (gid) {
+          if (authSelectedGoals.has(gid)) authSelectedGoals.delete(gid);
+          else authSelectedGoals.add(gid);
+        }
+        render();
+        break;
+      }
       case 'auth-submit-register': {
-        const displayName = document.getElementById('auth-reg-name')?.value || '';
-        const username = document.getElementById('auth-reg-user')?.value || '';
-        const password = document.getElementById('auth-reg-pass')?.value || '';
-        const extra = document.getElementById('auth-reg-extra')?.value || '';
+        captureAuthDraft();
+        const displayName = authDraft.name || '';
+        const username = authDraft.username || '';
+        const password = authDraft.password || '';
+        const lang = state.prefs.lang || 'EN';
+        const goalOpts = window.VarzinGoalOptions || [];
+        const selectedLabels = goalOpts
+          .filter((g) => authSelectedGoals.has(g.id))
+          .map((g) => (lang === 'FA' ? g.fa : lang === 'AR' ? g.ar : lang === 'DE' ? g.de : g.en));
+        const extra = authRole === 'COACH'
+          ? (authDraft.extra || '')
+          : selectedLabels.join(', ');
         Repo.registerAccount({ displayName, username, password, role: authRole, specialtyOrGoal: extra })
           .then(() => Repo.init())
           .then((snap) => {
             authError = '';
+            authGoalsOpen = false;
+            authSelectedGoals.clear();
+            authDraft = { name: '', username: '', password: '', extra: '', loginUser: '', loginPass: '' };
             applyRepoSnap(snap);
             state.prefs.displayName = activeAccount.displayName;
             state.prefs.username = activeAccount.username;

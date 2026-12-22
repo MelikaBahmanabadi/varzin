@@ -350,7 +350,7 @@ fun TodayScreen(
                 Canvas(modifier = Modifier.matchParentSize()) {
                     drawCircle(
                         brush = Brush.radialGradient(
-                            colors = listOf(Color(0xFF3E3028).copy(alpha = 0.72f), Color.Transparent),
+                            colors = listOf(Color(0xFF243B12).copy(alpha = 0.78f), Color.Transparent),
                             center = Offset(size.width * 0.20f, size.height * 0.55f),
                             radius = size.width * 0.52f
                         ),

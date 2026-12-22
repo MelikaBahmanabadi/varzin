@@ -9,31 +9,58 @@
       .replace(/"/g, '&quot;');
   }
 
+  function tr4(lang, en, fa, ar, de) {
+    if (lang === 'FA') return fa;
+    if (lang === 'AR') return ar;
+    if (lang === 'DE') return de;
+    return en;
+  }
+
+  const TRAINING_GOAL_OPTIONS = [
+    { id: 'fat_loss', en: 'Fat Loss', fa: 'چربی‌سوزی', ar: 'حرق الدهون', de: 'Fettabbau' },
+    { id: 'hypertrophy', en: 'Muscle Gain', fa: 'عضله‌سازی و حجم', ar: 'بناء العضلات', de: 'Muskelaufbau' },
+    { id: 'strength', en: 'Strength', fa: 'افزایش قدرت', ar: 'زيادة القوة', de: 'Kraftaufbau' },
+    { id: 'endurance', en: 'Endurance & Cardio', fa: 'استقامت و هوازی', ar: 'التحمل والكارديو', de: 'Ausdauer & Cardio' },
+    { id: 'mobility', en: 'Mobility & Flexibility', fa: 'انعطاف و موبیلیتی', ar: 'المرونة والحركة', de: 'Beweglichkeit' },
+    { id: 'recomp', en: 'Body Recomposition', fa: 'فرم‌دهی و ریکامپ', ar: 'إعادة تشكيل الجسم', de: 'Körperrekomposition' },
+    { id: 'fitness', en: 'General Fitness', fa: 'تناسب اندام عمومی', ar: 'اللياقة العامة', de: 'Allgemeine Fitness' },
+    { id: 'rehab', en: 'Rehab & Recovery', fa: 'بازتوانی و ریکاوری', ar: 'التأهيل والاستشفاء', de: 'Reha & Erholung' }
+  ];
+
+  function goalLabel(opt, lang) {
+    return tr4(lang, opt.en, opt.fa, opt.ar, opt.de);
+  }
+
+  root.VarzinGoalOptions = TRAINING_GOAL_OPTIONS;
+
   function renderAuthScreen(ctx) {
     const A = root.VarzinArt;
-    const Repo = root.VarzinRepo;
     const {
       authMode,
       authRole,
       authError,
+      authSelectedGoals,
+      authGoalsOpen,
+      authDraft,
       accounts,
-      meta,
       appState
     } = ctx;
+    const draft = authDraft || {};
     const lang = appState.prefs.lang || 'EN';
-    const fa = lang === 'FA' || lang === 'AR';
     const isDark = appState.prefs.theme === 'dark' ||
       (appState.prefs.theme === 'system' && (!window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches));
 
+    const selectedSet = authSelectedGoals instanceof Set ? authSelectedGoals : new Set(authSelectedGoals || []);
+    const selectedGoalObjs = TRAINING_GOAL_OPTIONS.filter((g) => selectedSet.has(g.id));
     const hasDemo = (accounts || []).some((a) => a.id.startsWith('acc_demo_'));
 
     return `
       <div class="auth-shell col-gap">
         <div class="row-between">
-          <span class="badge-pill good">${fa ? 'ذخیره‌سازی کاملاً آفلاین' : '100% LOCAL · NO CLOUD'}</span>
+          <span class="badge-pill good">${tr4(lang, '100% LOCAL · NO CLOUD', 'ذخیره‌سازی کاملاً آفلاین', 'تخزين محلي بالكامل', '100% LOKAL · OHNE CLOUD')}</span>
           <div class="row-gap">
-            <button type="button" class="circle-icon-btn lang-icon-btn" data-action="open-lang-menu" aria-label="${fa ? 'انتخاب زبان' : 'Select language'}" title="${esc(lang)}">${A.icon('globe')}</button>
-            <button type="button" class="pill-btn small" data-action="auth-toggle-theme">${isDark ? (fa ? 'روشن' : 'Light') : (fa ? 'تیره' : 'Dark')}</button>
+            <button type="button" class="circle-icon-btn lang-icon-btn" data-action="open-lang-menu" aria-label="${tr4(lang, 'Select language', 'انتخاب زبان', 'اختر اللغة', 'Sprache wählen')}" title="${esc(lang)}">${A.icon('globe')}</button>
+            <button type="button" class="circle-icon-btn theme-icon-btn" data-action="auth-toggle-theme" aria-label="${tr4(lang, isDark ? 'Switch to light mode' : 'Switch to dark mode', isDark ? 'تغییر به تم روشن' : 'تغییر به تم تیره', isDark ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن', isDark ? 'Helles Design' : 'Dunkles Design')}" title="${tr4(lang, isDark ? 'Light mode' : 'Dark mode', isDark ? 'تم روشن' : 'تم تیره', isDark ? 'وضع فاتح' : 'وضع داكن', isDark ? 'Hell' : 'Dunkel')}">${A.icon(isDark ? 'sun' : 'moon')}</button>
           </div>
         </div>
 
@@ -41,68 +68,109 @@
           <div class="row-gap">
             <img src="./icons/icon-192.png" alt="Varzin" class="auth-logo"/>
             <div>
-              <h1 class="h1" style="letter-spacing:-0.02em">VARZIN</h1>
-              <div class="muted">${fa ? 'پلتفرم مستقل تمرین و مربیگری روی دستگاه' : 'Strength, Nutrition & Coaching Studio'}</div>
+              <h1 class="h1" style="letter-spacing:${lang === 'FA' || lang === 'AR' ? '0' : '-0.02em'}">VARZIN</h1>
             </div>
           </div>
 
           <div class="seg-pills" style="width:100%">
-            <button type="button" class="seg-pill ${authMode === 'login' ? 'active' : ''}" style="flex:1" data-action="auth-mode" data-mode="login">${fa ? 'ورود' : 'Login'}</button>
-            <button type="button" class="seg-pill ${authMode === 'register' ? 'active' : ''}" style="flex:1" data-action="auth-mode" data-mode="register">${fa ? 'ثبت‌نام' : 'Register'}</button>
+            <button type="button" class="seg-pill ${authMode === 'login' ? 'active' : ''}" style="flex:1" data-action="auth-mode" data-mode="login">${tr4(lang, 'Login', 'ورود', 'تسجيل الدخول', 'Anmelden')}</button>
+            <button type="button" class="seg-pill ${authMode === 'register' ? 'active' : ''}" style="flex:1" data-action="auth-mode" data-mode="register">${tr4(lang, 'Register', 'ثبت‌نام', 'إنشاء حساب', 'Registrieren')}</button>
           </div>
 
           ${authError ? `<div class="auth-error-box">${esc(authError)}</div>` : ''}
 
           ${authMode === 'register' ? `
             <div class="col-gap">
-              <span class="eyebrow">${fa ? 'انتخاب نقش حساب کاربری' : 'SELECT YOUR ROLE'}</span>
+              <span class="eyebrow">${tr4(lang, 'SELECT YOUR ROLE', 'انتخاب نقش حساب کاربری', 'اختر دورك', 'WÄHLE DEINE ROLLE')}</span>
               <div class="bento-2">
                 <button type="button" class="role-card ${authRole === 'USER' ? 'active' : ''}" data-action="auth-role" data-role="USER">
-                  <div class="h3">${fa ? 'ورزشکار / کاربر' : 'Athlete / User'}</div>
-                  <div class="muted" style="font-size:11px">${fa ? 'ثبت تمرین، تغذیه، پیشرفت و برنامه مربی' : 'Track lifts, nutrition, body stats & coach plan'}</div>
+                  <div class="h3">${tr4(lang, 'Athlete', 'ورزشکار', 'رياضي', 'Athlet')}</div>
+                  <div class="muted" style="font-size:11px">${tr4(lang, 'Track lifts, nutrition, stats & plans', 'ثبت تمرین، تغذیه، پیشرفت و برنامه مربی', 'تتبع التمارين والتغذية والتقدم', 'Training, Ernährung, Stats & Pläne')}</div>
                 </button>
                 <button type="button" class="role-card ${authRole === 'COACH' ? 'active' : ''}" data-action="auth-role" data-role="COACH">
-                  <div class="h3">${fa ? 'مربی (Coach)' : 'Coach / Trainer'}</div>
-                  <div class="muted" style="font-size:11px">${fa ? 'مدیریت شاگردان، طراحی برنامه، یادداشت و بکاپ' : 'Manage clients, build programs, notes & backups'}</div>
+                  <div class="h3">${tr4(lang, 'Coach', 'مربی', 'مدرب', 'Trainer')}</div>
+                  <div class="muted" style="font-size:11px">${tr4(lang, 'Manage clients, programs & backups', 'مدیریت شاگردان، طراحی برنامه، یادداشت و بکاپ', 'إدارة المتدربين والبرامج والنسخ', 'Klienten, Pläne & Backups verwalten')}</div>
                 </button>
               </div>
               <div>
-                <label class="field-label">${fa ? 'نام نمایشی' : 'Display Name'}</label>
-                <input id="auth-reg-name" class="input" placeholder="${fa ? 'مثلاً سارا احمدی' : 'e.g. Sara Ahmadi'}"/>
+                <label class="field-label">${tr4(lang, 'Display Name', 'نام نمایشی', 'الاسم الكامل', 'Anzeigename')}</label>
+                <input id="auth-reg-name" class="input" value="${esc(draft.name || '')}" placeholder="${tr4(lang, 'e.g. Sara Ahmadi', 'مثلاً سارا احمدی', 'مثال: سارة أحمدي', 'z.B. Sara Ahmadi')}"/>
               </div>
               <div>
-                <label class="field-label">${fa ? 'نام کاربری' : 'Username'}</label>
-                <input id="auth-reg-user" class="input" placeholder="${fa ? 'حداقل ۳ کاراکتر' : 'min 3 chars'}"/>
+                <label class="field-label">${tr4(lang, 'Username', 'نام کاربری', 'اسم المستخدم', 'Benutzername')}</label>
+                <input id="auth-reg-user" class="input" value="${esc(draft.username || '')}" placeholder="${tr4(lang, 'min 3 chars', 'حداقل ۳ کاراکتر', '3 أحرف على الأقل', 'mind. 3 Zeichen')}"/>
               </div>
               <div>
-                <label class="field-label">${fa ? 'رمز عبور (روی همین دستگاه)' : 'Device Passcode'}</label>
-                <input id="auth-reg-pass" class="input" type="password" placeholder="••••"/>
+                <label class="field-label">${tr4(lang, 'Password', 'رمز عبور', 'كلمة المرور', 'Passwort')}</label>
+                <input id="auth-reg-pass" class="input" type="password" value="${esc(draft.password || '')}" placeholder="••••"/>
               </div>
-              <div>
-                <label class="field-label">${authRole === 'COACH' ? (fa ? 'تخصص مربیگری' : 'Coaching Specialty') : (fa ? 'هدف اصلی' : 'Primary Goal')}</label>
-                <input id="auth-reg-extra" class="input" placeholder="${authRole === 'COACH' ? 'Hypertrophy & Nutrition' : 'Strength & Recomp'}"/>
-              </div>
+              ${authRole === 'COACH' ? `
+                <div>
+                  <label class="field-label">${tr4(lang, 'Coaching Specialty (optional)', 'تخصص مربیگری (اختیاری)', 'تخصص التدريب (اختياري)', 'Spezialgebiet (optional)')}</label>
+                  <input id="auth-reg-extra" class="input" value="${esc(draft.extra || '')}" placeholder="${tr4(lang, 'Hypertrophy & Nutrition', 'عضله‌سازی و تغذیه', 'بناء العضلات والتغذية', 'Hypertrophie & Ernährung')}"/>
+                </div>
+              ` : `
+                <div class="goal-combo-wrap">
+                  <label class="field-label">${tr4(lang, 'Training Goal', 'هدف تمرینی', 'هدف التدريب', 'Trainingsziel')}</label>
+                  <button type="button" class="goal-combo-trigger ${authGoalsOpen ? 'open' : ''}" data-action="auth-toggle-goals" aria-expanded="${authGoalsOpen ? 'true' : 'false'}">
+                    <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${selectedGoalObjs.length ? 'var(--ink)' : 'var(--muted)'}">
+                      ${selectedGoalObjs.length
+                        ? esc(selectedGoalObjs.map((g) => goalLabel(g, lang)).join(', '))
+                        : tr4(lang, 'Select one or more goals', 'یک یا چند هدف انتخاب کنید', 'اختر هدفًا أو أكثر', 'Ein oder mehrere Ziele wählen')}
+                    </span>
+                    <span class="v-ico" style="color:var(--muted);transform:${authGoalsOpen ? 'rotate(180deg)' : 'none'};transition:transform 0.16s ease">${A.icon('chevronDown')}</span>
+                  </button>
+                  ${selectedGoalObjs.length ? `
+                    <div class="goal-chips-row">
+                      ${selectedGoalObjs.map((g) => `
+                        <button type="button" class="goal-chip" data-action="auth-toggle-goal-opt" data-goal-id="${g.id}">
+                          <span>${esc(goalLabel(g, lang))}</span>
+                          <span style="display:inline-flex;width:12px;height:12px">${A.icon('close')}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                  ${authGoalsOpen ? `
+                    <div class="goal-combo-panel">
+                      ${TRAINING_GOAL_OPTIONS.map((g) => {
+                        const sel = selectedSet.has(g.id);
+                        return `
+                          <button type="button" class="goal-combo-option ${sel ? 'selected' : ''}" data-action="auth-toggle-goal-opt" data-goal-id="${g.id}">
+                            <span>${esc(goalLabel(g, lang))}</span>
+                            <span class="goal-check-box">${sel ? A.icon('check') : ''}</span>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `}
               <button type="button" class="pill-btn peach-btn full" data-action="auth-submit-register">
-                ${fa ? 'ایجاد حساب محلی و ورود' : `Create ${authRole === 'COACH' ? 'Coach' : 'Athlete'} Account`}
+                ${tr4(lang,
+                  authRole === 'COACH' ? 'Create Coach Account' : 'Create Athlete Account',
+                  authRole === 'COACH' ? 'ایجاد حساب مربی و ورود' : 'ایجاد حساب ورزشکار و ورود',
+                  authRole === 'COACH' ? 'إنشاء حساب مدرب' : 'إنشاء حساب رياضي',
+                  authRole === 'COACH' ? 'Trainer-Konto erstellen' : 'Athleten-Konto erstellen'
+                )}
               </button>
             </div>
           ` : `
             <div class="col-gap">
               <div>
-                <label class="field-label">${fa ? 'نام کاربری' : 'Username'}</label>
-                <input id="auth-login-user" class="input" placeholder="coach or athlete"/>
+                <label class="field-label">${tr4(lang, 'Username', 'نام کاربری', 'اسم المستخدم', 'Benutzername')}</label>
+                <input id="auth-login-user" class="input" value="${esc(draft.loginUser || '')}" placeholder="coach or athlete"/>
               </div>
               <div>
-                <label class="field-label">${fa ? 'رمز عبور' : 'Password'}</label>
-                <input id="auth-login-pass" class="input" type="password" placeholder="••••"/>
+                <label class="field-label">${tr4(lang, 'Password', 'رمز عبور', 'كلمة المرور', 'Passwort')}</label>
+                <input id="auth-login-pass" class="input" type="password" value="${esc(draft.loginPass || '')}" placeholder="••••"/>
               </div>
               <button type="button" class="pill-btn peach-btn full" data-action="auth-submit-login">
-                ${fa ? 'ورود به برنامه' : 'Sign In Offline'}
+                ${tr4(lang, 'Sign In Offline', 'ورود به برنامه', 'تسجيل الدخول', 'Offline anmelden')}
               </button>
               ${hasDemo ? `
                 <div class="sub-box" style="font-size:12px">
-                  <strong>${fa ? 'حساب‌های نمونه آماده:' : 'Demo Local Accounts:'}</strong>
-                  <div class="muted" style="margin-top:4px">Coach: <code>coach</code> / <code>coach123</code> · Athlete: <code>athlete</code> / <code>user123</code></div>
+                  <strong>${tr4(lang, 'Demo Local Accounts:', 'حساب‌های نمونه آماده:', 'حسابات تجريبية محلية:', 'Demo-Konten (lokal):')}</strong>
+                  <div class="muted" style="margin-top:4px">${tr4(lang, 'Coach', 'مربی', 'مدرب', 'Trainer')}: <code>coach</code> / <code>coach123</code> · ${tr4(lang, 'Athlete', 'ورزشکار', 'رياضي', 'Athlet')}: <code>athlete</code> / <code>user123</code></div>
                 </div>
               ` : ''}
             </div>
@@ -111,7 +179,7 @@
 
         ${(accounts && accounts.length) ? `
           <div class="card col-gap">
-            <span class="eyebrow">${fa ? 'پروفایل‌های ذخیره شده روی دستگاه' : 'SAVED LOCAL ACCOUNTS'}</span>
+            <span class="eyebrow">${tr4(lang, 'SAVED LOCAL ACCOUNTS', 'پروفایل‌های ذخیره شده روی دستگاه', 'الحسابات المحلية المحفوظة', 'GESPEICHERTE LOKALE KONTEN')}</span>
             ${accounts.map((acc) => `
               <div class="sub-box card-interactive row-between" data-action="auth-quick-login" data-id="${esc(acc.id)}">
                 <div>
@@ -119,7 +187,7 @@
                   <div class="muted">@${esc(acc.username)}</div>
                 </div>
                 <div class="row-gap">
-                  <span class="badge-pill ${acc.role === 'COACH' ? 'warn' : 'good'}">${acc.role === 'COACH' ? (fa ? 'مربی' : 'COACH') : (fa ? 'ورزشکار' : 'ATHLETE')}</span>
+                  <span class="badge-pill ${acc.role === 'COACH' ? 'warn' : 'good'}">${acc.role === 'COACH' ? tr4(lang, 'COACH', 'مربی', 'مدرب', 'TRAINER') : tr4(lang, 'ATHLETE', 'ورزشکار', 'رياضي', 'ATHLET')}</span>
                   ${A.icon('chevron')}
                 </div>
               </div>
@@ -128,11 +196,16 @@
         ` : ''}
 
         <div class="muted" style="text-align:center;font-size:11px">
-          ${fa ? 'تمام داده‌ها و تصاویر بدون نیاز به اینترنت و سرور، فقط در حافظه این دستگاه ذخیره می‌شوند.' : 'Zero servers, zero cloud accounts. All structured records & media stay private in IndexedDB on this device.'}
+          ${tr4(lang,
+            'Zero servers, zero cloud accounts. All data & media stay private on this device.',
+            'تمام داده‌ها و تصاویر بدون نیاز به اینترنت و سرور، فقط در حافظه این دستگاه ذخیره می‌شوند.',
+            'بدون خوادم أو سحابة. تبقى جميع البيانات والوسائط خاصة على هذا الجهاز.',
+            'Keine Server, keine Cloud. Alle Daten & Medien bleiben lokal auf diesem Gerät.'
+          )}
         </div>
         <div class="row-gap" style="justify-content:center;font-size:11px">
-          <span class="muted">Varzin v1.2.4</span>
-          <button type="button" class="pill-btn small" data-action="force-refresh-app">${fa ? 'به‌روزرسانی نسخه' : 'Force Refresh'}</button>
+          <span class="muted">Varzin v1.2.5</span>
+          <button type="button" class="pill-btn small" data-action="force-refresh-app">${tr4(lang, 'Force Refresh', 'به‌روزرسانی نسخه', 'تحديث التطبيق', 'Neu laden')}</button>
         </div>
       </div>
     `;
@@ -199,7 +272,7 @@
         <button type="button" class="pill-btn full" data-action="open-program-modal">${fa ? '+ برنامه جدید' : '+ New Program'}</button>
       </div>
 
-      <div class="card col-gap" style="border-color:rgba(217,161,132,0.45)">
+      <div class="card col-gap" style="border-color:rgba(168,238,45,0.45)">
         <div class="row-between">
           <div>
             <span class="eyebrow" style="color:var(--peach)">${fa ? 'کد دعوت مربی (محلی)' : 'COACH INVITE CODE'}</span>
@@ -210,7 +283,7 @@
         </div>
       </div>
 
-      <div class="card card-interactive row-between" data-action="nav" data-route="gym-hub" style="border-color:rgba(143,163,119,0.45)">
+      <div class="card card-interactive row-between" data-action="nav" data-route="gym-hub" style="border-color:rgba(139,224,46,0.45)">
         <div>
           <div class="h3">${fa ? 'باشگاه و کلاس‌های گروهی (Gym Hub)' : 'Gym Hub · Group Classes'}</div>
           <div class="muted">${(appState.gymClasses || []).length} ${fa ? 'کلاس فعال · مدیریت ظرفیت و حضور' : 'classes · manage schedule, capacity & roster'}</div>
@@ -218,7 +291,7 @@
         ${A.icon('chevron')}
       </div>
 
-      <div class="card card-interactive row-between" data-action="nav" data-route="coach" style="border-color:rgba(217,161,132,0.45)">
+      <div class="card card-interactive row-between" data-action="nav" data-route="coach" style="border-color:rgba(168,238,45,0.45)">
         <div>
           <div class="h3">${fa ? 'موتور علمی انرژی و تغذیه' : 'Smart Science & DRI Engine'}</div>
           <div class="muted">${fa ? 'محاسبه BMR، پروتکل غذایی و تست‌های آمادگی برای شاگردان' : 'BMR calculator, dietary protocols & 11 fitness tests'}</div>

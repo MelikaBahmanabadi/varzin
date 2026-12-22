@@ -142,7 +142,10 @@
     logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',
     clients: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     programs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h4M8 18h7"/></svg>',
-    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
   };
 
   function icon(name, cls) {
@@ -155,41 +158,41 @@
       return `<svg class="bento-folder-svg" viewBox="0 0 120 36" fill="none">
         <rect x="8" y="8" width="46" height="24" rx="6" fill="#7FA37C"/>
         <rect x="66" y="8" width="44" height="24" rx="6" fill="#9C89B8"/>
-        <rect x="26" y="1" width="68" height="33" rx="8" fill="#D9A184"/>
-        <line x1="36" y1="12" x2="82" y2="12" stroke="#6B4C3B" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="36" y1="20" x2="68" y2="20" stroke="#6B4C3B" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="26" y="1" width="68" height="33" rx="8" fill="#A8EE2D"/>
+        <line x1="36" y1="12" x2="82" y2="12" stroke="#1E3306" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="36" y1="20" x2="68" y2="20" stroke="#1E3306" stroke-width="2.5" stroke-linecap="round"/>
       </svg>`;
     }
     if (kind === 'tools') {
       return `<svg class="bento-folder-svg" viewBox="0 0 120 36" fill="none">
-        <rect x="10" y="8" width="44" height="24" rx="6" fill="#5A4D45"/>
-        <rect x="66" y="8" width="44" height="24" rx="6" fill="#69605A"/>
+        <rect x="10" y="8" width="44" height="24" rx="6" fill="#3E4A39"/>
+        <rect x="66" y="8" width="44" height="24" rx="6" fill="#4F594C"/>
         <rect x="30" y="1" width="60" height="33" rx="9" fill="#838388"/>
         <path d="M51 11v12M69 11v12M47 13.5v7M73 13.5v7M51 17h18" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
       </svg>`;
     }
     return `<svg class="bento-folder-svg" viewBox="0 0 120 36" fill="none">
-      <rect x="10" y="7" width="42" height="25" rx="6" fill="#D6B966"/>
-      <rect x="68" y="7" width="42" height="25" rx="6" fill="#D9A184"/>
-      <rect x="34" y="1" width="52" height="33" rx="8" fill="#8FA377"/>
-      <line x1="43" y1="12" x2="77" y2="12" stroke="#3E4A35" stroke-width="2.5" stroke-linecap="round"/>
-      <line x1="43" y1="19" x2="67" y2="19" stroke="#3E4A35" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="10" y="7" width="42" height="25" rx="6" fill="#F59E0B"/>
+      <rect x="68" y="7" width="42" height="25" rx="6" fill="#A8EE2D"/>
+      <rect x="34" y="1" width="52" height="33" rx="8" fill="#8BE02E"/>
+      <line x1="43" y1="12" x2="77" y2="12" stroke="#1A2E07" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="43" y1="19" x2="67" y2="19" stroke="#1A2E07" stroke-width="2.5" stroke-linecap="round"/>
     </svg>`;
   }
 
   function nutritionBannerArt() {
     return `<svg class="nutr-banner-svg" viewBox="0 0 320 40" fill="none">
-      <circle cx="32" cy="23" r="14" fill="#8FA377"/>
+      <circle cx="32" cy="23" r="14" fill="#8BE02E"/>
       <circle cx="35" cy="22" r="8" fill="#F3E7C9"/>
-      <rect x="66" y="8" width="25" height="29" rx="5" fill="#5E5550"/>
-      <rect x="108" y="5" width="19" height="33" rx="6" fill="#6BB5E8"/>
+      <rect x="66" y="8" width="25" height="29" rx="5" fill="#4A5349"/>
+      <rect x="108" y="5" width="19" height="33" rx="6" fill="#38BDF8"/>
       <circle cx="156" cy="25" r="14" fill="#76767A"/>
       <circle cx="156" cy="25" r="9" fill="#FFFFFF"/>
-      <circle cx="156" cy="25" r="4" fill="#E0B15A"/>
-      <rect x="196" y="8" width="21" height="29" rx="5" fill="#E6D6C3"/>
-      <rect x="194" y="5" width="25" height="7" rx="3" fill="#355C7D"/>
-      <rect x="242" y="10" width="17" height="27" rx="4" fill="#D94B43"/>
-      <rect x="278" y="10" width="19" height="27" rx="3" fill="#5B3A29"/>
+      <circle cx="156" cy="25" r="4" fill="#F59E0B"/>
+      <rect x="196" y="8" width="21" height="29" rx="5" fill="#E6EAE4"/>
+      <rect x="194" y="5" width="25" height="7" rx="3" fill="#2563EB"/>
+      <rect x="242" y="10" width="17" height="27" rx="4" fill="#EF4444"/>
+      <rect x="278" y="10" width="19" height="27" rx="3" fill="#3B4239"/>
     </svg>`;
   }
 
@@ -211,9 +214,9 @@
     const c = Math.max(0, Math.min(1, fraction || 0));
     const fillTop = 107 - 78 * c;
     return `<svg viewBox="0 0 68 112" class="hydr-svg">
-      <rect x="12" y="4" width="44" height="18" rx="7" fill="#4E4A47"/>
-      <polygon points="11,24 57,24 50,107 18,107" fill="#393634"/>
-      ${c > 0.01 ? `<polygon points="15,${fillTop} 53,${fillTop} 49,105 19,105" fill="#D9A184" fill-opacity="0.78"/>` : ''}
+      <rect x="12" y="4" width="44" height="18" rx="7" fill="#3E453E"/>
+      <polygon points="11,24 57,24 50,107 18,107" fill="#2B312B"/>
+      ${c > 0.01 ? `<polygon points="15,${fillTop} 53,${fillTop} 49,105 19,105" fill="#A8EE2D" fill-opacity="0.78"/>` : ''}
       <polygon points="11,24 57,24 50,107 18,107" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" stroke-linejoin="round"/>
       <text x="34" y="69" text-anchor="middle" fill="rgba(255,255,255,0.68)" font-size="8" font-weight="800" font-family="Nunito,sans-serif">Varzin</text>
     </svg>`;
@@ -224,21 +227,21 @@
       return `<svg viewBox="0 0 44 44" class="rec-art-svg"><rect x="9" y="16" width="26" height="23" rx="6" fill="#C08A54"/><line x1="9" y1="23" x2="35" y2="23" stroke="#7D532B" stroke-width="2.5"/><line x1="29" y1="5" x2="17" y2="25" stroke="#DAB07D" stroke-width="4" stroke-linecap="round"/></svg>`;
     }
     if (kind === 'COLD_PLUNGE') {
-      return `<svg viewBox="0 0 44 44" class="rec-art-svg"><path d="M15 9v15a5 5 0 1 0 4 0V9a2 2 0 0 0-4 0z" fill="#6BB5E8"/><path d="M32 10v16M25 14l14 8M39 14l-14 8" stroke="#9AD5FA" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+      return `<svg viewBox="0 0 44 44" class="rec-art-svg"><path d="M15 9v15a5 5 0 1 0 4 0V9a2 2 0 0 0-4 0z" fill="#38BDF8"/><path d="M32 10v16M25 14l14 8M39 14l-14 8" stroke="#9AD5FA" stroke-width="2.2" stroke-linecap="round"/></svg>`;
     }
     if (kind === 'CONTRAST') {
-      return `<svg viewBox="0 0 44 44" class="rec-art-svg"><path d="M15 8s.5 3.5-2 6c-2.5 2-4 4-4 7.5a6 6 0 0 0 12 0c0-3-1.8-5.2-2.7-6.3-.4 1-1.4 1.8-2.5 1.8 1-2.2.9-5.5-.8-9z" fill="#FF784F"/><path d="M32 12v18M24 17l16 8M40 17l-16 8" stroke="#6BB5E8" stroke-width="2.3" stroke-linecap="round"/></svg>`;
+      return `<svg viewBox="0 0 44 44" class="rec-art-svg"><path d="M15 8s.5 3.5-2 6c-2.5 2-4 4-4 7.5a6 6 0 0 0 12 0c0-3-1.8-5.2-2.7-6.3-.4 1-1.4 1.8-2.5 1.8 1-2.2.9-5.5-.8-9z" fill="#F59E0B"/><path d="M32 12v18M24 17l16 8M40 17l-16 8" stroke="#38BDF8" stroke-width="2.3" stroke-linecap="round"/></svg>`;
     }
     return `<svg viewBox="0 0 44 44" class="rec-art-svg"><rect x="20" y="4" width="4.5" height="14" rx="2.2" fill="#8FB5C9"/><ellipse cx="12" cy="25" rx="8" ry="13.5" fill="#D9887D"/><ellipse cx="32" cy="25" rx="8" ry="13.5" fill="#D9887D"/></svg>`;
   }
 
   function toolTileIconSvg(id) {
     const colorMap = {
-      '1rm': '#D9A184', bmi: '#8FA377', calories: '#E8845A', bodyfat: '#6BB5E8',
-      ffmi: '#8FA377', plates: '#6BB5E8', warmup: '#E0B15A', rpe: '#D95C4A',
-      protein: '#D9A184', dots: '#E0B15A', ideal: '#8FA377', pace: '#6BB5E8'
+      '1rm': '#A8EE2D', bmi: '#8BE02E', calories: '#F59E0B', bodyfat: '#38BDF8',
+      ffmi: '#8BE02E', plates: '#38BDF8', warmup: '#F59E0B', rpe: '#EF4444',
+      protein: '#A8EE2D', dots: '#F59E0B', ideal: '#8BE02E', pace: '#38BDF8'
     };
-    const c = colorMap[id] || '#D9A184';
+    const c = colorMap[id] || '#A8EE2D';
     const glyph = {
       '1rm': '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
       bmi: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 11.5a4 4 0 0 1 7 0M12 11.5l1.5-2.5"/>',
@@ -352,7 +355,7 @@
       const defaultV = (mode === 'RECOVERY' || mode === 'UNTRAINED') ? 1 : 0;
       const val = values && values[p.m] !== undefined ? values[p.m] : defaultV;
       const sel = selectedSet && selectedSet.has(p.m);
-      const fill = sel ? '#D9A184' : colorForMuscle(mode, val);
+      const fill = sel ? '#A8EE2D' : colorForMuscle(mode, val);
       const stroke = sel ? '#FFFFFF' : outline;
       const sw = sel ? 2 : 1.2;
       const actAttr = dataAction ? `data-action="${dataAction}" data-muscle="${p.m}"` : '';

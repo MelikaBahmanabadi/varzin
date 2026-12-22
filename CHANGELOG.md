@@ -5,6 +5,20 @@ All notable changes to **Varzin** (Android + PWA) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.5] - 2026-12-22
+
+### Changed
+- **openGym Electric Lime & Obsidian Black Theme (Android + PWA)**:
+  - Replaced the warm brown/peach palette with high-contrast electric lime (`#A8EE2D`) and deep obsidian black (`#050505` / `#141514`) surfaces in dark mode, paired with crisp neutral light surfaces and athletic green (`#3B7A00`) accents in light mode.
+  - Updated folder headers, nutrition art, shaker, hero gradients, heatmaps, active pills, bottom nav FAB, and PWA manifest/meta theme color.
+- **Auth Screen Polish Across All 4 Languages (EN, FA, AR, DE)**:
+  - Fixed dark-mode theme toggle icon visibility using a bordered circular sun/moon icon button tinted with the primary green accent.
+  - Redesigned the Login/Register switcher and submit button as true oval pills (`CircleShape` / `border-radius: 999px`) instead of rectangular segments.
+  - Removed the subtitle description under the **VARZIN** logo.
+  - Simplified the Athlete role label by removing "User / کاربر" (*Athlete*, *ورزشکار*, *رياضي*, *Athlet*).
+  - Replaced the Athlete training goal text input on Register with a **multi-select combobox** (8 goals, pill chips, draft-preserving selection) accurately localized across all 4 languages.
+  - Bumped PWA cache-busting to `?v=1.2.5` and Service Worker cache to `varzin-pwa-v11`.
+
 ## [1.2.4] - 2026-12-22
 
 ### Fixed

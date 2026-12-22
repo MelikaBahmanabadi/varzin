@@ -141,6 +141,7 @@ class MainActivity : ComponentActivity() {
                                     accounts = state.accounts,
                                     language = state.prefs.appLanguage,
                                     themeMode = state.prefs.themeMode,
+                                    isDarkTheme = darkTheme,
                                     onToggleLanguage = vm::setAppLanguage,
                                     onToggleTheme = vm::setThemeMode,
                                     onLogin = vm::loginAccount,
