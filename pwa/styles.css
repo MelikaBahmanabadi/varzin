@@ -14,35 +14,35 @@
 }
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('./fonts/vazirmatn.woff2?v=1.2.3') format('woff2');
+  src: url('./fonts/vazirmatn.woff2?v=1.2.4') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('./fonts/vazirmatn_medium.woff2?v=1.2.3') format('woff2');
+  src: url('./fonts/vazirmatn_medium.woff2?v=1.2.4') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('./fonts/vazirmatn_semibold.woff2?v=1.2.3') format('woff2');
+  src: url('./fonts/vazirmatn_semibold.woff2?v=1.2.4') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('./fonts/vazirmatn_bold.woff2?v=1.2.3') format('woff2');
+  src: url('./fonts/vazirmatn_bold.woff2?v=1.2.4') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('./fonts/vazirmatn_extrabold.woff2?v=1.2.3') format('woff2');
+  src: url('./fonts/vazirmatn_extrabold.woff2?v=1.2.4') format('woff2');
   font-weight: 800 900;
   font-style: normal;
   font-display: swap;
@@ -53,9 +53,9 @@
   --dot: #242424;
   --card: #191919;
   --card-elevated: #232323;
-  --border: #2A2A2A;
+  --border: #343438;
   --ink: #F6F6F6;
-  --muted: #8E8E93;
+  --muted: #A8A8AE;
   --peach: #D9A184;
   --peach-deep: #9E4E27;
   --peach-ink: #0E0E0E;
@@ -65,8 +65,8 @@
   --water: #6BB5E8;
   --beta-bg: #281F36;
   --beta-ink: #BA96F0;
-  --art-ink: #EFE6DD;
-  --art-bg: #1E1C1B;
+  --art-ink: #F5EEE6;
+  --art-bg: #23201E;
   --radius-card: 22px;
   --radius-pill: 999px;
   --safe-top: env(safe-area-inset-top, 12px);
@@ -114,6 +114,7 @@ html, body {
 
 button, input, select, textarea, optgroup {
   font-family: inherit;
+  color: inherit;
 }
 ::placeholder {
   font-family: inherit;
@@ -881,6 +882,7 @@ html[data-theme="light"] .bottom-nav {
   border-radius: 999px;
   background: var(--card);
   border: 1px solid var(--border);
+  color: var(--ink);
   font-weight: 900;
   font-size: 14px;
   cursor: pointer;

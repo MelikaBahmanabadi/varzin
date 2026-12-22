@@ -42,8 +42,8 @@ fun DualAnatomicalBodyMap(
     modifier: Modifier = Modifier
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val silhouetteFill = if (isDark) Color(0xFF2D2D2D) else Color(0xFFD5CFC7)
-    val outlineColor = if (isDark) Color(0xFF101010) else Color(0xFF4A443E)
+    val silhouetteFill = if (isDark) Color(0xFF3C3C42) else Color(0xFFD5CFC7)
+    val outlineColor = if (isDark) Color(0xFF5E5E66) else Color(0xFF4A443E)
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -90,8 +90,8 @@ fun BodyMapView(
         mode = MuscleMapMode.WEEK,
         muscleValues = muscleHeat,
         selectedMuscles = selectedMuscles,
-        silhouetteFill = if (isDark) Color(0xFF2D2D2D) else Color(0xFFD5CFC7),
-        outlineColor = if (isDark) Color(0xFF101010) else Color(0xFF4A443E),
+        silhouetteFill = if (isDark) Color(0xFF3C3C42) else Color(0xFFD5CFC7),
+        outlineColor = if (isDark) Color(0xFF5E5E66) else Color(0xFF4A443E),
         onMuscleTap = onToggleMuscle,
         modifier = modifier.aspectRatio(0.58f)
     )

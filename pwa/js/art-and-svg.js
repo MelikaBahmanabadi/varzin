@@ -162,9 +162,9 @@
     }
     if (kind === 'tools') {
       return `<svg class="bento-folder-svg" viewBox="0 0 120 36" fill="none">
-        <rect x="10" y="8" width="44" height="24" rx="6" fill="#3E352F"/>
-        <rect x="66" y="8" width="44" height="24" rx="6" fill="#47403B"/>
-        <rect x="30" y="1" width="60" height="33" rx="9" fill="#6B6B6E"/>
+        <rect x="10" y="8" width="44" height="24" rx="6" fill="#5A4D45"/>
+        <rect x="66" y="8" width="44" height="24" rx="6" fill="#69605A"/>
+        <rect x="30" y="1" width="60" height="33" rx="9" fill="#838388"/>
         <path d="M51 11v12M69 11v12M47 13.5v7M73 13.5v7M51 17h18" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
       </svg>`;
     }
@@ -181,9 +181,9 @@
     return `<svg class="nutr-banner-svg" viewBox="0 0 320 40" fill="none">
       <circle cx="32" cy="23" r="14" fill="#8FA377"/>
       <circle cx="35" cy="22" r="8" fill="#F3E7C9"/>
-      <rect x="66" y="8" width="25" height="29" rx="5" fill="#3A3533"/>
+      <rect x="66" y="8" width="25" height="29" rx="5" fill="#5E5550"/>
       <rect x="108" y="5" width="19" height="33" rx="6" fill="#6BB5E8"/>
-      <circle cx="156" cy="25" r="14" fill="#555555"/>
+      <circle cx="156" cy="25" r="14" fill="#76767A"/>
       <circle cx="156" cy="25" r="9" fill="#FFFFFF"/>
       <circle cx="156" cy="25" r="4" fill="#E0B15A"/>
       <rect x="196" y="8" width="21" height="29" rx="5" fill="#E6D6C3"/>
@@ -199,8 +199,8 @@
     const fillY = 104 - fillH;
     return `<svg viewBox="0 0 64 112" class="hydr-svg">
       <defs><linearGradient id="wgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6BB5E8" stop-opacity="0.9"/><stop offset="100%" stop-color="#3A82B8"/></linearGradient></defs>
-      <rect x="17" y="1" width="30" height="15" rx="6" fill="#303030"/>
-      <rect x="8" y="17" width="48" height="92" rx="14" fill="#282B2E"/>
+      <rect x="17" y="1" width="30" height="15" rx="6" fill="#4D5258"/>
+      <rect x="8" y="17" width="48" height="92" rx="14" fill="#3A4047"/>
       ${c > 0.01 ? `<rect x="10" y="${fillY}" width="44" height="${fillH}" rx="10" fill="url(#wgrad)"/>` : ''}
       <rect x="8" y="17" width="48" height="92" rx="14" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6"/>
       <line x1="17" y1="30" x2="17" y2="96" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-linecap="round"/>
@@ -211,8 +211,8 @@
     const c = Math.max(0, Math.min(1, fraction || 0));
     const fillTop = 107 - 78 * c;
     return `<svg viewBox="0 0 68 112" class="hydr-svg">
-      <rect x="12" y="4" width="44" height="18" rx="7" fill="#2E2E2E"/>
-      <polygon points="11,24 57,24 50,107 18,107" fill="#262423"/>
+      <rect x="12" y="4" width="44" height="18" rx="7" fill="#4E4A47"/>
+      <polygon points="11,24 57,24 50,107 18,107" fill="#393634"/>
       ${c > 0.01 ? `<polygon points="15,${fillTop} 53,${fillTop} 49,105 19,105" fill="#D9A184" fill-opacity="0.78"/>` : ''}
       <polygon points="11,24 57,24 50,107 18,107" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" stroke-linejoin="round"/>
       <text x="34" y="69" text-anchor="middle" fill="rgba(255,255,255,0.68)" font-size="8" font-weight="800" font-family="Nunito,sans-serif">Varzin</text>
@@ -332,8 +332,8 @@
 
   function renderSingleFigure(isFront, mode, values, selectedSet, isDark, dataAction) {
     const w = 168, h = 300;
-    const silFill = isDark ? '#2D2D2D' : '#D5CFC7';
-    const outline = isDark ? '#101010' : '#4A443E';
+    const silFill = isDark ? '#3C3C42' : '#D5CFC7';
+    const outline = isDark ? '#5E5E66' : '#4A443E';
     const headPath = `M ${w * 0.50} ${h * 0.035} C ${w * 0.59} ${h * 0.035}, ${w * 0.60} ${h * 0.125}, ${w * 0.535} ${h * 0.145} L ${w * 0.50} ${h * 0.152} L ${w * 0.465} ${h * 0.145} C ${w * 0.40} ${h * 0.125}, ${w * 0.41} ${h * 0.035}, ${w * 0.50} ${h * 0.035} Z`;
     const neckPts = `${w * 0.44},${h * 0.142} ${w * 0.56},${h * 0.142} ${w * 0.58},${h * 0.195} ${w * 0.42},${h * 0.195}`;
     const hands = [-1, 1].map((dir) => {

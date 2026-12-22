@@ -5,6 +5,17 @@ All notable changes to **Varzin** (Android + PWA) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.4] - 2026-12-22
+
+### Fixed
+- **Dark-Mode Icon & Text Contrast (Android + PWA)**:
+  - Fixed PWA `<button>` elements inheriting black `#000000` UA text/icon colors on dark cards (such as `.streak-pill`), added explicit `color: var(--art-ink)` on `.ex-art-box` and `.ex-detail-hero` for all 473 animated exercise SVGs, and brightened dark `--muted`, `--border`, and `--art-ink` tokens.
+  - Synced Android system status & navigation bar icon brightness dynamically with `darkTheme` via `SystemBarStyle` so top/bottom system icons stay crisp in dark mode.
+  - Lifted dark-on-dark fills across Body Map silhouettes/outlines, Tools folder tabs, Nutrition banner icons, Water Bottle, and Protein Shaker on both Android and PWA.
+- **Snow / Christmas Mode Turned Off by Default**:
+  - Defaulted `christmasMode` (Android) and `snow` (PWA) to `false` with a one-time migration so existing installations also turn snow off automatically (still toggleable in Settings if desired).
+  - Bumped PWA cache-busting to `?v=1.2.4` and Service Worker cache to `varzin-pwa-v10`.
+
 ## [1.2.3] - 2026-12-21
 
 ### Improved

@@ -31,7 +31,7 @@ data class UserPreferences(
     val fatGoalG: Int = 60,
     val waterGoalMl: Int = 2750,
     val restDaysCsv: String = "7",
-    val christmasMode: Boolean = true,
+    val christmasMode: Boolean = false,
     val displayName: String = "Athlete",
     val username: String = "varzin",
     val bodyWeightKg: Int = 75,
@@ -80,6 +80,7 @@ class UserPrefsRepository(private val context: Context) {
         val WATER_GOAL = intPreferencesKey("water_goal")
         val REST_DAYS = stringPreferencesKey("rest_days")
         val CHRISTMAS_MODE = booleanPreferencesKey("christmas_mode")
+        val SNOW_DEFAULT_OFF_V1 = booleanPreferencesKey("snow_default_off_v1")
         val DISPLAY_NAME = stringPreferencesKey("display_name")
         val USERNAME = stringPreferencesKey("username")
         val BODY_WEIGHT_KG = intPreferencesKey("body_weight_kg")
@@ -121,7 +122,7 @@ class UserPrefsRepository(private val context: Context) {
             fatGoalG = prefs[Keys.FAT_GOAL] ?: 60,
             waterGoalMl = prefs[Keys.WATER_GOAL] ?: 2750,
             restDaysCsv = prefs[Keys.REST_DAYS] ?: "7",
-            christmasMode = prefs[Keys.CHRISTMAS_MODE] ?: true,
+            christmasMode = if (prefs[Keys.SNOW_DEFAULT_OFF_V1] == true) (prefs[Keys.CHRISTMAS_MODE] ?: false) else false,
             displayName = prefs[Keys.DISPLAY_NAME] ?: "Athlete",
             username = prefs[Keys.USERNAME] ?: "varzin",
             bodyWeightKg = prefs[Keys.BODY_WEIGHT_KG] ?: 75,
@@ -159,7 +160,10 @@ class UserPrefsRepository(private val context: Context) {
     suspend fun setProteinGoal(g: Int) = context.dataStore.edit { it[Keys.PROTEIN_GOAL] = g.coerceIn(20, 500) }
     suspend fun setWaterGoal(ml: Int) = context.dataStore.edit { it[Keys.WATER_GOAL] = ml.coerceIn(500, 8000) }
     suspend fun setRestDays(csv: String) = context.dataStore.edit { it[Keys.REST_DAYS] = csv }
-    suspend fun setChristmasMode(enabled: Boolean) = context.dataStore.edit { it[Keys.CHRISTMAS_MODE] = enabled }
+    suspend fun setChristmasMode(enabled: Boolean) = context.dataStore.edit {
+        it[Keys.CHRISTMAS_MODE] = enabled
+        it[Keys.SNOW_DEFAULT_OFF_V1] = true
+    }
     suspend fun setAppLanguage(lang: AppLanguage) = context.dataStore.edit { it[Keys.APP_LANGUAGE] = lang.name }
     suspend fun setActiveProtocol(id: DietaryProtocolId) = context.dataStore.edit { it[Keys.ACTIVE_PROTOCOL] = id.name }
 

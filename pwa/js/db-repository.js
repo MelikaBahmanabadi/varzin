@@ -53,7 +53,7 @@
         theme: 'dark',
         lang: 'EN',
         unit: 'kg',
-        snow: true,
+        snow: false,
         weeklyGoal: 4,
         defaultRestSec: 90,
         soundEnabled: true,
@@ -649,6 +649,11 @@
     if (accBackfilled) await replaceStore(STORES.ACCOUNTS, accounts);
 
     let stateChanged = false;
+    if (appState.prefs && !appState.prefs.snowDefaultOffV1) {
+      appState.prefs.snow = false;
+      appState.prefs.snowDefaultOffV1 = true;
+      stateChanged = true;
+    }
     if (!Array.isArray(appState.customFoods)) { appState.customFoods = []; stateChanged = true; }
     if (!appState.weeklyDayStatuses || typeof appState.weeklyDayStatuses !== 'object') { appState.weeklyDayStatuses = {}; stateChanged = true; }
     if (!Array.isArray(appState.gymClasses)) {

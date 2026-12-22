@@ -67,19 +67,19 @@ fun BentoFolderHeaderTools(modifier: Modifier = Modifier) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             drawRoundRect(
-                color = Color(0xFF3E352F),
+                color = Color(0xFF5A4D45),
                 topLeft = Offset(w * 0.08f, 6.dp.toPx()),
                 size = Size(w * 0.36f, 24.dp.toPx()),
                 cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
             )
             drawRoundRect(
-                color = Color(0xFF47403B),
+                color = Color(0xFF69605A),
                 topLeft = Offset(w * 0.56f, 6.dp.toPx()),
                 size = Size(w * 0.36f, 24.dp.toPx()),
                 cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
             )
             drawRoundRect(
-                color = Color(0xFF6B6B6E),
+                color = Color(0xFF838388),
                 topLeft = Offset(w * 0.26f, 0f),
                 size = Size(w * 0.48f, 32.dp.toPx()),
                 cornerRadius = CornerRadius(9.dp.toPx(), 9.dp.toPx())
@@ -124,11 +124,11 @@ fun NutritionBannerArt(modifier: Modifier = Modifier) {
         drawCircle(color = SageFresh, radius = 14.dp.toPx(), center = Offset(w * 0.10f, 22.dp.toPx()))
         drawCircle(color = Color(0xFFF3E7C9), radius = 8.dp.toPx(), center = Offset(w * 0.11f, 21.dp.toPx()))
         // Protein tub
-        drawRoundRect(color = Color(0xFF3A3533), topLeft = Offset(w * 0.21f, 8.dp.toPx()), size = Size(24.dp.toPx(), 28.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx()))
+        drawRoundRect(color = Color(0xFF5E5550), topLeft = Offset(w * 0.21f, 8.dp.toPx()), size = Size(24.dp.toPx(), 28.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx()))
         // Water bottle
         drawRoundRect(color = WaterBlue, topLeft = Offset(w * 0.34f, 5.dp.toPx()), size = Size(18.dp.toPx(), 32.dp.toPx()), cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()))
         // Egg pan
-        drawCircle(color = Color(0xFF555555), radius = 14.dp.toPx(), center = Offset(w * 0.49f, 24.dp.toPx()))
+        drawCircle(color = Color(0xFF76767A), radius = 14.dp.toPx(), center = Offset(w * 0.49f, 24.dp.toPx()))
         drawCircle(color = Color.White, radius = 9.dp.toPx(), center = Offset(w * 0.49f, 24.dp.toPx()))
         drawCircle(color = AmberWarm, radius = 4.dp.toPx(), center = Offset(w * 0.49f, 24.dp.toPx()))
         // Shaker
@@ -148,7 +148,7 @@ fun WaterBottleGraphic(fillFraction: Float, modifier: Modifier = Modifier) {
         val h = size.height
         // Cap
         drawRoundRect(
-            color = Color(0xFF303030),
+            color = Color(0xFF4D5258),
             topLeft = Offset(w * 0.26f, 0f),
             size = Size(w * 0.48f, h * 0.14f),
             cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
@@ -157,7 +157,7 @@ fun WaterBottleGraphic(fillFraction: Float, modifier: Modifier = Modifier) {
         val bodyTop = h * 0.15f
         val bodyH = h * 0.84f
         drawRoundRect(
-            color = Color(0xFF282B2E),
+            color = Color(0xFF3A4047),
             topLeft = Offset(w * 0.12f, bodyTop),
             size = Size(w * 0.76f, bodyH),
             cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx())
@@ -199,7 +199,7 @@ fun ProteinShakerGraphic(fillFraction: Float, modifier: Modifier = Modifier) {
             val h = size.height
             // Spout lid
             drawRoundRect(
-                color = Color(0xFF2E2E2E),
+                color = Color(0xFF4E4A47),
                 topLeft = Offset(w * 0.18f, h * 0.04f),
                 size = Size(w * 0.64f, h * 0.16f),
                 cornerRadius = CornerRadius(7.dp.toPx(), 7.dp.toPx())
@@ -212,7 +212,7 @@ fun ProteinShakerGraphic(fillFraction: Float, modifier: Modifier = Modifier) {
                 lineTo(w * 0.26f, h * 0.96f)
                 close()
             }
-            drawPath(path, Color(0xFF262423))
+            drawPath(path, Color(0xFF393634))
             if (clamped > 0.01f) {
                 val fillTop = h * (0.96f - 0.70f * clamped)
                 val fillPath = Path().apply {
