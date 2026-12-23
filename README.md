@@ -2,6 +2,11 @@
 
 A free, offline-first strength tracker, workout logger, and science-based personalized fitness & nutrition platform — available as a native **Android (Kotlin + Jetpack Compose)** app and a **Progressive Web App (PWA)** built for **iOS Safari** and any web server.
 
+## Download & Install
+
+- **Android APK (`v1.0.0`)**: [Download varzin-v1.0.0.apk](https://github.com/MelikaBahmanabadi/varzin/releases/download/v1.0.0/varzin-v1.0.0.apk) · [Release Notes](https://github.com/MelikaBahmanabadi/varzin/releases/tag/v1.0.0)
+- **Live Web / iOS PWA**: [https://melikabahmanabadi.github.io/varzin/](https://melikabahmanabadi.github.io/varzin/)
+
 ## Project Structure
 
 - `app/` — Native Android application (Kotlin, Jetpack Compose, Material 3, Atomic JSON Local Storage, DataStore)
@@ -13,7 +18,7 @@ A free, offline-first strength tracker, workout logger, and science-based person
 - **Interactive Body Map & Routines**: Tap muscles on the Front/Back anatomical body map to generate a targeted workout filtered by equipment, or build and schedule custom weekly routines with a 70% Deload option.
 - **Live Workout Session**: Elapsed timer, automatic rest timer with audio & vibration cues, set type tags (`Normal`, `Warm-up`, `Drop`, `Failure`, `Rest-Pause`, `Cluster`), estimated 1RM hints, and barbell plates-per-side breakdown.
 - **470+ Animated Exercise Library**: Search and filter 473 animated exercise illustrations, inspect form cues & personal records, and use built-in 1RM, Barbell Plate, and TDEE calculators.
-- **Science Coach Engine (Bilingual EN / فارسی RTL)**:
+- **Science Coach Engine (4 Languages: EN / فارسی / العربية / Deutsch)**:
   - Static & dynamic fitness assessments with automatic movement limitation and volume/intensity adaptation.
   - Energy & macro engine (Mifflin-St Jeor / Katch-McArdle BMR, TDEE, dynamic calorie targets, saturated/unsaturated fats, fiber, and full vitamin/mineral micronutrient targets).
   - Dietary protocol screening & contraindications (Intermittent Fasting, Ketogenic, Mediterranean, Atkins, Carb Cycling, Balanced Performance, plus Yo-Yo Dieting risk warnings).
@@ -49,6 +54,6 @@ npx serve pwa -l 8080
 - **Varzin** original additions and modifications are licensed under the **European Union Public Licence v. 1.2 (`EUPL-1.2`)** — see [LICENSE](LICENSE) (`Licensed under the EUPL`).
 - Based on **GymMane** by InlitX (licensed under GNU GPL-3.0 with [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md); full GPL-3.0 text preserved in [LICENSE-GPL-3.0.txt](LICENSE-GPL-3.0.txt) per EUPL Article 5 Compatibility Clause).
 - Exercise illustrations from Workout Guide (Bryl Lim) and Everkinetic under CC BY-SA 4.0 ([CREDITS.md](CREDITS.md)).
-- Typography: Nunito (SIL Open Font License).
+- Typography: Nunito & Vazirmatn (SIL Open Font License).
 - Release history: see [CHANGELOG.md](CHANGELOG.md).
 
