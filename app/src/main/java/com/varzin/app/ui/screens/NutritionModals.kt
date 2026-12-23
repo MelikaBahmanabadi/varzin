@@ -1,5 +1,6 @@
 package com.varzin.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,10 +18,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.varzin.app.R
 import com.varzin.app.data.local.FoodLogEntity
 import com.varzin.app.data.repository.GymRepository
 import com.varzin.app.domain.nutrition.*
@@ -29,6 +34,13 @@ import com.varzin.app.ui.components.*
 import com.varzin.app.ui.theme.*
 import java.util.Locale
 import kotlin.math.roundToInt
+
+private fun foodDrawableRes(imageKey: String): Int = when (imageKey) {
+    "breakfast" -> R.drawable.img_food_breakfast
+    "dinner" -> R.drawable.img_food_dinner
+    "snack" -> R.drawable.img_food_snack
+    else -> R.drawable.img_food_lunch
+}
 
 @Composable
 fun RichFoodPickerDialog(
@@ -42,6 +54,7 @@ fun RichFoodPickerDialog(
     var search by remember { mutableStateOf("") }
     var cuisineFilter by remember { mutableStateOf<FoodCuisine?>(null) }
     var slot by remember { mutableStateOf(initialSlot) }
+    var filterBySlot by remember { mutableStateOf(true) }
     var selectedFood by remember { mutableStateOf<RichFoodItem?>(null) }
     var cookingState by remember { mutableStateOf(CookingState.COOKED) }
     var gramsText by remember { mutableStateOf("100") }
@@ -54,15 +67,20 @@ fun RichFoodPickerDialog(
     var customC by remember { mutableStateOf("") }
     var customF by remember { mutableStateOf("") }
 
-    val filteredFoods = remember(search, cuisineFilter) {
+    val filteredFoods = remember(search, cuisineFilter, slot, filterBySlot) {
+        val slotKey = slot.lowercase(Locale.ROOT)
         FoodAndRecipeEngine.richFoods.filter { item ->
+            val matchesSlot = !filterBySlot || item.mealSlots.contains(slot)
             val matchesCuisine = cuisineFilter == null || item.cuisine == cuisineFilter
             val matchesQuery = search.isBlank() ||
                 item.nameEn.contains(search, ignoreCase = true) ||
                 item.nameFa.contains(search, ignoreCase = true) ||
                 item.category.contains(search, ignoreCase = true)
-            matchesCuisine && matchesQuery
-        }
+            matchesSlot && matchesCuisine && matchesQuery
+        }.sortedWith(
+            compareByDescending<RichFoodItem> { it.imageKey == slotKey }
+                .thenByDescending { it.cuisine == FoodCuisine.IRANIAN }
+        )
     }
 
     AlertDialog(
@@ -80,18 +98,34 @@ fun RichFoodPickerDialog(
             Column(modifier = Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(listOf("Breakfast", "Lunch", "Dinner", "Snack")) { slotName ->
-                        FilterChip(selected = slot == slotName, onClick = { slot = slotName }, label = { Text(localizedMealSlot(slotName, lang)) })
+                        FilterChip(
+                            selected = filterBySlot && slot == slotName,
+                            onClick = {
+                                slot = slotName
+                                filterBySlot = true
+                                selectedFood = null
+                                showSubsFor = null
+                            },
+                            label = { Text(localizedMealSlot(slotName, lang), maxLines = 1, softWrap = false) }
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = !filterBySlot,
+                            onClick = { filterBySlot = false },
+                            label = { Text(tr4("All Meals", "همه وعده‌ها", "كل الوجبات", "Alle"), maxLines = 1, softWrap = false) }
+                        )
                     }
                 }
 
                 when {
                     customMode -> {
                         OutlinedTextField(value = customName, onValueChange = { customName = it }, label = { Text(tr4("Food name", "نام غذا", "اسم الطعام", "Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(value = customKcal, onValueChange = { customKcal = it }, label = { Text(tr4("Calories", "کالری", "السعرات", "Kalorien")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = customKcal, onValueChange = { customKcal = it }, label = { Text("kcal") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.fillMaxWidth())
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            OutlinedTextField(value = customP, onValueChange = { customP = it }, label = { Text(tr4("Prot g", "پروتئین", "بروتين", "Prot g")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = customC, onValueChange = { customC = it }, label = { Text(tr4("Carb g", "کربو", "كربو", "KH g")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = customF, onValueChange = { customF = it }, label = { Text(tr4("Fat g", "چربی", "دهون", "Fett g")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = customP, onValueChange = { customP = it }, label = { Text("P (g)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = customC, onValueChange = { customC = it }, label = { Text("C (g)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = customF, onValueChange = { customF = it }, label = { Text("F (g)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
                         }
                     }
 
@@ -100,7 +134,42 @@ fun RichFoodPickerDialog(
                         val grams = gramsText.toDoubleOrNull()?.coerceIn(1.0, 2000.0) ?: 100.0
                         val preview = food.nutrientsFor(grams, cookingState)
 
-                        Text(tr("State (Raw / Cooked conversion)", "وضعیت (تبدیل خودکار خام و پخته)"), style = MaterialTheme.typography.labelMedium)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Image(
+                                painter = painterResource(id = foodDrawableRes(food.imageKey)),
+                                contentDescription = if (fa) food.nameFa else food.nameEn,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(54.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    if (fa) food.nameFa else food.nameEn,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    tr4(
+                                        food.cuisine.labelEn,
+                                        food.cuisine.labelFa,
+                                        food.cuisine.labelEn,
+                                        food.cuisine.labelEn
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        Text(tr4("State (Raw / Cooked conversion)", "وضعیت (تبدیل خودکار خام و پخته)", "الحالة (تحويل تلقائي)", "Zustand (Roh / Gekocht)"), style = MaterialTheme.typography.labelMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(CookingState.RAW, CookingState.COOKED, CookingState.READY).forEach { st ->
                                 if (st == food.defaultState || food.rawToCookedYieldFactor != 1.0) {
@@ -130,7 +199,7 @@ fun RichFoodPickerDialog(
                         OutlinedTextField(
                             value = gramsText,
                             onValueChange = { gramsText = it },
-                            label = { Text(tr("Amount (grams)", "مقدار (گرم)")) },
+                            label = { Text(tr4("Amount (g)", "مقدار (g)", "الكمية (g)", "Menge (g)")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
@@ -188,18 +257,28 @@ fun RichFoodPickerDialog(
                     else -> {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             item {
-                                FilterChip(selected = cuisineFilter == null, onClick = { cuisineFilter = null }, label = { Text(tr("All", "همه")) })
+                                FilterChip(selected = cuisineFilter == null, onClick = { cuisineFilter = null }, label = { Text(tr4("All", "همه", "الكل", "Alle"), maxLines = 1, softWrap = false) })
                             }
                             items(FoodCuisine.entries) { c ->
-                                FilterChip(selected = cuisineFilter == c, onClick = { cuisineFilter = c }, label = { Text(if (fa) c.labelFa else c.labelEn) })
+                                FilterChip(selected = cuisineFilter == c, onClick = { cuisineFilter = c }, label = { Text(if (fa) c.labelFa else c.labelEn, maxLines = 1, softWrap = false) })
                             }
                         }
                         OutlinedTextField(
                             value = search,
                             onValueChange = { search = it },
-                            label = { Text(tr("Search (e.g. Joojeh, Rice, کباب, قورمه)", "جستجو (مثلاً جوجه‌کباب، برنج، مرغ)")) },
+                            label = { Text(tr4("Search Iranian or global foods", "جستجو (مثلاً عدسی، کباب، املت، پسته)", "ابحث عن طعام...", "Lebensmittel suchen")) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
+                        )
+                        Text(
+                            tr4(
+                                "${filteredFoods.size} meals in ${if (filterBySlot) localizedMealSlot(slot, lang) else "All"}",
+                                "${filteredFoods.size} غذا در ${if (filterBySlot) localizedMealSlot(slot, lang) else "همه وعده‌ها"}",
+                                "${filteredFoods.size} وجبة",
+                                "${filteredFoods.size} Gerichte"
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(filteredFoods, key = { it.id }) { item ->
@@ -217,16 +296,42 @@ fun RichFoodPickerDialog(
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        modifier = Modifier.padding(8.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Image(
+                                            painter = painterResource(id = foodDrawableRes(item.imageKey)),
+                                            contentDescription = if (fa) item.nameFa else item.nameEn,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier
+                                                .size(44.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
+                                        )
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(if (fa) item.nameFa else item.nameEn, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                             Text(
-                                                "${preset?.let { if (fa) it.labelFa else it.labelEn } ?: "100g"} · P ${refNut.proteinG.roundToInt()}g C ${refNut.carbsG.roundToInt()}g F ${refNut.totalFatG.roundToInt()}g",
+                                                if (fa) item.nameFa else item.nameEn,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                "${refGrams.roundToInt()}g · P ${refNut.proteinG.roundToInt()}g C ${refNut.carbsG.roundToInt()}g F ${refNut.totalFatG.roundToInt()}g",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
                                             )
                                         }
-                                        Text("${refNut.calories.roundToInt()} kcal", style = MaterialTheme.typography.labelLarge, color = PeachAccent)
+                                        Text(
+                                            "${refNut.calories.roundToInt()} kcal",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = PeachAccent
+                                        )
                                     }
                                 }
                             }
@@ -303,7 +408,12 @@ fun RecipeLabDialog(
                         val per = summary.perServingNutrients
                         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                tr("Per Serving (1/$safeServings): ${per.calories.roundToInt()} kcal", "ارزش هر پرس (۱ از $safeServings): ${per.calories.roundToInt()} کالری"),
+                                tr4(
+                                    "Per Serving (1/$safeServings): ${per.calories.roundToInt()} kcal",
+                                    "ارزش هر پرس (1/$safeServings): ${per.calories.roundToInt()} kcal",
+                                    "لكل حصة (1/$safeServings): ${per.calories.roundToInt()} kcal",
+                                    "Pro Portion (1/$safeServings): ${per.calories.roundToInt()} kcal"
+                                ),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = PeachAccent
@@ -402,9 +512,11 @@ fun FoodMicronutrientInspectDialog(
             LazyColumn(modifier = Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 item {
                     Text(
-                        tr(
+                        tr4(
                             "${food.calories} kcal · Fiber ${String.format(Locale.ROOT, "%.1f", profile.fiberG)}g · Sat Fat ${String.format(Locale.ROOT, "%.1f", profile.saturatedFatG)}g · Unsat ${String.format(Locale.ROOT, "%.1f", profile.unsaturatedFatG)}g",
-                            "${food.calories} کالری · فیبر ${String.format(Locale.ROOT, "%.1f", profile.fiberG)}گ · چربی اشباع ${String.format(Locale.ROOT, "%.1f", profile.saturatedFatG)}گ"
+                            "${food.calories} kcal · فیبر ${String.format(Locale.ROOT, "%.1f", profile.fiberG)}g · چربی اشباع ${String.format(Locale.ROOT, "%.1f", profile.saturatedFatG)}g · غیراشباع ${String.format(Locale.ROOT, "%.1f", profile.unsaturatedFatG)}g",
+                            "${food.calories} kcal · ألياف ${String.format(Locale.ROOT, "%.1f", profile.fiberG)}g · مشبعة ${String.format(Locale.ROOT, "%.1f", profile.saturatedFatG)}g",
+                            "${food.calories} kcal · Ballast. ${String.format(Locale.ROOT, "%.1f", profile.fiberG)}g · Ges. Fett ${String.format(Locale.ROOT, "%.1f", profile.saturatedFatG)}g"
                         ),
                         style = MaterialTheme.typography.labelLarge,
                         color = PeachAccent

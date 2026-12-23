@@ -204,7 +204,7 @@
   const toolVars = { weightKg: 80, reps: 8, pct: 80, bodyWeightKg: 75, heightCm: 178, age: 28, goalIdx: 1, waistCm: 82, neckCm: 38, bodyFatPct: 16, rpe: 8, runKm: 5, runMinutes: 26 };
   const nutrState = { dayOffset: 0, activeSlot: 'Lunch', microSlot: null, microCat: 'ALL' };
   const assessState = { cat: 'ALL', testType: 'RESTING_HR', primaryVal: '', secondaryVal: '' };
-  let foodPickerState = { query: '', cuisine: 'ALL', selectedId: null, stateMode: 'COOKED', grams: 150, subsFor: null };
+  let foodPickerState = { query: '', cuisine: 'ALL', filterBySlot: true, selectedId: null, stateMode: 'COOKED', grams: 150, subsFor: null };
   let recipeBuilder = { name: '', servings: 2, items: [] };
   let recoveryModalTimer = { interval: null, totalSec: 900, leftSec: 900, running: false, tempC: 85, rounds: 1 };
   let breathState = { interval: null, pattern: 'BOX', durationMin: 5, elapsedSec: 0, running: false };
@@ -1744,54 +1744,103 @@
   }
 
   function openRichFoodPickerModal() {
+    const lang = state.prefs.lang || 'FA';
+    const tx4 = (en, fa, ar, de) => lang === 'FA' ? fa : lang === 'AR' ? ar : lang === 'DE' ? de : en;
+    const slotLabel = (s) => ({
+      Breakfast: tx4('Breakfast', 'صبحانه', 'الإفطار', 'Frühstück'),
+      Lunch: tx4('Lunch', 'ناهار', 'الغداء', 'Mittagessen'),
+      Dinner: tx4('Dinner', 'شام', 'العشاء', 'Abendessen'),
+      Snack: tx4('Snack', 'میان‌وعده', 'وجبة خفيفة', 'Snack')
+    }[s] || s);
+    const cuisineLabel = (c) => ({
+      ALL: tx4('All', 'همه', 'الكل', 'Alle'),
+      IRANIAN: tx4('Iranian', 'ایرانی', 'إيراني', 'Persisch'),
+      INTERNATIONAL: tx4('Global', 'بین‌المللی', 'عالمي', 'Global'),
+      STAPLE: tx4('Staple', 'ماده پایه', 'أساسي', 'Basis')
+    }[c] || c);
+    const thumbPath = (f) => `./icons/foods/food_${(f && f.imageKey) || 'lunch'}.jpg`;
+    const activeSlot = nutrState.activeSlot || 'Lunch';
+    const slotKey = activeSlot.toLowerCase();
     const q = foodPickerState.query.trim().toLowerCase();
     const list = foodsCatalog.filter((f) => {
+      if (foodPickerState.filterBySlot && Array.isArray(f.mealSlots) && !f.mealSlots.includes(activeSlot)) return false;
       if (foodPickerState.cuisine !== 'ALL' && f.cuisine !== foodPickerState.cuisine) return false;
       if (q && !(f.nameEn + ' ' + (f.nameFa || '')).toLowerCase().includes(q)) return false;
       return true;
-    }).slice(0, 24);
-    const sel = foodsCatalog.find((f) => f.id === foodPickerState.selectedId) || list[0] || foodsCatalog[0];
-    if (sel && !foodPickerState.selectedId) foodPickerState.selectedId = sel.id;
+    }).sort((a, b) => {
+      const aPrimary = a.imageKey === slotKey ? 1 : 0;
+      const bPrimary = b.imageKey === slotKey ? 1 : 0;
+      if (aPrimary !== bPrimary) return bPrimary - aPrimary;
+      const aIr = a.cuisine === 'IRANIAN' ? 1 : 0;
+      const bIr = b.cuisine === 'IRANIAN' ? 1 : 0;
+      return bIr - aIr;
+    });
+    const sel = list.find((f) => f.id === foodPickerState.selectedId) || list[0] || foodsCatalog[0];
+    if (sel) foodPickerState.selectedId = sel.id;
     const calc = sel ? S.nutrientsForFood(sel, foodPickerState.grams, foodPickerState.stateMode) : {};
     const subs = sel && foodPickerState.subsFor === sel.id ? S.findFoodSubstitutions(sel, foodPickerState.grams, foodsCatalog) : [];
 
     openModal(`
-      <div class="row-between"><h2 class="h2">Log Food (${esc(nutrState.activeSlot)})</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-      <input id="fp-search" class="input" type="search" placeholder="Search Iranian / Global food..." value="${esc(foodPickerState.query)}"/>
-      <div class="chip-row">
-        ${['ALL', 'IRANIAN', 'INTERNATIONAL', 'STAPLE'].map((c) => `<button type="button" class="chip ${foodPickerState.cuisine === c ? 'active' : ''}" data-action="fp-cuisine" data-c="${c}">${c}</button>`).join('')}
+      <div class="row-between">
+        <h2 class="h2">${tx4('Food Database', 'بانک غذا', 'قاعدة الطعام', 'Lebensmittel')} (${esc(slotLabel(activeSlot))})</h2>
+        <button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button>
       </div>
-      <div class="h-scroll">
-        ${list.map((f) => `<button type="button" class="chip ${sel && f.id === sel.id ? 'active' : ''}" data-action="fp-select" data-id="${f.id}">${esc(isFa() ? f.nameFa : f.nameEn)}</button>`).join('')}
+      <div class="chip-row" style="overflow-x:auto;flex-wrap:nowrap">
+        ${['Breakfast', 'Lunch', 'Dinner', 'Snack'].map((sl) => `<button type="button" class="chip ${foodPickerState.filterBySlot && activeSlot === sl ? 'active' : ''}" data-action="fp-slot" data-slot="${sl}">${esc(slotLabel(sl))}</button>`).join('')}
+        <button type="button" class="chip ${!foodPickerState.filterBySlot ? 'active' : ''}" data-action="fp-slot" data-slot="ALL">${tx4('All Meals', 'همه وعده‌ها', 'الكل', 'Alle')}</button>
+      </div>
+      <div class="chip-row">
+        ${['ALL', 'IRANIAN', 'INTERNATIONAL', 'STAPLE'].map((c) => `<button type="button" class="chip ${foodPickerState.cuisine === c ? 'active' : ''}" data-action="fp-cuisine" data-c="${c}">${esc(cuisineLabel(c))}</button>`).join('')}
+      </div>
+      <input id="fp-search" class="input" type="search" placeholder="${tx4('Search Iranian or global food...', 'جستجو (مثلاً عدسی، کباب، املت، پسته)...', 'ابحث عن طعام...', 'Suchen...')}" value="${esc(foodPickerState.query)}"/>
+      <div class="muted" style="font-size:11.5px">${list.length} ${tx4('meals', 'غذا', 'وجبة', 'Gerichte')}</div>
+      <div class="food-picker-list">
+        ${list.map((f) => {
+          const refG = (f.servings && f.servings[0] && f.servings[0].grams) || 100;
+          const refN = S.nutrientsForFood(f, refG, f.defaultState || 'COOKED');
+          return `
+            <button type="button" class="food-picker-row ${sel && f.id === sel.id ? 'active' : ''}" data-action="fp-select" data-id="${f.id}">
+              <img src="${thumbPath(f)}" alt="" class="food-thumb" loading="lazy"/>
+              <div class="food-picker-meta">
+                <div class="food-picker-name">${esc(isFa() ? f.nameFa : f.nameEn)}</div>
+                <div class="muted" style="font-size:11px;direction:ltr;text-align:start">${Math.round(refG)}g · P ${Math.round(refN.proteinG || 0)}g C ${Math.round(refN.carbsG || 0)}g F ${Math.round(refN.totalFatG || 0)}g</div>
+              </div>
+              <span class="mono" style="color:var(--peach);font-weight:800;font-size:12px;direction:ltr;white-space:nowrap">${Math.round(refN.calories || 0)} kcal</span>
+            </button>
+          `;
+        }).join('')}
       </div>
       ${sel ? `
         <div class="sub-box col-gap">
-          <div class="row-between">
-            <strong>${esc(isFa() ? sel.nameFa : sel.nameEn)}</strong>
-            <div class="seg-pills">
-              <button type="button" class="seg-pill ${foodPickerState.stateMode === 'RAW' ? 'active' : ''}" data-action="fp-state" data-s="RAW">Raw</button>
-              <button type="button" class="seg-pill ${foodPickerState.stateMode === 'COOKED' ? 'active' : ''}" data-action="fp-state" data-s="COOKED">Cooked</button>
+          <div class="row-gap" style="align-items:center">
+            <img src="${thumbPath(sel)}" alt="" class="food-thumb-lg"/>
+            <div style="flex:1;min-width:0">
+              <strong>${esc(isFa() ? sel.nameFa : sel.nameEn)}</strong>
+              <div class="seg-pills" style="margin-top:6px">
+                <button type="button" class="seg-pill ${foodPickerState.stateMode === 'RAW' ? 'active' : ''}" data-action="fp-state" data-s="RAW">${tx4('Raw', 'خام', 'نيء', 'Roh')}</button>
+                <button type="button" class="seg-pill ${foodPickerState.stateMode === 'COOKED' ? 'active' : ''}" data-action="fp-state" data-s="COOKED">${tx4('Cooked', 'پخته', 'مطبوخ', 'Gekocht')}</button>
+              </div>
             </div>
           </div>
           <div class="chip-row">
-            ${(sel.servings || [{ labelEn: '100 g', grams: 100 }]).map((srv) => `
-              <button type="button" class="chip" data-action="fp-grams" data-g="${srv.grams}">${esc(srv.labelEn)} (${srv.grams}g)</button>
+            ${(sel.servings || [{ labelEn: '100 g', labelFa: '100 g', grams: 100 }]).map((srv) => `
+              <button type="button" class="chip" data-action="fp-grams" data-g="${srv.grams}">${esc(isFa() ? (srv.labelFa || srv.labelEn) : srv.labelEn)}</button>
             `).join('')}
           </div>
           <div class="row-gap">
-            <label class="muted">Grams:</label>
-            <input id="fp-grams-in" class="input mono" type="number" value="${foodPickerState.grams}" style="width:100px"/>
-            <span class="mono" style="color:var(--peach);font-weight:900">${Math.round(calc.calories || 0)} kcal</span>
+            <label class="muted">${tx4('Amount (g):', 'مقدار (g):', 'الكمية (g):', 'Menge (g):')}</label>
+            <input id="fp-grams-in" class="input mono" type="number" value="${foodPickerState.grams}" style="width:96px"/>
+            <span class="mono" style="color:var(--peach);font-weight:900;direction:ltr">${Math.round(calc.calories || 0)} kcal</span>
           </div>
-          <div class="muted">P ${Math.round(calc.proteinG || 0)}g · C ${Math.round(calc.carbsG || 0)}g · F ${Math.round(calc.totalFatG || 0)}g · Fiber ${Math.round(calc.fiberG || 0)}g</div>
+          <div class="muted" style="direction:ltr;text-align:start">P ${Math.round(calc.proteinG || 0)}g · C ${Math.round(calc.carbsG || 0)}g · F ${Math.round(calc.totalFatG || 0)}g · Fiber ${Math.round(calc.fiberG || 0)}g</div>
           <div class="row-gap">
-            <button type="button" class="pill-btn peach-btn" style="flex:1" data-action="fp-log-commit">Log to ${esc(nutrState.activeSlot)}</button>
-            <button type="button" class="pill-btn small" data-action="fp-toggle-subs" data-id="${sel.id}">Substitutes</button>
+            <button type="button" class="pill-btn peach-btn" style="flex:1" data-action="fp-log-commit">${tx4('Log to', 'ثبت در', 'تسجيل في', 'Eintragen in')} ${esc(slotLabel(activeSlot))}</button>
+            <button type="button" class="pill-btn small" data-action="fp-toggle-subs" data-id="${sel.id}">${tx4('Swaps', 'جایگزین', 'بدائل', 'Tausch')}</button>
           </div>
           ${subs.length ? `<div class="col-gap" style="gap:4px">${subs.map((sb) => `
             <div class="row-between" style="font-size:12px">
-              <span>${esc(sb.food.nameEn)} (${sb.matchedGrams}g)</span>
-              <button type="button" class="pill-btn small" data-action="fp-apply-sub" data-id="${sb.food.id}" data-g="${sb.matchedGrams}">Use</button>
+              <span>${esc(isFa() ? sb.food.nameFa : sb.food.nameEn)} (${sb.matchedGrams}g)</span>
+              <button type="button" class="pill-btn small" data-action="fp-apply-sub" data-id="${sb.food.id}" data-g="${sb.matchedGrams}">${tx4('Use', 'انتخاب', 'استخدام', 'Wählen')}</button>
             </div>
           `).join('')}</div>` : ''}
         </div>
@@ -2436,9 +2485,28 @@
         state.foodLogs[d].push({ id: `fl_${Date.now()}`, name: 'Whey Isolate Scoop (30g)', kcal: 120, p: 25, c: 2, f: 1, fiber: 0, mealType: nutrState.activeSlot, grams: 30, nutrients: { calories: 120, proteinG: 25, carbsG: 2, totalFatG: 1, calciumMg: 120 } });
         saveState(); render(); toast('+25g Protein logged'); break;
       }
-      case 'open-food-picker': openRichFoodPickerModal(); bindModalEvents(); break;
-      case 'fp-cuisine': foodPickerState.cuisine = el.dataset.c; openRichFoodPickerModal(); bindModalEvents(); break;
-      case 'fp-select': foodPickerState.selectedId = el.dataset.id; foodPickerState.subsFor = null; openRichFoodPickerModal(); bindModalEvents(); break;
+      case 'open-food-picker': foodPickerState.filterBySlot = true; openRichFoodPickerModal(); bindModalEvents(); break;
+      case 'fp-slot':
+        if (el.dataset.slot === 'ALL') {
+          foodPickerState.filterBySlot = false;
+        } else {
+          foodPickerState.filterBySlot = true;
+          nutrState.activeSlot = el.dataset.slot;
+          foodPickerState.selectedId = null;
+          foodPickerState.subsFor = null;
+        }
+        openRichFoodPickerModal(); bindModalEvents(); break;
+      case 'fp-cuisine': foodPickerState.cuisine = el.dataset.c; foodPickerState.selectedId = null; openRichFoodPickerModal(); bindModalEvents(); break;
+      case 'fp-select': {
+        foodPickerState.selectedId = el.dataset.id;
+        foodPickerState.subsFor = null;
+        const picked = foodsCatalog.find((x) => x.id === el.dataset.id);
+        if (picked && picked.servings && picked.servings[0]) {
+          foodPickerState.grams = picked.servings[0].grams;
+          foodPickerState.stateMode = picked.defaultState || 'COOKED';
+        }
+        openRichFoodPickerModal(); bindModalEvents(); break;
+      }
       case 'fp-state': foodPickerState.stateMode = el.dataset.s; openRichFoodPickerModal(); bindModalEvents(); break;
       case 'fp-grams': foodPickerState.grams = Number(el.dataset.g); openRichFoodPickerModal(); bindModalEvents(); break;
       case 'fp-toggle-subs': foodPickerState.subsFor = foodPickerState.subsFor === el.dataset.id ? null : el.dataset.id; openRichFoodPickerModal(); bindModalEvents(); break;

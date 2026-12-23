@@ -399,11 +399,11 @@
     const satVal = Math.round(totalMicros.saturatedFatG || 0);
     const unsatVal = Math.round(totalMicros.unsaturatedFatG || 0);
     const quickChips = ['Creatine', 'Vitamin D', 'Omega-3', 'Magnesium', 'Multivitamin', 'Caffeine'];
-    const pShort = tx('P', 'پ', 'ب', 'P');
-    const cShort = tx('C', 'ک', 'ك', 'KH');
-    const fShort = tx('F', 'چ', 'د', 'F');
-    const kcalUnit = tx('kcal', 'کالری', 'سعرة', 'kcal');
-    const gUnit = tx('g', 'گرم', 'جم', 'g');
+    const pShort = 'P';
+    const cShort = 'C';
+    const fShort = 'F';
+    const kcalUnit = 'kcal';
+    const gUnit = 'g';
 
     return `
       <div class="row-between">
@@ -453,7 +453,7 @@
             <div class="cal-ring-center">
               <span class="eyebrow">${tx('Remaining', 'باقیمانده', 'المتبقي', 'Übrig')}</span>
               <span class="h1 mono">${remainingKcal}</span>
-              <span class="muted">${tx(`of ${kcalGoal} kcal`, `از ${kcalGoal} کالری`, `من ${kcalGoal} سعرة`, `von ${kcalGoal} kcal`)}</span>
+              <span class="muted">${tx(`of ${kcalGoal} kcal`, `از ${kcalGoal} kcal`, `من ${kcalGoal} kcal`, `von ${kcalGoal} kcal`)}</span>
             </div>
           </div>
           <div class="nutr-side-stat">
@@ -470,8 +470,8 @@
         </div>
 
         <div class="row-between" style="font-size:12px">
-          <span style="color:var(--water);font-weight:700">${tx(`Fiber ${fiberVal}/${coachSnap.macros.fiberG}g`, `فیبر ${fiberVal}/${coachSnap.macros.fiberG} گرم`, `ألياف ${fiberVal}/${coachSnap.macros.fiberG} جم`, `Ballastst. ${fiberVal}/${coachSnap.macros.fiberG}g`)}</span>
-          <span class="muted">${tx(`Sat ${satVal}≤${coachSnap.macros.maxSaturatedFatG}g · Unsat ${unsatVal}g`, `اشباع ${satVal}≤${coachSnap.macros.maxSaturatedFatG}گ · غیراشباع ${unsatVal}گ`, `مشبعة ${satVal}≤${coachSnap.macros.maxSaturatedFatG}جم · غير مشبعة ${unsatVal}جم`, `Gesätt. ${satVal}≤${coachSnap.macros.maxSaturatedFatG}g · Unges. ${unsatVal}g`)}</span>
+          <span style="color:var(--water);font-weight:700">${tx(`Fiber ${fiberVal}/${coachSnap.macros.fiberG} g`, `فیبر ${fiberVal}/${coachSnap.macros.fiberG} g`, `ألياف ${fiberVal}/${coachSnap.macros.fiberG} g`, `Ballastst. ${fiberVal}/${coachSnap.macros.fiberG} g`)}</span>
+          <span class="muted">${tx(`Sat ${satVal}≤${coachSnap.macros.maxSaturatedFatG} g · Unsat ${unsatVal} g`, `اشباع ${satVal}≤${coachSnap.macros.maxSaturatedFatG} g · غیراشباع ${unsatVal} g`, `مشبعة ${satVal}≤${coachSnap.macros.maxSaturatedFatG} g · غير مشبعة ${unsatVal} g`, `Gesätt. ${satVal}≤${coachSnap.macros.maxSaturatedFatG} g · Unges. ${unsatVal} g`)}</span>
         </div>
       </div>
 
@@ -570,13 +570,13 @@
         <div class="card card-interactive col-gap" data-action="add-water" data-ml="250" data-day="${dayStamp}">
           <div class="row-between"><span class="eyebrow">${tx('WATER', 'آب', 'الماء', 'WASSER')}</span><span class="muted">•••</span></div>
           <div style="display:flex;justify-content:center">${A.waterBottleSvg(dayWater / Math.max(1, waterGoal))}</div>
-          <div><strong class="h2 mono">${(dayWater / 1000).toFixed(2)}</strong><span class="muted"> / ${(waterGoal / 1000).toFixed(2)} ${tx('L', 'لیتر', 'لتر', 'L')}</span></div>
-          <div style="color:var(--water);font-size:12px;font-weight:700">${tx('Tap glass: +250 ml', 'ضربه: +۲۵۰ میلی‌لیتر', 'اضغط: +250 مل', 'Tippen: +250 ml')}</div>
+          <div><strong class="h2 mono">${(dayWater / 1000).toFixed(2)}</strong><span class="muted"> / ${(waterGoal / 1000).toFixed(2)} L</span></div>
+          <div style="color:var(--water);font-size:12px;font-weight:700">${tx('Tap glass: +250 ml', 'ضربه: +250 ml', 'اضغط: +250 ml', 'Tippen: +250 ml')}</div>
         </div>
         <div class="card card-interactive col-gap" data-action="quick-whey" data-day="${dayStamp}">
           <div class="row-between"><span class="eyebrow">${tx('PROTEIN', 'پروتئین', 'البروتين', 'PROTEIN')}</span><span class="muted">•••</span></div>
           <div style="display:flex;justify-content:center">${A.proteinShakerSvg(totalP / Math.max(1, protGoal))}</div>
-          <div><strong class="h2 mono">${Math.round(totalP)}</strong><span class="muted"> / ${protGoal} ${gUnit}</span></div>
+          <div><strong class="h2 mono">${Math.round(totalP)}</strong><span class="muted"> / ${protGoal} g</span></div>
           <div style="color:var(--peach);font-size:12px;font-weight:700">${tx('Tap to log whey scoop', 'ضربه: +۱ اسکوپ وی', 'اضغط: +1 سكوب واي', 'Tippen: 1 Scoop Whey')}</div>
         </div>
       </div>

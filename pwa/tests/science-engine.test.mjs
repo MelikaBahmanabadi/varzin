@@ -65,9 +65,17 @@ test('Dietary protocol contraindications, weight cycling, and non-selectable Yo-
 });
 
 test('Food database, raw/cooked recipe calculation, and smart substitutions', () => {
-  assert.equal(foods.length, 42);
-  for (const id of ['red_kidney_beans', 'kashk_liquid', 'dates_mazafati', 'eggplant_roasted', 'sabzi_herbs_fresh']) {
-    assert.ok(foods.some((f) => f.id === id), `Missing staple food: ${id}`);
+  assert.ok(foods.length >= 70, `Expected >= 70 foods, got ${foods.length}`);
+  for (const id of ['red_kidney_beans', 'kashk_liquid', 'dates_mazafati', 'eggplant_roasted', 'sabzi_herbs_fresh', 'adasi_persian', 'kabab_barg', 'soup_jo', 'pistachio_raw']) {
+    assert.ok(foods.some((f) => f.id === id), `Missing food: ${id}`);
+  }
+  for (const slot of ['Breakfast', 'Lunch', 'Dinner', 'Snack']) {
+    const irCount = foods.filter((f) => Array.isArray(f.mealSlots) && f.mealSlots.includes(slot) && f.cuisine === 'IRANIAN').length;
+    assert.ok(irCount >= 12, `Expected >= 12 Iranian meals for ${slot}, got ${irCount}`);
+  }
+  for (const f of foods) {
+    assert.ok(['breakfast', 'lunch', 'dinner', 'snack'].includes(f.imageKey), `Invalid imageKey for ${f.id}: ${f.imageKey}`);
+    assert.ok(fs.existsSync(path.resolve(`pwa/icons/foods/food_${f.imageKey}.jpg`)), `Missing thumb for ${f.id}`);
   }
   const joojeh = foods.find((f) => f.id === 'joojeh_kabab');
   assert.ok(joojeh);
@@ -156,7 +164,7 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(appText.includes('function localDateStr'));
   assert.ok(appText.includes('SKIP_WAITING'));
   const swText = fs.readFileSync(path.resolve('pwa/sw.js'), 'utf8');
-  assert.ok(swText.includes('varzin-pwa-v14'));
+  assert.ok(swText.includes('varzin-pwa-v15'));
   assert.ok(swText.includes("cache: 'reload'"));
   assert.ok(swText.includes('ignoreSearch: true'));
   assert.ok(swText.includes('./js/i18n-dict.js'));
@@ -166,8 +174,8 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(swText.includes('SKIP_WAITING'));
   const htmlText = fs.readFileSync(path.resolve('pwa/index.html'), 'utf8');
   assert.ok(htmlText.includes('id="update-banner"'));
-  assert.ok(htmlText.includes('./styles.css?v=1.2.8'));
-  assert.ok(htmlText.includes('./js/i18n-dict.js?v=1.2.8'));
+  assert.ok(htmlText.includes('./styles.css?v=1.2.9'));
+  assert.ok(htmlText.includes('./js/i18n-dict.js?v=1.2.9'));
   const cssText = fs.readFileSync(path.resolve('pwa/styles.css'), 'utf8');
   assert.ok(cssText.includes('color: inherit;'));
   assert.ok(cssText.includes('--peach: #A8EE2D;'));

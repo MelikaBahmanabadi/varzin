@@ -32,7 +32,9 @@ data class RichFoodItem(
     val rawToCookedYieldFactor: Double = 1.0, // e.g., 100g raw rice -> 280g cooked (2.8x); 100g raw chicken -> 75g cooked (0.75x)
     val per100g: NutrientProfile,
     val servings: List<FoodServingPreset>,
-    val substitutionGroup: String
+    val substitutionGroup: String,
+    val mealSlots: Set<String> = setOf("Lunch", "Dinner"),
+    val imageKey: String = "lunch"
 ) {
     fun nutrientsFor(grams: Double, state: CookingState = defaultState): NutrientProfile {
         if (grams <= 0.0) return NutrientProfile()
@@ -188,7 +190,9 @@ object FoodAndRecipeEngine {
                 ironMg = 0.9, zincMg = 1.3, copperUg = 65.0, seleniumUg = 24.0
             ),
             servings = listOf(FoodServingPreset("1 skewer (200g)", "۱ سیخ (۲۰۰ گرم)", 200.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
-            substitutionGroup = "lean_protein"
+            substitutionGroup = "lean_protein",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "kabab_koobideh",
@@ -208,7 +212,9 @@ object FoodAndRecipeEngine {
                 ironMg = 2.3, zincMg = 4.5, copperUg = 110.0, seleniumUg = 18.0
             ),
             servings = listOf(FoodServingPreset("1 skewer (110g)", "۱ سیخ (۱۱۰ گرم)", 110.0), FoodServingPreset("2 skewers (220g)", "۲ سیخ (۲۲۰ گرم)", 220.0)),
-            substitutionGroup = "red_protein"
+            substitutionGroup = "red_protein",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "ghormeh_sabzi",
@@ -227,7 +233,9 @@ object FoodAndRecipeEngine {
                 ironMg = 2.2, zincMg = 1.7, copperUg = 140.0, seleniumUg = 7.0
             ),
             servings = listOf(FoodServingPreset("1 bowl (250g)", "۱ کاسه (۲۵۰ گرم)", 250.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
-            substitutionGroup = "stew"
+            substitutionGroup = "stew",
+            mealSlots = setOf("Lunch"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "gheymeh",
@@ -246,7 +254,9 @@ object FoodAndRecipeEngine {
                 ironMg = 1.8, zincMg = 1.9, copperUg = 130.0, seleniumUg = 9.0
             ),
             servings = listOf(FoodServingPreset("1 bowl (250g)", "۱ کاسه (۲۵۰ گرم)", 250.0)),
-            substitutionGroup = "stew"
+            substitutionGroup = "stew",
+            mealSlots = setOf("Lunch"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "fesenjan",
@@ -265,7 +275,9 @@ object FoodAndRecipeEngine {
                 ironMg = 1.3, zincMg = 1.2, copperUg = 320.0, seleniumUg = 10.0
             ),
             servings = listOf(FoodServingPreset("1 bowl (220g)", "۱ کاسه (۲۲۰ گرم)", 220.0)),
-            substitutionGroup = "stew"
+            substitutionGroup = "stew",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "zereshk_polo_morgh",
@@ -284,7 +296,9 @@ object FoodAndRecipeEngine {
                 ironMg = 0.8, zincMg = 0.9, copperUg = 70.0, seleniumUg = 13.0
             ),
             servings = listOf(FoodServingPreset("1 plate (380g)", "۱ بشقاب (۳۸۰ گرم)", 380.0)),
-            substitutionGroup = "mixed_meal"
+            substitutionGroup = "mixed_meal",
+            mealSlots = setOf("Lunch"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "adas_polo",
@@ -303,7 +317,9 @@ object FoodAndRecipeEngine {
                 ironMg = 1.7, zincMg = 0.9, copperUg = 160.0, seleniumUg = 5.0
             ),
             servings = listOf(FoodServingPreset("1 plate (260g)", "۱ بشقاب (۲۶۰ گرم)", 260.0), FoodServingPreset("1 ladle (120g)", "۱ کفگیر (۱۲۰ گرم)", 120.0)),
-            substitutionGroup = "carb_base"
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Lunch"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "ash_reshteh",
@@ -322,7 +338,9 @@ object FoodAndRecipeEngine {
                 ironMg = 1.5, zincMg = 0.8, copperUg = 130.0, seleniumUg = 6.0
             ),
             servings = listOf(FoodServingPreset("1 bowl (300g)", "۱ کاسه (۳۰۰ گرم)", 300.0)),
-            substitutionGroup = "stew"
+            substitutionGroup = "stew",
+            mealSlots = setOf("Dinner", "Snack"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "mirza_ghasemi",
@@ -341,7 +359,9 @@ object FoodAndRecipeEngine {
                 ironMg = 0.8, zincMg = 0.5, seleniumUg = 7.0
             ),
             servings = listOf(FoodServingPreset("1 serving (200g)", "۱ پرس (۲۰۰ گرم)", 200.0)),
-            substitutionGroup = "veg_dish"
+            substitutionGroup = "veg_dish",
+            mealSlots = setOf("Dinner", "Breakfast"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "kashke_bademjan",
@@ -359,7 +379,9 @@ object FoodAndRecipeEngine {
                 ironMg = 0.7, zincMg = 0.8
             ),
             servings = listOf(FoodServingPreset("1 serving (200g)", "۱ پرس (۲۰۰ گرم)", 200.0)),
-            substitutionGroup = "veg_dish"
+            substitutionGroup = "veg_dish",
+            mealSlots = setOf("Dinner"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "kookoo_sabzi",
@@ -377,7 +399,9 @@ object FoodAndRecipeEngine {
                 ironMg = 2.0, zincMg = 1.0, seleniumUg = 16.0
             ),
             servings = listOf(FoodServingPreset("1 slice (120g)", "۱ برش (۱۲۰ گرم)", 120.0)),
-            substitutionGroup = "lean_protein"
+            substitutionGroup = "lean_protein",
+            mealSlots = setOf("Dinner", "Breakfast"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "sabzi_polo_mahi",
@@ -395,7 +419,9 @@ object FoodAndRecipeEngine {
                 ironMg = 0.9, zincMg = 0.7, seleniumUg = 19.0
             ),
             servings = listOf(FoodServingPreset("1 plate (380g)", "۱ بشقاب (۳۸۰ گرم)", 380.0)),
-            substitutionGroup = "mixed_meal"
+            substitutionGroup = "mixed_meal",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "sangak_bread",
@@ -412,7 +438,9 @@ object FoodAndRecipeEngine {
                 ironMg = 2.8, zincMg = 1.8, copperUg = 240.0, seleniumUg = 28.0
             ),
             servings = listOf(FoodServingPreset("1 palm (30g)", "۱ کف دست (۳۰ گرم)", 30.0), FoodServingPreset("3 palms (90g)", "۳ کف دست (۹۰ گرم)", 90.0)),
-            substitutionGroup = "carb_base"
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Breakfast", "Dinner", "Snack"),
+            imageKey = "breakfast"
         ),
         RichFoodItem(
             id = "barbari_bread",
@@ -429,7 +457,9 @@ object FoodAndRecipeEngine {
                 ironMg = 2.1, zincMg = 0.9, seleniumUg = 24.0
             ),
             servings = listOf(FoodServingPreset("1 palm (30g)", "۱ کف دست (۳۰ گرم)", 30.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
-            substitutionGroup = "carb_base"
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Breakfast", "Snack"),
+            imageKey = "breakfast"
         ),
         RichFoodItem(
             id = "mast_o_khiar",
@@ -447,7 +477,9 @@ object FoodAndRecipeEngine {
                 zincMg = 0.5, seleniumUg = 3.0
             ),
             servings = listOf(FoodServingPreset("1 bowl (150g)", "۱ پیاله (۱۵۰ گرم)", 150.0)),
-            substitutionGroup = "dairy"
+            substitutionGroup = "dairy",
+            mealSlots = setOf("Snack", "Lunch", "Dinner"),
+            imageKey = "snack"
         ),
         RichFoodItem(
             id = "doogh",
@@ -463,7 +495,9 @@ object FoodAndRecipeEngine {
                 calciumMg = 58.0, magnesiumMg = 6.0, phosphorusMg = 45.0, potassiumMg = 78.0, sodiumMg = 240.0
             ),
             servings = listOf(FoodServingPreset("1 glass (250g)", "۱ لیوان (۲۵۰ میلی‌لیتر)", 250.0)),
-            substitutionGroup = "dairy"
+            substitutionGroup = "dairy",
+            mealSlots = setOf("Snack", "Lunch"),
+            imageKey = "snack"
         ),
         RichFoodItem(
             id = "abgoosht",
@@ -481,7 +515,9 @@ object FoodAndRecipeEngine {
                 ironMg = 1.4, zincMg = 1.8
             ),
             servings = listOf(FoodServingPreset("1 dizi bowl (350g)", "۱ کاسه دیزی (۳۵۰ گرم)", 350.0)),
-            substitutionGroup = "stew"
+            substitutionGroup = "stew",
+            mealSlots = setOf("Lunch"),
+            imageKey = "lunch"
         ),
 
         // ==================== CORE STAPLES (RAW & COOKED) & INTERNATIONAL ====================
@@ -501,7 +537,9 @@ object FoodAndRecipeEngine {
                 ironMg = 0.2, zincMg = 0.5, seleniumUg = 7.5
             ),
             servings = listOf(FoodServingPreset("1 ladle (110g cooked)", "۱ کفگیر (۱۱۰ گرم پخته)", 110.0), FoodServingPreset("200g cooked", "۲۰۰ گرم پخته", 200.0)),
-            substitutionGroup = "carb_base"
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "chicken_breast_cooked",
@@ -520,7 +558,9 @@ object FoodAndRecipeEngine {
                 ironMg = 1.0, zincMg = 1.0, copperUg = 49.0, seleniumUg = 27.6
             ),
             servings = listOf(FoodServingPreset("150g cooked", "۱۵۰ گرم پخته", 150.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
-            substitutionGroup = "lean_protein"
+            substitutionGroup = "lean_protein",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "salmon_cooked",
@@ -539,7 +579,9 @@ object FoodAndRecipeEngine {
                 ironMg = 0.4, zincMg = 0.4, seleniumUg = 41.4
             ),
             servings = listOf(FoodServingPreset("150g fillet", "۱۵۰ گرم فیله", 150.0)),
-            substitutionGroup = "lean_protein"
+            substitutionGroup = "lean_protein",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "whole_egg_cooked",
@@ -557,7 +599,9 @@ object FoodAndRecipeEngine {
                 ironMg = 1.2, zincMg = 1.0, copperUg = 70.0, seleniumUg = 30.8
             ),
             servings = listOf(FoodServingPreset("1 large egg (50g)", "۱ عدد بزرگ (۵۰ گرم)", 50.0), FoodServingPreset("2 large eggs (100g)", "۲ عدد بزرگ (۱۰۰ گرم)", 100.0)),
-            substitutionGroup = "lean_protein"
+            substitutionGroup = "lean_protein",
+            mealSlots = setOf("Breakfast", "Snack"),
+            imageKey = "breakfast"
         ),
         RichFoodItem(
             id = "lean_beef_cooked",
@@ -575,7 +619,9 @@ object FoodAndRecipeEngine {
                 ironMg = 2.6, zincMg = 6.2, copperUg = 85.0, seleniumUg = 22.0
             ),
             servings = listOf(FoodServingPreset("150g cooked", "۱۵۰ گرم پخته", 150.0)),
-            substitutionGroup = "red_protein"
+            substitutionGroup = "red_protein",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "tuna_water",
@@ -592,7 +638,9 @@ object FoodAndRecipeEngine {
                 ironMg = 1.5, zincMg = 0.8, seleniumUg = 80.4
             ),
             servings = listOf(FoodServingPreset("1 can drained (140g)", "۱ قوطی آبکش (۱۴۰ گرم)", 140.0)),
-            substitutionGroup = "lean_protein"
+            substitutionGroup = "lean_protein",
+            mealSlots = setOf("Dinner", "Lunch", "Snack"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "greek_yogurt_0",
@@ -609,7 +657,9 @@ object FoodAndRecipeEngine {
                 zincMg = 0.5, seleniumUg = 9.7
             ),
             servings = listOf(FoodServingPreset("200g cup", "۲۰۰ گرم", 200.0)),
-            substitutionGroup = "dairy"
+            substitutionGroup = "dairy",
+            mealSlots = setOf("Breakfast", "Snack"),
+            imageKey = "snack"
         ),
         RichFoodItem(
             id = "whey_isolate",
@@ -624,7 +674,9 @@ object FoodAndRecipeEngine {
                 calciumMg = 400.0, magnesiumMg = 55.0, phosphorusMg = 320.0, potassiumMg = 450.0, sodiumMg = 260.0
             ),
             servings = listOf(FoodServingPreset("1 scoop (30g)", "۱ اسکوپ (۳۰ گرم)", 30.0)),
-            substitutionGroup = "lean_protein"
+            substitutionGroup = "lean_protein",
+            mealSlots = setOf("Snack", "Breakfast"),
+            imageKey = "snack"
         ),
         RichFoodItem(
             id = "lentils_cooked",
@@ -642,7 +694,9 @@ object FoodAndRecipeEngine {
                 ironMg = 3.3, zincMg = 1.3, copperUg = 251.0, seleniumUg = 2.8
             ),
             servings = listOf(FoodServingPreset("1 cup cooked (198g)", "۱ پیمانه پخته (۱۹۸ گرم)", 198.0)),
-            substitutionGroup = "carb_base"
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "oats_raw",
@@ -660,7 +714,9 @@ object FoodAndRecipeEngine {
                 ironMg = 4.7, zincMg = 4.0, copperUg = 626.0, seleniumUg = 28.9
             ),
             servings = listOf(FoodServingPreset("60g dry", "۶۰ گرم خشک", 60.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
-            substitutionGroup = "carb_base"
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Breakfast", "Snack"),
+            imageKey = "breakfast"
         ),
         RichFoodItem(
             id = "sweet_potato_cooked",
@@ -677,7 +733,9 @@ object FoodAndRecipeEngine {
                 ironMg = 0.7, copperUg = 160.0
             ),
             servings = listOf(FoodServingPreset("200g medium", "۲۰۰ گرم متوسط", 200.0)),
-            substitutionGroup = "carb_base"
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Lunch", "Dinner", "Snack"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "quinoa_cooked",
@@ -695,7 +753,9 @@ object FoodAndRecipeEngine {
                 ironMg = 1.5, zincMg = 1.1, copperUg = 192.0
             ),
             servings = listOf(FoodServingPreset("1 cup (185g)", "۱ پیمانه (۱۸۵ گرم)", 185.0)),
-            substitutionGroup = "carb_base"
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "olive_oil",
@@ -709,7 +769,9 @@ object FoodAndRecipeEngine {
                 vitaminEMg = 14.4, vitaminKUg = 60.2
             ),
             servings = listOf(FoodServingPreset("1 tbsp (14g)", "۱ قاشق غذاخوری (۱۴ گرم)", 14.0)),
-            substitutionGroup = "fat_source"
+            substitutionGroup = "fat_source",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "walnuts",
@@ -726,7 +788,9 @@ object FoodAndRecipeEngine {
                 ironMg = 2.9, zincMg = 3.1, copperUg = 1586.0, seleniumUg = 4.9
             ),
             servings = listOf(FoodServingPreset("30g handful", "۳۰ گرم", 30.0)),
-            substitutionGroup = "fat_source"
+            substitutionGroup = "fat_source",
+            mealSlots = setOf("Breakfast", "Snack"),
+            imageKey = "snack"
         ),
         RichFoodItem(
             id = "almonds",
@@ -743,7 +807,9 @@ object FoodAndRecipeEngine {
                 ironMg = 3.7, zincMg = 3.1, copperUg = 1031.0, seleniumUg = 4.1
             ),
             servings = listOf(FoodServingPreset("28g (23 almonds)", "۲۸ گرم", 28.0)),
-            substitutionGroup = "fat_source"
+            substitutionGroup = "fat_source",
+            mealSlots = setOf("Snack", "Breakfast"),
+            imageKey = "snack"
         ),
         RichFoodItem(
             id = "broccoli_cooked",
@@ -761,7 +827,9 @@ object FoodAndRecipeEngine {
                 ironMg = 0.7, zincMg = 0.5, seleniumUg = 1.6
             ),
             servings = listOf(FoodServingPreset("150g side", "۱۵۰ گرم", 150.0)),
-            substitutionGroup = "veg_dish"
+            substitutionGroup = "veg_dish",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "spinach_raw",
@@ -779,7 +847,9 @@ object FoodAndRecipeEngine {
                 ironMg = 2.7, zincMg = 0.5, copperUg = 130.0
             ),
             servings = listOf(FoodServingPreset("60g bowl", "۶۰ گرم", 60.0)),
-            substitutionGroup = "veg_dish"
+            substitutionGroup = "veg_dish",
+            mealSlots = setOf("Breakfast", "Lunch", "Dinner"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "banana",
@@ -795,7 +865,9 @@ object FoodAndRecipeEngine {
                 copperUg = 78.0
             ),
             servings = listOf(FoodServingPreset("1 medium (118g)", "۱ عدد متوسط (۱۱۸ گرم)", 118.0)),
-            substitutionGroup = "carb_base"
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Breakfast", "Snack"),
+            imageKey = "snack"
         ),
         RichFoodItem(
             id = "avocado",
@@ -813,7 +885,9 @@ object FoodAndRecipeEngine {
                 ironMg = 0.6, zincMg = 0.6, copperUg = 190.0
             ),
             servings = listOf(FoodServingPreset("1/2 avocado (75g)", "نصف عدد (۷۵ گرم)", 75.0)),
-            substitutionGroup = "fat_source"
+            substitutionGroup = "fat_source",
+            mealSlots = setOf("Breakfast", "Dinner", "Snack"),
+            imageKey = "breakfast"
         ),
         RichFoodItem(
             id = "tofu_firm",
@@ -829,7 +903,9 @@ object FoodAndRecipeEngine {
                 ironMg = 2.7, zincMg = 1.6, copperUg = 378.0, seleniumUg = 17.4
             ),
             servings = listOf(FoodServingPreset("150g block", "۱۵۰ گرم", 150.0)),
-            substitutionGroup = "lean_protein"
+            substitutionGroup = "lean_protein",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "red_kidney_beans",
@@ -845,7 +921,9 @@ object FoodAndRecipeEngine {
                 potassiumMg = 403.0, ironMg = 2.9, zincMg = 1.0, seleniumUg = 1.2
             ),
             servings = listOf(FoodServingPreset("1 cup (177g)", "۱ پیمانه (۱۷۷ گرم)", 177.0)),
-            substitutionGroup = "carb_base"
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
         ),
         RichFoodItem(
             id = "kashk_liquid",
@@ -860,7 +938,9 @@ object FoodAndRecipeEngine {
                 potassiumMg = 140.0, vitaminB12Ug = 0.7
             ),
             servings = listOf(FoodServingPreset("2 tbsp (30g)", "۲ قاشق غذاخوری (۳۰ گرم)", 30.0)),
-            substitutionGroup = "dairy_protein"
+            substitutionGroup = "dairy_protein",
+            mealSlots = setOf("Dinner", "Snack"),
+            imageKey = "snack"
         ),
         RichFoodItem(
             id = "dates_mazafati",
@@ -875,7 +955,9 @@ object FoodAndRecipeEngine {
                 ironMg = 0.9, vitaminB6Mg = 0.25
             ),
             servings = listOf(FoodServingPreset("3 dates (30g)", "۳ عدد خرما (۳۰ گرم)", 30.0)),
-            substitutionGroup = "carb_base"
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Breakfast", "Snack"),
+            imageKey = "snack"
         ),
         RichFoodItem(
             id = "eggplant_roasted",
@@ -890,7 +972,9 @@ object FoodAndRecipeEngine {
                 vitaminCMg = 1.3, vitaminKUg = 2.9
             ),
             servings = listOf(FoodServingPreset("1 cup (100g)", "۱ پیمانه (۱۰۰ گرم)", 100.0)),
-            substitutionGroup = "veg_dish"
+            substitutionGroup = "veg_dish",
+            mealSlots = setOf("Dinner", "Lunch"),
+            imageKey = "dinner"
         ),
         RichFoodItem(
             id = "sabzi_herbs_fresh",
@@ -905,7 +989,494 @@ object FoodAndRecipeEngine {
                 potassiumMg = 450.0, calciumMg = 110.0, ironMg = 3.5
             ),
             servings = listOf(FoodServingPreset("1 bunch / cup (50g)", "۱ دسته کوچک (۵۰ گرم)", 50.0)),
-            substitutionGroup = "veg_dish"
+            substitutionGroup = "veg_dish",
+            mealSlots = setOf("Breakfast", "Lunch", "Dinner"),
+            imageKey = "breakfast"
+        ),
+        // ==================== EXPANDED IRANIAN MEALS BY SLOT (v1.2.9) ====================
+        RichFoodItem(
+            id = "adasi_persian",
+            nameEn = "Adasi (Spiced Persian Lentil Breakfast Stew)",
+            nameFa = "عدسی سنتی ایرانی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 108.0, proteinG = 6.9, carbsG = 15.8, fiberG = 5.6, totalFatG = 1.9, saturatedFatG = 0.3, unsaturatedFatG = 1.4, vitaminCMg = 2.5, thiaminMg = 0.14, folateUg = 128.0, calciumMg = 22.0, magnesiumMg = 31.0, phosphorusMg = 132.0, potassiumMg = 295.0, sodiumMg = 240.0, ironMg = 2.6, zincMg = 1.0, copperUg = 185.0
+            ),
+            servings = listOf(FoodServingPreset("1 bowl (250g)", "۱ کاسه (۲۵۰ گرم)", 250.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Breakfast", "Dinner"),
+            imageKey = "breakfast"
+        ),
+        RichFoodItem(
+            id = "lobia_pookhteh",
+            nameEn = "Lobia Chiti (Persian Pinto Bean Breakfast)",
+            nameFa = "خوراک لوبیا چیتی با قارچ",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 118.0, proteinG = 6.4, carbsG = 17.5, fiberG = 5.8, totalFatG = 2.4, saturatedFatG = 0.4, unsaturatedFatG = 1.8, vitaminCMg = 3.8, folateUg = 112.0, calciumMg = 34.0, magnesiumMg = 38.0, phosphorusMg = 120.0, potassiumMg = 340.0, sodiumMg = 270.0, ironMg = 1.9, zincMg = 0.9
+            ),
+            servings = listOf(FoodServingPreset("1 bowl (240g)", "۱ کاسه (۲۴۰ گرم)", 240.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Breakfast", "Snack"),
+            imageKey = "breakfast"
+        ),
+        RichFoodItem(
+            id = "omelet_tomato_ir",
+            nameEn = "Persian Tomato Omelet (Omelet Gojeh)",
+            nameFa = "املت گوجه‌فرنگی ایرانی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 134.0, proteinG = 7.4, carbsG = 3.9, fiberG = 0.8, totalFatG = 9.8, saturatedFatG = 2.6, unsaturatedFatG = 6.6, vitaminAUg = 118.0, vitaminCMg = 12.0, vitaminDUg = 1.2, vitaminEMg = 1.3, riboflavinMg = 0.28, vitaminB12Ug = 0.62, cholineMg = 155.0, calciumMg = 34.0, potassiumMg = 210.0, sodiumMg = 310.0, ironMg = 0.9, zincMg = 0.7, seleniumUg = 17.0
+            ),
+            servings = listOf(FoodServingPreset("1 pan (200g)", "۱ تابه (۲۰۰ گرم)", 200.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "lean_protein",
+            mealSlots = setOf("Breakfast"),
+            imageKey = "breakfast"
+        ),
+        RichFoodItem(
+            id = "nargesi_spinach",
+            nameEn = "Nargesi Esfenaj (Persian Spinach & Eggs)",
+            nameFa = "نرگسی اسفناج",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 126.0, proteinG = 8.2, carbsG = 3.4, fiberG = 1.8, totalFatG = 9.1, saturatedFatG = 2.3, unsaturatedFatG = 6.2, vitaminAUg = 340.0, vitaminCMg = 14.0, vitaminDUg = 1.0, vitaminEMg = 1.8, vitaminKUg = 240.0, folateUg = 115.0, cholineMg = 148.0, calciumMg = 72.0, magnesiumMg = 46.0, potassiumMg = 350.0, sodiumMg = 260.0, ironMg = 2.3, zincMg = 0.8
+            ),
+            servings = listOf(FoodServingPreset("1 serving (220g)", "۱ پرس (۲۲۰ گرم)", 220.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "lean_protein",
+            mealSlots = setOf("Breakfast", "Dinner"),
+            imageKey = "breakfast"
+        ),
+        RichFoodItem(
+            id = "haleem_wheat",
+            nameEn = "Haleem (Persian Slow-Cooked Wheat & Turkey)",
+            nameFa = "حلیم گندم و بوقلمون (بدون شکر)",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 128.0, proteinG = 8.8, carbsG = 15.2, fiberG = 2.4, totalFatG = 3.4, saturatedFatG = 0.9, unsaturatedFatG = 2.2, thiaminMg = 0.14, niacinMg = 3.2, vitaminB6Mg = 0.22, calciumMg = 18.0, magnesiumMg = 34.0, phosphorusMg = 125.0, potassiumMg = 175.0, sodiumMg = 260.0, ironMg = 1.4, zincMg = 1.3, seleniumUg = 18.0
+            ),
+            servings = listOf(FoodServingPreset("1 bowl (280g)", "۱ کاسه (۲۸۰ گرم)", 280.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "mixed_meal",
+            mealSlots = setOf("Breakfast"),
+            imageKey = "breakfast"
+        ),
+        RichFoodItem(
+            id = "panir_gerdoo_sangak",
+            nameEn = "Panir, Walnut & Sangak Breakfast Plate",
+            nameFa = "نان سنگک، پنیر لیقوان و گردو",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 286.0, proteinG = 12.2, carbsG = 28.4, fiberG = 3.6, totalFatG = 13.8, saturatedFatG = 4.8, unsaturatedFatG = 8.1, vitaminB12Ug = 0.6, folateUg = 32.0, calciumMg = 210.0, magnesiumMg = 58.0, phosphorusMg = 220.0, potassiumMg = 210.0, sodiumMg = 520.0, ironMg = 2.1, zincMg = 1.8
+            ),
+            servings = listOf(FoodServingPreset("1 plate (120g)", "۱ بشقاب (۱۲۰ گرم)", 120.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "dairy",
+            mealSlots = setOf("Breakfast", "Snack"),
+            imageKey = "breakfast"
+        ),
+        RichFoodItem(
+            id = "ardeh_shireh",
+            nameEn = "Ardeh & Grape Syrup (Tahini & Shireh)",
+            nameFa = "ارده و شیره انگور",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Healthy Fat",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 445.0, proteinG = 9.4, carbsG = 44.0, fiberG = 4.8, totalFatG = 26.8, saturatedFatG = 3.8, unsaturatedFatG = 21.8, thiaminMg = 0.62, vitaminEMg = 1.5, folateUg = 49.0, calciumMg = 245.0, magnesiumMg = 68.0, phosphorusMg = 380.0, potassiumMg = 360.0, sodiumMg = 24.0, ironMg = 4.9, zincMg = 2.5
+            ),
+            servings = listOf(FoodServingPreset("2 tbsp (40g)", "۲ قاشق غذاخوری (۴۰ گرم)", 40.0), FoodServingPreset("1 tbsp (20g)", "۱ قاشق غذاخوری (۲۰ گرم)", 20.0)),
+            substitutionGroup = "fat_source",
+            mealSlots = setOf("Breakfast", "Snack"),
+            imageKey = "breakfast"
+        ),
+        RichFoodItem(
+            id = "khagineh_date",
+            nameEn = "Date & Egg Scramble (Khormah va Tokhmemorgh)",
+            nameFa = "خرما و تخم‌مرغ (خاگینه خرما)",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 215.0, proteinG = 7.8, carbsG = 28.5, fiberG = 2.6, totalFatG = 7.9, saturatedFatG = 2.4, unsaturatedFatG = 4.8, vitaminAUg = 90.0, vitaminDUg = 1.3, vitaminB6Mg = 0.19, cholineMg = 170.0, calciumMg = 52.0, magnesiumMg = 28.0, potassiumMg = 345.0, sodiumMg = 95.0, ironMg = 1.1, zincMg = 0.8
+            ),
+            servings = listOf(FoodServingPreset("1 serving (150g)", "۱ پرس (۱۵۰ گرم)", 150.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "mixed_meal",
+            mealSlots = setOf("Breakfast"),
+            imageKey = "breakfast"
+        ),
+        RichFoodItem(
+            id = "kabab_barg",
+            nameEn = "Kabab Barg (Grilled Saffron Lamb/Beef Fillet)",
+            nameFa = "کباب برگ زعفرانی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            rawToCookedYieldFactor = 0.74,
+            per100g = NutrientProfile(
+                calories = 208.0, proteinG = 28.5, carbsG = 0.8, fiberG = 0.1, totalFatG = 9.8, saturatedFatG = 3.9, unsaturatedFatG = 5.3, niacinMg = 6.4, vitaminB6Mg = 0.48, vitaminB12Ug = 2.4, cholineMg = 88.0, calciumMg = 14.0, magnesiumMg = 24.0, phosphorusMg = 225.0, potassiumMg = 340.0, sodiumMg = 290.0, ironMg = 2.8, zincMg = 5.4, seleniumUg = 23.0
+            ),
+            servings = listOf(FoodServingPreset("1 skewer (180g)", "۱ سیخ (۱۸۰ گرم)", 180.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "red_protein",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
+        ),
+        RichFoodItem(
+            id = "kabab_soltani",
+            nameEn = "Kabab Soltani (Barg + Koobideh Combo)",
+            nameFa = "کباب سلطانی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            rawToCookedYieldFactor = 0.74,
+            per100g = NutrientProfile(
+                calories = 244.0, proteinG = 23.8, carbsG = 1.8, fiberG = 0.2, totalFatG = 15.6, saturatedFatG = 6.6, unsaturatedFatG = 8.1, niacinMg = 5.9, vitaminB6Mg = 0.39, vitaminB12Ug = 2.3, cholineMg = 82.0, calciumMg = 16.0, magnesiumMg = 22.0, phosphorusMg = 198.0, potassiumMg = 312.0, sodiumMg = 355.0, ironMg = 2.5, zincMg = 4.9, seleniumUg = 20.0
+            ),
+            servings = listOf(FoodServingPreset("1 plate (290g)", "۱ پرس (۲۹۰ گرم)", 290.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "red_protein",
+            mealSlots = setOf("Lunch"),
+            imageKey = "lunch"
+        ),
+        RichFoodItem(
+            id = "baghali_polo_mahicheh",
+            nameEn = "Baghali Polo ba Mahicheh (Dill Rice & Lamb Shank)",
+            nameFa = "باقالی‌پلو با ماهیچه",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 176.0, proteinG = 11.6, carbsG = 17.8, fiberG = 1.8, totalFatG = 6.4, saturatedFatG = 2.4, unsaturatedFatG = 3.5, vitaminAUg = 24.0, vitaminCMg = 3.5, folateUg = 36.0, vitaminB12Ug = 1.1, calciumMg = 24.0, magnesiumMg = 26.0, phosphorusMg = 125.0, potassiumMg = 235.0, sodiumMg = 310.0, ironMg = 1.4, zincMg = 2.2
+            ),
+            servings = listOf(FoodServingPreset("1 plate (400g)", "۱ بشقاب (۴۰۰ گرم)", 400.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "mixed_meal",
+            mealSlots = setOf("Lunch"),
+            imageKey = "lunch"
+        ),
+        RichFoodItem(
+            id = "tahchin_morgh",
+            nameEn = "Tahchin Morgh (Saffron Yogurt Chicken Rice Cake)",
+            nameFa = "ته‌چین مرغ زعفرانی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 192.0, proteinG = 10.6, carbsG = 21.4, fiberG = 0.5, totalFatG = 7.0, saturatedFatG = 2.4, unsaturatedFatG = 4.1, vitaminAUg = 42.0, riboflavinMg = 0.16, vitaminB12Ug = 0.4, cholineMg = 68.0, calciumMg = 48.0, magnesiumMg = 20.0, phosphorusMg = 120.0, potassiumMg = 170.0, sodiumMg = 295.0, ironMg = 0.8, zincMg = 0.9
+            ),
+            servings = listOf(FoodServingPreset("1 slice (260g)", "۱ برش (۲۶۰ گرم)", 260.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "mixed_meal",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
+        ),
+        RichFoodItem(
+            id = "loobia_polo",
+            nameEn = "Loobia Polo (Green Bean, Tomato & Meat Rice)",
+            nameFa = "لوبیاپلو با گوشت",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 154.0, proteinG = 7.2, carbsG = 20.6, fiberG = 1.9, totalFatG = 4.6, saturatedFatG = 1.3, unsaturatedFatG = 3.0, vitaminAUg = 28.0, vitaminCMg = 5.8, vitaminKUg = 16.0, folateUg = 24.0, vitaminB12Ug = 0.6, calciumMg = 22.0, magnesiumMg = 22.0, potassiumMg = 210.0, sodiumMg = 260.0, ironMg = 1.2, zincMg = 1.5
+            ),
+            servings = listOf(FoodServingPreset("1 plate (320g)", "۱ بشقاب (۳۲۰ گرم)", 320.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "mixed_meal",
+            mealSlots = setOf("Lunch"),
+            imageKey = "lunch"
+        ),
+        RichFoodItem(
+            id = "kalam_polo",
+            nameEn = "Kalam Polo Shirazi (Cabbage, Herb & Meatball Rice)",
+            nameFa = "کلم‌پلو شیرازی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 148.0, proteinG = 6.9, carbsG = 19.2, fiberG = 2.2, totalFatG = 4.8, saturatedFatG = 1.5, unsaturatedFatG = 3.0, vitaminCMg = 14.0, vitaminKUg = 46.0, folateUg = 30.0, vitaminB12Ug = 0.5, calciumMg = 34.0, magnesiumMg = 22.0, potassiumMg = 215.0, sodiumMg = 275.0, ironMg = 1.3, zincMg = 1.3
+            ),
+            servings = listOf(FoodServingPreset("1 plate (300g)", "۱ بشقاب (۳۰۰ گرم)", 300.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "mixed_meal",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
+        ),
+        RichFoodItem(
+            id = "khoresh_karafs",
+            nameEn = "Khoresh Karafs (Persian Celery & Herb Stew)",
+            nameFa = "خورشت کرفس",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 116.0, proteinG = 8.4, carbsG = 5.6, fiberG = 2.1, totalFatG = 6.6, saturatedFatG = 1.9, unsaturatedFatG = 4.2, vitaminAUg = 92.0, vitaminCMg = 9.5, vitaminKUg = 64.0, folateUg = 42.0, vitaminB12Ug = 0.6, calciumMg = 36.0, magnesiumMg = 24.0, potassiumMg = 280.0, sodiumMg = 310.0, ironMg = 1.6, zincMg = 1.6
+            ),
+            servings = listOf(FoodServingPreset("1 bowl (250g)", "۱ کاسه (۲۵۰ گرم)", 250.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "stew",
+            mealSlots = setOf("Lunch"),
+            imageKey = "lunch"
+        ),
+        RichFoodItem(
+            id = "khoresh_bademjan",
+            nameEn = "Khoresh Bademjan (Tomato Eggplant & Meat Stew)",
+            nameFa = "خورشت بادمجان",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 134.0, proteinG = 7.8, carbsG = 7.6, fiberG = 2.4, totalFatG = 8.0, saturatedFatG = 2.0, unsaturatedFatG = 5.4, vitaminAUg = 38.0, vitaminCMg = 7.4, vitaminEMg = 1.2, folateUg = 28.0, vitaminB12Ug = 0.55, calciumMg = 22.0, magnesiumMg = 20.0, potassiumMg = 265.0, sodiumMg = 320.0, ironMg = 1.3, zincMg = 1.4
+            ),
+            servings = listOf(FoodServingPreset("1 bowl (250g)", "۱ کاسه (۲۵۰ گرم)", 250.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "stew",
+            mealSlots = setOf("Lunch", "Dinner"),
+            imageKey = "lunch"
+        ),
+        RichFoodItem(
+            id = "albaloo_polo",
+            nameEn = "Albaloo Polo ba Morgh (Sour Cherry Rice & Chicken)",
+            nameFa = "آلبالوپلو با مرغ",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 166.0, proteinG = 9.8, carbsG = 22.4, fiberG = 1.1, totalFatG = 3.9, saturatedFatG = 0.9, unsaturatedFatG = 2.7, vitaminAUg = 22.0, vitaminCMg = 4.8, niacinMg = 3.9, vitaminB6Mg = 0.24, calciumMg = 18.0, magnesiumMg = 20.0, potassiumMg = 225.0, sodiumMg = 255.0, ironMg = 0.9, zincMg = 0.8
+            ),
+            servings = listOf(FoodServingPreset("1 plate (340g)", "۱ بشقاب (۳۴۰ گرم)", 340.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "mixed_meal",
+            mealSlots = setOf("Lunch"),
+            imageKey = "lunch"
+        ),
+        RichFoodItem(
+            id = "soup_jo",
+            nameEn = "Soup-e Jo (Persian Barley & Chicken Soup)",
+            nameFa = "سوپ جو ایرانی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 78.0, proteinG = 4.4, carbsG = 11.2, fiberG = 2.1, totalFatG = 1.7, saturatedFatG = 0.4, unsaturatedFatG = 1.1, vitaminAUg = 98.0, vitaminCMg = 5.2, thiaminMg = 0.08, folateUg = 18.0, calciumMg = 18.0, magnesiumMg = 19.0, potassiumMg = 168.0, sodiumMg = 290.0, ironMg = 0.7, zincMg = 0.6
+            ),
+            servings = listOf(FoodServingPreset("1 bowl (300g)", "۱ کاسه (۳۰۰ گرم)", 300.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "stew",
+            mealSlots = setOf("Dinner"),
+            imageKey = "dinner"
+        ),
+        RichFoodItem(
+            id = "khorak_morgh",
+            nameEn = "Khorak-e Morgh (Roasted Chicken & Veggies)",
+            nameFa = "خوراک مرغ و سبزیجات",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 122.0, proteinG = 14.8, carbsG = 6.4, fiberG = 1.5, totalFatG = 4.1, saturatedFatG = 0.9, unsaturatedFatG = 2.8, vitaminAUg = 85.0, vitaminCMg = 11.2, niacinMg = 6.4, vitaminB6Mg = 0.36, calciumMg = 18.0, magnesiumMg = 22.0, potassiumMg = 265.0, sodiumMg = 250.0, ironMg = 0.9, zincMg = 0.9
+            ),
+            servings = listOf(FoodServingPreset("1 plate (280g)", "۱ بشقاب (۲۸۰ گرم)", 280.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "lean_protein",
+            mealSlots = setOf("Dinner", "Lunch"),
+            imageKey = "dinner"
+        ),
+        RichFoodItem(
+            id = "kotlet_ir",
+            nameEn = "Kotlet (Persian Meat & Potato Patties)",
+            nameFa = "کتلت گوشت ایرانی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            rawToCookedYieldFactor = 0.85,
+            per100g = NutrientProfile(
+                calories = 218.0, proteinG = 13.4, carbsG = 16.5, fiberG = 1.8, totalFatG = 10.8, saturatedFatG = 3.2, unsaturatedFatG = 6.9, vitaminCMg = 6.2, niacinMg = 3.2, vitaminB6Mg = 0.28, vitaminB12Ug = 0.95, cholineMg = 58.0, calciumMg = 20.0, magnesiumMg = 24.0, potassiumMg = 315.0, sodiumMg = 360.0, ironMg = 1.7, zincMg = 2.5
+            ),
+            servings = listOf(FoodServingPreset("2 patties (160g)", "۲ عدد (۱۶۰ گرم)", 160.0), FoodServingPreset("1 patty (80g)", "۱ عدد (۸۰ گرم)", 80.0)),
+            substitutionGroup = "red_protein",
+            mealSlots = setOf("Dinner", "Snack"),
+            imageKey = "dinner"
+        ),
+        RichFoodItem(
+            id = "kookoo_sibzamini",
+            nameEn = "Kookoo Sibzamini (Persian Potato Frittata)",
+            nameFa = "کوکو سیب‌زمینی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 176.0, proteinG = 6.2, carbsG = 17.8, fiberG = 2.0, totalFatG = 9.0, saturatedFatG = 1.9, unsaturatedFatG = 6.4, vitaminCMg = 10.5, vitaminB6Mg = 0.25, cholineMg = 115.0, calciumMg = 22.0, magnesiumMg = 22.0, potassiumMg = 340.0, sodiumMg = 285.0, ironMg = 0.9, zincMg = 0.6
+            ),
+            servings = listOf(FoodServingPreset("2 patties (150g)", "۲ عدد (۱۵۰ گرم)", 150.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Dinner", "Breakfast"),
+            imageKey = "dinner"
+        ),
+        RichFoodItem(
+            id = "dolmeh_barg",
+            nameEn = "Dolmeh Barg Mo (Stuffed Grape Leaves)",
+            nameFa = "دلمه برگ مو",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            per100g = NutrientProfile(
+                calories = 162.0, proteinG = 7.4, carbsG = 16.2, fiberG = 3.2, totalFatG = 7.6, saturatedFatG = 2.1, unsaturatedFatG = 5.0, vitaminAUg = 135.0, vitaminCMg = 8.2, vitaminKUg = 92.0, folateUg = 48.0, calciumMg = 48.0, magnesiumMg = 28.0, potassiumMg = 210.0, sodiumMg = 330.0, ironMg = 1.9, zincMg = 1.2
+            ),
+            servings = listOf(FoodServingPreset("5 pieces (200g)", "۵ عدد (۲۰۰ گرم)", 200.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "mixed_meal",
+            mealSlots = setOf("Dinner", "Lunch"),
+            imageKey = "dinner"
+        ),
+        RichFoodItem(
+            id = "salad_olivieh_light",
+            nameEn = "Light Salad Olivieh (Chicken & Yogurt Olivier)",
+            nameFa = "سالاد الویه رژیمی (با ماست یونانی)",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 138.0, proteinG = 11.8, carbsG = 12.6, fiberG = 2.1, totalFatG = 4.4, saturatedFatG = 1.0, unsaturatedFatG = 3.0, vitaminAUg = 110.0, vitaminCMg = 7.5, vitaminB12Ug = 0.45, cholineMg = 68.0, calciumMg = 46.0, magnesiumMg = 21.0, potassiumMg = 260.0, sodiumMg = 310.0, ironMg = 0.9, zincMg = 0.9
+            ),
+            servings = listOf(FoodServingPreset("1 bowl (200g)", "۱ کاسه (۲۰۰ گرم)", 200.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "mixed_meal",
+            mealSlots = setOf("Dinner", "Snack"),
+            imageKey = "dinner"
+        ),
+        RichFoodItem(
+            id = "salad_shirazi",
+            nameEn = "Salad Shirazi (Cucumber, Tomato, Onion & Lime)",
+            nameFa = "سالاد شیرازی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Veg & Fruit",
+            defaultState = CookingState.RAW,
+            per100g = NutrientProfile(
+                calories = 28.0, proteinG = 0.9, carbsG = 5.2, fiberG = 1.2, totalFatG = 0.5, vitaminAUg = 38.0, vitaminCMg = 14.5, vitaminKUg = 12.0, folateUg = 16.0, calciumMg = 16.0, magnesiumMg = 13.0, potassiumMg = 205.0, sodiumMg = 85.0
+            ),
+            servings = listOf(FoodServingPreset("1 bowl (150g)", "۱ کاسه (۱۵۰ گرم)", 150.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "veg_dish",
+            mealSlots = setOf("Dinner", "Lunch"),
+            imageKey = "dinner"
+        ),
+        RichFoodItem(
+            id = "shami_kebab",
+            nameEn = "Shami Kebab (Persian Chickpea & Meat Patties)",
+            nameFa = "شامی کباب ایرانی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.COOKED,
+            rawToCookedYieldFactor = 0.85,
+            per100g = NutrientProfile(
+                calories = 204.0, proteinG = 15.6, carbsG = 13.2, fiberG = 3.4, totalFatG = 9.8, saturatedFatG = 2.8, unsaturatedFatG = 6.4, folateUg = 64.0, vitaminB12Ug = 1.1, cholineMg = 64.0, calciumMg = 28.0, magnesiumMg = 32.0, potassiumMg = 310.0, sodiumMg = 340.0, ironMg = 2.2, zincMg = 2.8
+            ),
+            servings = listOf(FoodServingPreset("2 patties (150g)", "۲ عدد (۱۵۰ گرم)", 150.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "red_protein",
+            mealSlots = setOf("Dinner"),
+            imageKey = "dinner"
+        ),
+        RichFoodItem(
+            id = "pistachio_raw",
+            nameEn = "Raw Iranian Pistachios (Peste)",
+            nameFa = "پسته خام ایرانی",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Healthy Fat",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 560.0, proteinG = 20.2, carbsG = 27.2, fiberG = 10.6, totalFatG = 45.3, saturatedFatG = 5.9, unsaturatedFatG = 37.0, thiaminMg = 0.87, vitaminB6Mg = 1.7, folateUg = 51.0, vitaminEMg = 2.9, calciumMg = 105.0, magnesiumMg = 121.0, phosphorusMg = 490.0, potassiumMg = 1025.0, sodiumMg = 1.0, ironMg = 3.9, zincMg = 2.2, copperUg = 1300.0
+            ),
+            servings = listOf(FoodServingPreset("30g handful", "۳۰ گرم (یک مشت)", 30.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "fat_source",
+            mealSlots = setOf("Snack"),
+            imageKey = "snack"
+        ),
+        RichFoodItem(
+            id = "ajil_mix",
+            nameEn = "Persian Ajil (Mixed Nuts & Dried Fruit)",
+            nameFa = "آجیل مخلوط ایرانی (کم‌نمک)",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Healthy Fat",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 548.0, proteinG = 17.5, carbsG = 26.8, fiberG = 8.4, totalFatG = 43.2, saturatedFatG = 4.9, unsaturatedFatG = 35.8, vitaminEMg = 9.8, thiaminMg = 0.45, vitaminB6Mg = 0.65, folateUg = 62.0, calciumMg = 132.0, magnesiumMg = 168.0, phosphorusMg = 380.0, potassiumMg = 695.0, sodiumMg = 120.0, ironMg = 3.4, zincMg = 2.6, copperUg = 1120.0
+            ),
+            servings = listOf(FoodServingPreset("35g pack", "۳۵ گرم", 35.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "fat_source",
+            mealSlots = setOf("Snack"),
+            imageKey = "snack"
+        ),
+        RichFoodItem(
+            id = "panir_noosh_lavash",
+            nameEn = "Lavash Roll with Cheese, Cucumber & Walnuts",
+            nameFa = "لقمه نان لواش، پنیر، خیار و گردو",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Traditional Dish",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 232.0, proteinG = 9.8, carbsG = 26.5, fiberG = 2.1, totalFatG = 9.4, saturatedFatG = 3.4, unsaturatedFatG = 5.3, vitaminB12Ug = 0.45, calciumMg = 168.0, magnesiumMg = 32.0, phosphorusMg = 165.0, potassiumMg = 185.0, sodiumMg = 430.0, ironMg = 1.5, zincMg = 1.2
+            ),
+            servings = listOf(FoodServingPreset("1 roll (100g)", "۱ لقمه (۱۰۰ گرم)", 100.0)),
+            substitutionGroup = "dairy",
+            mealSlots = setOf("Snack", "Breakfast"),
+            imageKey = "snack"
+        ),
+        RichFoodItem(
+            id = "mast_o_musir",
+            nameEn = "Mast-o-Musir (Shallot Strained Yogurt)",
+            nameFa = "ماست و موسیر",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Dairy",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 96.0, proteinG = 6.4, carbsG = 5.4, fiberG = 0.3, totalFatG = 5.4, saturatedFatG = 3.3, unsaturatedFatG = 1.6, riboflavinMg = 0.22, vitaminB12Ug = 0.52, calciumMg = 142.0, magnesiumMg = 14.0, phosphorusMg = 118.0, potassiumMg = 176.0, sodiumMg = 155.0, zincMg = 0.7
+            ),
+            servings = listOf(FoodServingPreset("1 bowl (120g)", "۱ پیاله (۱۲۰ گرم)", 120.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "dairy",
+            mealSlots = setOf("Snack", "Dinner"),
+            imageKey = "snack"
+        ),
+        RichFoodItem(
+            id = "pomegranate_arils",
+            nameEn = "Fresh Pomegranate Arils (Anar)",
+            nameFa = "دانه انار تازه",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Veg & Fruit",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 83.0, proteinG = 1.7, carbsG = 18.7, fiberG = 4.0, totalFatG = 1.2, vitaminCMg = 10.2, vitaminKUg = 16.4, folateUg = 38.0, calciumMg = 10.0, magnesiumMg = 12.0, potassiumMg = 236.0, sodiumMg = 3.0, ironMg = 0.3, copperUg = 158.0
+            ),
+            servings = listOf(FoodServingPreset("1 bowl (150g)", "۱ کاسه (۱۵۰ گرم)", 150.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "veg_dish",
+            mealSlots = setOf("Snack"),
+            imageKey = "snack"
+        ),
+        RichFoodItem(
+            id = "dried_figs",
+            nameEn = "Estahban Dried Figs (Anjir Khoshk)",
+            nameFa = "انجیر خشک استهبان",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Veg & Fruit",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 249.0, proteinG = 3.3, carbsG = 63.9, fiberG = 9.8, totalFatG = 0.9, vitaminKUg = 15.6, calciumMg = 162.0, magnesiumMg = 68.0, phosphorusMg = 67.0, potassiumMg = 680.0, sodiumMg = 10.0, ironMg = 2.0, zincMg = 0.55
+            ),
+            servings = listOf(FoodServingPreset("4 figs (35g)", "۴ عدد (۳۵ گرم)", 35.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Snack", "Breakfast"),
+            imageKey = "snack"
+        ),
+        RichFoodItem(
+            id = "roasted_chickpeas",
+            nameEn = "Nokhodchi & Raisins (Roasted Chickpeas)",
+            nameFa = "نخودچی و کشمش",
+            cuisine = FoodCuisine.IRANIAN,
+            category = "Carbs",
+            defaultState = CookingState.READY,
+            per100g = NutrientProfile(
+                calories = 338.0, proteinG = 11.4, carbsG = 66.2, fiberG = 7.8, totalFatG = 3.2, saturatedFatG = 0.4, unsaturatedFatG = 2.5, folateUg = 95.0, calciumMg = 58.0, magnesiumMg = 64.0, phosphorusMg = 186.0, potassiumMg = 720.0, sodiumMg = 24.0, ironMg = 3.1, zincMg = 1.7
+            ),
+            servings = listOf(FoodServingPreset("1 small cup (40g)", "۱ پیاله کوچک (۴۰ گرم)", 40.0), FoodServingPreset("100g", "۱۰۰ گرم", 100.0)),
+            substitutionGroup = "carb_base",
+            mealSlots = setOf("Snack"),
+            imageKey = "snack"
         )
     )
 

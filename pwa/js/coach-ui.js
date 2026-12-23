@@ -204,7 +204,7 @@
           )}
         </div>
         <div class="row-gap" style="justify-content:center;font-size:11px">
-          <span class="muted">Varzin v1.2.7</span>
+          <span class="muted">Varzin v1.2.9</span>
           <button type="button" class="pill-btn small" data-action="force-refresh-app">${tr4(lang, 'Force Refresh', 'به‌روزرسانی نسخه', 'تحديث التطبيق', 'Neu laden')}</button>
         </div>
       </div>

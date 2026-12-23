@@ -238,7 +238,7 @@ fun NutritionScreen(
                                     Text(tr4("Remaining", "باقیمانده", "المتبقي", "Übrig"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("$remainingKcal", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
                                     Text(
-                                        tr4("of ${state.prefs.calorieGoal} kcal", "از ${state.prefs.calorieGoal} کالری", "من ${state.prefs.calorieGoal} سعرة", "von ${state.prefs.calorieGoal} kcal"),
+                                        tr4("of ${state.prefs.calorieGoal} kcal", "از ${state.prefs.calorieGoal} kcal", "من ${state.prefs.calorieGoal} kcal", "von ${state.prefs.calorieGoal} kcal"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -265,20 +265,20 @@ fun NutritionScreen(
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
                                 tr4(
-                                    "Fiber ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG}g",
-                                    "فیبر ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG} گرم",
-                                    "ألياف ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG} جم",
-                                    "Ballastst. ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG}g"
+                                    "Fiber ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG} g",
+                                    "فیبر ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG} g",
+                                    "ألياف ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG} g",
+                                    "Ballastst. ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG} g"
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = WaterBlue
                             )
                             Text(
                                 tr4(
-                                    "Sat ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG}g · Unsat ${dailyNut.unsaturatedFatG.roundToInt()}g",
-                                    "اشباع ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG}گ · غیراشباع ${dailyNut.unsaturatedFatG.roundToInt()}گ",
-                                    "مشبعة ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG}جم · غير مشبعة ${dailyNut.unsaturatedFatG.roundToInt()}جم",
-                                    "Gesätt. ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG}g · Unges. ${dailyNut.unsaturatedFatG.roundToInt()}g"
+                                    "Sat ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG} g · Unsat ${dailyNut.unsaturatedFatG.roundToInt()} g",
+                                    "اشباع ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG} g · غیراشباع ${dailyNut.unsaturatedFatG.roundToInt()} g",
+                                    "مشبعة ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG} g · غير مشبعة ${dailyNut.unsaturatedFatG.roundToInt()} g",
+                                    "Gesätt. ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG} g · Unges. ${dailyNut.unsaturatedFatG.roundToInt()} g"
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -312,12 +312,7 @@ fun NutritionScreen(
                                         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text(localizedMealSlot(slot.slotName, lang), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                             Text(
-                                                tr4(
-                                                    "${slot.targetKcal} kcal · P${slot.targetProteinG} C${slot.targetCarbsG} F${slot.targetFatG}",
-                                                    "${slot.targetKcal} کالری · پ${slot.targetProteinG} ک${slot.targetCarbsG} چ${slot.targetFatG}",
-                                                    "${slot.targetKcal} سعرة · ب${slot.targetProteinG} ك${slot.targetCarbsG} د${slot.targetFatG}",
-                                                    "${slot.targetKcal} kcal · P${slot.targetProteinG} KH${slot.targetCarbsG} F${slot.targetFatG}"
-                                                ),
+                                                "${slot.targetKcal} kcal · P${slot.targetProteinG} C${slot.targetCarbsG} F${slot.targetFatG}",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -375,9 +370,9 @@ fun NutritionScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                MacroPill(tr4("P", "پ", "ب", "P"), "${totalP}g", PeachAccent)
-                                MacroPill(tr4("C", "ک", "ك", "K"), "${totalC}g", AmberWarm)
-                                MacroPill(tr4("F", "چ", "د", "F"), "${totalF}g", SageFresh)
+                                MacroPill("P", "${totalP}g", PeachAccent)
+                                MacroPill("C", "${totalC}g", AmberWarm)
+                                MacroPill("F", "${totalF}g", SageFresh)
                             }
                         }
 
@@ -418,12 +413,7 @@ fun NutritionScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(recipe.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                         Text(
-                                            tr4(
-                                                "${per?.calories?.roundToInt() ?: 0} kcal/srv · ${recipe.ingredientsSummary}",
-                                                "${per?.calories?.roundToInt() ?: 0} کالری/پرس · ${recipe.ingredientsSummary}",
-                                                "${per?.calories?.roundToInt() ?: 0} سعرة/حصة · ${recipe.ingredientsSummary}",
-                                                "${per?.calories?.roundToInt() ?: 0} kcal/Port. · ${recipe.ingredientsSummary}"
-                                            ),
+                                            "${per?.calories?.roundToInt() ?: 0} kcal/srv · ${recipe.ingredientsSummary}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -473,12 +463,7 @@ fun NutritionScreen(
                                             maxLines = 2
                                         )
                                         Text(
-                                            tr4(
-                                                "${rec.calories} kcal · P${rec.proteinG.toInt()} C${rec.carbsG.toInt()} F${rec.fatG.toInt()}",
-                                                "${rec.calories} کالری · پ${rec.proteinG.toInt()} ک${rec.carbsG.toInt()} چ${rec.fatG.toInt()}",
-                                                "${rec.calories} سعرة · ب${rec.proteinG.toInt()} ك${rec.carbsG.toInt()} د${rec.fatG.toInt()}",
-                                                "${rec.calories} kcal · P${rec.proteinG.toInt()} KH${rec.carbsG.toInt()} F${rec.fatG.toInt()}"
-                                            ),
+                                            "${rec.calories} kcal · P${rec.proteinG.toInt()} C${rec.carbsG.toInt()} F${rec.fatG.toInt()}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = PeachAccent
                                         )
@@ -621,17 +606,12 @@ fun NutritionScreen(
                                     fontWeight = FontWeight.ExtraBold
                                 )
                                 Text(
-                                    text = tr4(
-                                        " / ${String.format(Locale.ROOT, "%.2f", state.prefs.waterGoalMl / 1000f)} L",
-                                        " / ${String.format(Locale.ROOT, "%.2f", state.prefs.waterGoalMl / 1000f)} لیتر",
-                                        " / ${String.format(Locale.ROOT, "%.2f", state.prefs.waterGoalMl / 1000f)} لتر",
-                                        " / ${String.format(Locale.ROOT, "%.2f", state.prefs.waterGoalMl / 1000f)} L"
-                                    ),
+                                    text = " / ${String.format(Locale.ROOT, "%.2f", state.prefs.waterGoalMl / 1000f)} L",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Text(tr4("Tap the glass: + 250 ml", "ضربه بزنید: +۲۵۰ میلی‌لیتر", "اضغط: +250 مل", "Tippen: +250 ml"), style = MaterialTheme.typography.labelMedium, color = WaterBlue)
+                            Text(tr4("Tap the glass: + 250 ml", "ضربه بزنید: +250 ml", "اضغط: +250 ml", "Tippen: +250 ml"), style = MaterialTheme.typography.labelMedium, color = WaterBlue)
                         }
                     }
 
@@ -658,7 +638,7 @@ fun NutritionScreen(
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text("$totalP", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                                 Text(
-                                    tr4(" / ${state.prefs.proteinGoalG} g", " / ${state.prefs.proteinGoalG} گرم", " / ${state.prefs.proteinGoalG} جم", " / ${state.prefs.proteinGoalG} g"),
+                                    " / ${state.prefs.proteinGoalG} g",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -830,12 +810,7 @@ fun NutritionScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(food.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text(
-                                    tr4(
-                                        "${localizedMealSlot(food.mealSlot, lang)} · ${food.calories} kcal · P ${food.proteinG.toInt()}g · C ${food.carbsG.toInt()}g · F ${food.fatG.toInt()}g",
-                                        "${localizedMealSlot(food.mealSlot, lang)} · ${food.calories} کالری · پ ${food.proteinG.toInt()}گ · ک ${food.carbsG.toInt()}گ · چ ${food.fatG.toInt()}گ",
-                                        "${localizedMealSlot(food.mealSlot, lang)} · ${food.calories} سعرة · ب ${food.proteinG.toInt()}جم · ك ${food.carbsG.toInt()}جم · د ${food.fatG.toInt()}جم",
-                                        "${localizedMealSlot(food.mealSlot, lang)} · ${food.calories} kcal · P ${food.proteinG.toInt()}g · KH ${food.carbsG.toInt()}g · F ${food.fatG.toInt()}g"
-                                    ),
+                                    "${localizedMealSlot(food.mealSlot, lang)} · ${food.calories} kcal · P ${food.proteinG.toInt()}g · C ${food.carbsG.toInt()}g · F ${food.fatG.toInt()}g",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -892,13 +867,13 @@ fun NutritionScreen(
                         OutlinedTextField(value = nameEn, onValueChange = { nameEn = it }, label = { Text(tr4("Name", "نام (انگلیسی)", "الاسم (إنجليزي)", "Name (EN)")) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("custom_food_name_input"))
                         OutlinedTextField(value = nameFa, onValueChange = { nameFa = it }, label = { Text(tr4("Persian name (optional)", "نام فارسی (اختیاری)", "الاسم الفارسي (اختياري)", "Persischer Name (optional)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = gramsStr, onValueChange = { gramsStr = it }, label = { Text(tr4("Serving g", "گرم هر پرس", "جرام/حصة", "Portion g")) }, singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = kcalStr, onValueChange = { kcalStr = it }, label = { Text(tr4("kcal", "کالری", "سعرة", "kcal")) }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = gramsStr, onValueChange = { gramsStr = it }, label = { Text(tr4("Serving (g)", "پرس (g)", "حصة (g)", "Portion (g)")) }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = kcalStr, onValueChange = { kcalStr = it }, label = { Text("kcal") }, singleLine = true, modifier = Modifier.weight(1f))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            OutlinedTextField(value = pStr, onValueChange = { pStr = it }, label = { Text(tr4("P (g)", "پروتئین", "ب (جم)", "P (g)")) }, singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = cStr, onValueChange = { cStr = it }, label = { Text(tr4("C (g)", "کربو", "ك (جم)", "KH (g)")) }, singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = fStr, onValueChange = { fStr = it }, label = { Text(tr4("F (g)", "چربی", "د (جم)", "F (g)")) }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = pStr, onValueChange = { pStr = it }, label = { Text("P (g)") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = cStr, onValueChange = { cStr = it }, label = { Text("C (g)") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = fStr, onValueChange = { fStr = it }, label = { Text("F (g)") }, singleLine = true, modifier = Modifier.weight(1f))
                         }
                     }
                 },
@@ -970,9 +945,9 @@ fun NutritionScreen(
                 title = { Text(tr4("Daily nutrition goals", "اهداف روزانه تغذیه", "أهداف التغذية اليومية", "Tägliche Ernährungsziele")) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(tr4("Calories: $kcal kcal", "کالری: $kcal کیلوکالری", "السعرات: $kcal سعرة", "Kalorien: $kcal kcal"), style = MaterialTheme.typography.titleMedium)
+                        Text(tr4("Calories: $kcal kcal", "کالری: $kcal kcal", "السعرات: $kcal kcal", "Kalorien: $kcal kcal"), style = MaterialTheme.typography.titleMedium)
                         Slider(value = kcal.toFloat(), onValueChange = { kcal = (it.toInt() / 50) * 50 }, valueRange = 1200f..4500f)
-                        Text(tr4("Protein: $prot g", "پروتئین: $prot گرم", "البروتين: $prot جم", "Protein: $prot g"), style = MaterialTheme.typography.titleMedium)
+                        Text(tr4("Protein: $prot g", "پروتئین: $prot g", "البروتين: $prot g", "Protein: $prot g"), style = MaterialTheme.typography.titleMedium)
                         Slider(value = prot.toFloat(), onValueChange = { prot = (it.toInt() / 5) * 5 }, valueRange = 60f..300f)
                     }
                 },
