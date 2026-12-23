@@ -25,6 +25,7 @@ import com.varzin.app.ui.viewmodel.GymUiState
 /**
  * Journal Screen reached from the Home Bento "Journal" card (Photo 3).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun JournalScreen(
     state: GymUiState,
@@ -102,9 +103,17 @@ fun JournalScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(lt("Title")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         listOf("Strong", "Dialed", "Tired", "Sore").forEach { m ->
-                            FilterChip(selected = mood == m, onClick = { mood = m }, label = { Text(lt(m)) })
+                            FilterChip(
+                                selected = mood == m,
+                                onClick = { mood = m },
+                                label = { Text(lt(m), maxLines = 1, softWrap = false) }
+                            )
                         }
                     }
                     OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text(lt("Notes")) }, minLines = 3, modifier = Modifier.fillMaxWidth())
