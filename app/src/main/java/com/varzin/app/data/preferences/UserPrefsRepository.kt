@@ -37,7 +37,7 @@ data class UserPreferences(
     val bodyWeightKg: Int = 75,
     val heightCm: Int = 178,
     // Science & Personalization Engine Preferences
-    val appLanguage: AppLanguage = AppLanguage.EN,
+    val appLanguage: AppLanguage = AppLanguage.FA,
     val biologicalSex: BiologicalSex = BiologicalSex.MALE,
     val ageYears: Int = 28,
     val activityTier: ActivityTier = ActivityTier.MODERATE,
@@ -127,7 +127,7 @@ class UserPrefsRepository(private val context: Context) {
             username = prefs[Keys.USERNAME] ?: "varzin",
             bodyWeightKg = prefs[Keys.BODY_WEIGHT_KG] ?: 75,
             heightCm = prefs[Keys.HEIGHT_CM] ?: 178,
-            appLanguage = runCatching { AppLanguage.valueOf(prefs[Keys.APP_LANGUAGE] ?: "EN") }.getOrDefault(AppLanguage.EN),
+            appLanguage = runCatching { AppLanguage.valueOf(prefs[Keys.APP_LANGUAGE] ?: "FA") }.getOrDefault(AppLanguage.FA),
             biologicalSex = runCatching { BiologicalSex.valueOf(prefs[Keys.BIOLOGICAL_SEX] ?: "MALE") }.getOrDefault(BiologicalSex.MALE),
             ageYears = prefs[Keys.AGE_YEARS] ?: 28,
             activityTier = runCatching { ActivityTier.valueOf(prefs[Keys.ACTIVITY_TIER] ?: "MODERATE") }.getOrDefault(ActivityTier.MODERATE),

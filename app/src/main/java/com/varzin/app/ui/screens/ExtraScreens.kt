@@ -34,6 +34,7 @@ fun JournalScreen(
 ) {
     BackHandler(onBack = onBack)
     var showAdd by remember { mutableStateOf(false) }
+    val activeLang = LocalAppLanguage.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -46,10 +47,19 @@ fun JournalScreen(
                     CircleBackBtn(onClick = onBack)
                     Column {
                         Text(lt("Journal"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-                        Text("${state.journalEntries.size} notes", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            tr4(
+                                "${state.journalEntries.size} notes",
+                                "${state.journalEntries.size} یادداشت",
+                                "${state.journalEntries.size} ملاحظات",
+                                "${state.journalEntries.size} Notizen"
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
-                CircleIconBtn(icon = Icons.Rounded.Add, contentDescription = "New note", onClick = { showAdd = true })
+                CircleIconBtn(icon = Icons.Rounded.Add, contentDescription = lt("New note"), onClick = { showAdd = true })
             }
         }
 
@@ -59,21 +69,22 @@ fun JournalScreen(
                     Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(lt("No training notes yet"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(lt("Write down how sessions felt, technique cues, sleep quality, or PR reflections."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        GymPillButton(text = "Write a note", onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth())
+                        GymPillButton(text = lt("Write a note"), onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
         } else {
             items(state.journalEntries, key = { it.id }) { j ->
+                val moodLabel = lt(j.mood)
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("${j.title} · ${j.mood}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            IconButton(onClick = { onDeleteJournal(j.id) }, modifier = Modifier.size(32.dp)) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete", modifier = Modifier.size(18.dp))
+                            Text("${lt(j.title)} · $moodLabel", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            IconButton(onClick = { onDeleteJournal(j.id) }, modifier = Modifier.size(48.dp)) {
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = lt("Delete"), modifier = Modifier.size(18.dp))
                             }
                         }
-                        Text(formatShortDate(j.timestamp), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
+                        Text(formatLocalizedShortDate(j.timestamp, activeLang), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
                         Text(j.content, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -93,7 +104,7 @@ fun JournalScreen(
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(lt("Title")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("Strong", "Dialed", "Tired", "Sore").forEach { m ->
-                            FilterChip(selected = mood == m, onClick = { mood = m }, label = { Text(m) })
+                            FilterChip(selected = mood == m, onClick = { mood = m }, label = { Text(lt(m)) })
                         }
                     }
                     OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text(lt("Notes")) }, minLines = 3, modifier = Modifier.fillMaxWidth())
@@ -134,11 +145,20 @@ fun PickExercisesForWorkoutScreen(
                 CircleBackBtn(onClick = onBack)
                 Column {
                     Text(lt("Pick exercises"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
-                    Text("${selected.size} selected", style = MaterialTheme.typography.labelMedium, color = PeachAccent)
+                    Text(
+                        tr4(
+                            "${selected.size} selected",
+                            "${selected.size} انتخاب شده",
+                            "${selected.size} مختار",
+                            "${selected.size} gewählt"
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = PeachAccent
+                    )
                 }
             }
             if (selected.isNotEmpty()) {
-                GymPillButton(text = "Start (${selected.size})", onClick = { onStartWithSlugs(selected) }, height = 42.dp)
+                GymPillButton(text = "${lt("Start")} (${selected.size})", onClick = { onStartWithSlugs(selected) }, height = 42.dp)
             }
         }
         Spacer(Modifier.height(10.dp))

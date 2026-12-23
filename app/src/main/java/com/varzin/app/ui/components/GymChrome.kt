@@ -530,19 +530,19 @@ fun ActivityHeatmapGrid(
     val level3 = AmberWarm
     val mutedText = MaterialTheme.colorScheme.onSurfaceVariant
 
+    val activeLang = LocalAppLanguage.current
     val cols = 16
-    val monthLabels = remember {
-        val fmt = SimpleDateFormat("MMM", Locale.ENGLISH)
-        val cal = Calendar.getInstance()
+    val monthLabels = remember(activeLang) {
         val labels = mutableMapOf<Int, String>()
         var lastMonth = -1
         for (c in 0 until cols) {
             val cCal = Calendar.getInstance().apply {
                 add(Calendar.WEEK_OF_YEAR, -(cols - 1 - c))
             }
+            val lbl = formatLocalizedMonthShort(cCal.time, activeLang)
             val m = cCal.get(Calendar.MONTH)
             if (m != lastMonth) {
-                labels[c] = fmt.format(cCal.time)
+                labels[c] = lbl
                 lastMonth = m
             }
         }
@@ -567,7 +567,7 @@ fun ActivityHeatmapGrid(
                 modifier = Modifier.width(12.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                listOf("M", "T", "W", "T", "F", "S", "S").forEach { d ->
+                localizedDayLetters(activeLang).forEach { d ->
                     Text(d, style = MaterialTheme.typography.labelSmall, color = mutedText, fontSize = 9.sp)
                 }
             }
@@ -624,16 +624,8 @@ fun StartWorkoutModalSheet(
     onStartFreestyle: () -> Unit
 ) {
     val activeLang = LocalAppLanguage.current
-    val locale = remember(activeLang) {
-        when (activeLang) {
-            com.varzin.app.domain.science.AppLanguage.FA -> Locale("fa", "IR")
-            com.varzin.app.domain.science.AppLanguage.AR -> Locale("ar")
-            com.varzin.app.domain.science.AppLanguage.DE -> Locale.GERMAN
-            else -> Locale.ENGLISH
-        }
-    }
-    val todayLabel = remember(locale) {
-        SimpleDateFormat("EEEE, MMM d", locale).format(Date())
+    val todayLabel = remember(activeLang) {
+        formatLocalizedTodayDate(System.currentTimeMillis(), activeLang)
     }
     val exercisesWord = tr4("exercises", "حرکت", "تمرين", "Übungen")
     ModalBottomSheet(

@@ -51,7 +51,7 @@
       schemaVersion: SCHEMA_VERSION,
       prefs: {
         theme: 'dark',
-        lang: 'EN',
+        lang: 'FA',
         unit: 'kg',
         snow: false,
         weeklyGoal: 4,

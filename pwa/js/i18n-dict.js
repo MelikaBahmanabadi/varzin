@@ -561,7 +561,38 @@
     'Arm (cm)': ['دور بازو (cm)', 'الذراع (سم)', 'Arm (cm)'],
     'BMR Formula Mode': ['روش محاسبه BMR', 'طريقة حساب BMR', 'BMR-Formel'],
     'kcal/srv': ['کالری/وعده', 'سعرة/حصة', 'kcal/Port.'],
-    'C / F': ['کربو / چربی', 'كربو / دهون', 'KH / Fett']
+    'C / F': ['کربو / چربی', 'كربو / دهون', 'KH / Fett'],
+    'Goal met!': ['هدف هفته تکمیل شد!', 'تحقق الهدف!', 'Ziel erreicht!'],
+    'Full Body': ['فول‌بادی (کل بدن)', 'كامل الجسم', 'Ganzkörper'],
+    'Pull Day': ['روز کششی (پشت و جلو بازو)', 'يوم السحب', 'Pull-Tag'],
+    'Push Day': ['روز فشاری (سینه و سرشانه)', 'يوم الدفع', 'Push-Tag'],
+    'Leg Day': ['روز پا', 'يوم الأرجل', 'Beintag'],
+    'Upper Body': ['بالاتنه', 'الجزء العلوي', 'Oberkörper'],
+    'Lower Body': ['پایین‌تنه', 'الجزء السفلي', 'Unterkörper'],
+    'Compound strength session': ['تمرین قدرتی چندمفصلی', 'جلسة قوة مركبة', 'Komplexes Krafttraining'],
+    'Sauna · Cold · Breathing': ['سونا · آب سرد · تنفس', 'ساونا · برد · تنفس', 'Sauna · Kälte · Atmung'],
+    'GPX & outdoor routes': ['مسیرهای GPX و فضای باز', 'مسارات GPX الخارجية', 'GPX & Outdoor-Routen'],
+    '1RM Calculator': ['ماشین‌حساب 1RM', 'حاسبة 1RM', '1RM-Rechner'],
+    'BMI Calculator': ['ماشین‌حساب BMI', 'حاسبة BMI', 'BMI-Rechner'],
+    'Calories Calculator': ['ماشین‌حساب کالری', 'حاسبة السعرات', 'Kalorien-Rechner'],
+    'Body Fat Calculator': ['ماشین‌حساب درصد چربی', 'حاسبة الدهون', 'Körperfett-Rechner'],
+    'FFMI Calculator': ['ماشین‌حساب FFMI', 'حاسبة FFMI', 'FFMI-Rechner'],
+    'Plates Calculator': ['ماشین‌حساب صفحه‌چین', 'حاسبة الأقراص', 'Scheiben-Rechner'],
+    'Warm-up Calculator': ['ماشین‌حساب گرم‌کردن', 'حاسبة الإحماء', 'Aufwärm-Rechner'],
+    'RPE load Calculator': ['ماشین‌حساب RPE', 'حاسبة RPE', 'RPE-Rechner'],
+    'Strength score Calculator': ['ماشین‌حساب امتیاز قدرت', 'حاسبة نقاط القوة', 'Kraftwert-Rechner'],
+    'Ideal weight Calculator': ['ماشین‌حساب وزن ایده‌آل', 'حاسبة الوزن المثالي', 'Idealgewicht-Rechner'],
+    'Pace Calculator': ['ماشین‌حساب سرعت دویدن', 'حاسبة وتيرة الجري', 'Pace-Rechner'],
+    'Strong': ['قدرتمند', 'قوي', 'Stark'],
+    'Dialed': ['متمرکز', 'مركز', 'Fokussiert'],
+    'Tired': ['خسته', 'متعب', 'Müde'],
+    'Sore': ['کوفته', 'مرهق', 'Muskelkater'],
+    'Title (e.g. Heavy Squats felt fast)': ['عنوان (مثلاً اسکات سنگین امروز عالی بود)', 'العنوان (مثل السكوات كان ممتازًا)', 'Titel (z.B. Schwere Kniebeugen)'],
+    'Notes on sleep, joints, cues...': ['یادداشت درباره خواب، مفاصل و نکات فنی...', 'ملاحظات حول النوم والمفاصل والأداء...', 'Notizen zu Schlaf, Gelenken, Technik...'],
+    'Empty bar (20 kg)': ['میله خالی (۲۰ کیلو)', 'بار فارغ (20 كجم)', 'Leere Stange (20 kg)'],
+    'No notes': ['بدون یادداشت', 'لا توجد ملاحظات', 'Keine Notizen'],
+    'Decrease': ['کاهش', 'إنقاص', 'Verringern'],
+    'Increase': ['افزایش', 'زيادة', 'Erhöhen']
   };
 
   // Reverse map from Persian/Arabic/German literals back to English key for unified re-translation
@@ -675,6 +706,39 @@
     }
     if ((m = s.match(/^Logged\s+(.+)$/i))) {
       return tr4(lang, s, `ثبت شد: ${m[1]}`, `تم التسجيل: ${m[1]}`, `Erfasst: ${m[1]}`);
+    }
+    if ((m = s.match(/^See all\s*\((\d+)\)$/i))) {
+      return tr4(lang, s, `مشاهده همه (${m[1]})`, `عرض الكل (${m[1]})`, `Alle anzeigen (${m[1]})`);
+    }
+    if ((m = s.match(/^(\d+)\s+saved$/i))) {
+      return tr4(lang, s, `${m[1]} ذخیره شده`, `${m[1]} محفوظ`, `${m[1]} gespeichert`);
+    }
+    if ((m = s.match(/^(\d+)\s+entries$/i))) {
+      return tr4(lang, s, `${m[1]} یادداشت`, `${m[1]} إدخالات`, `${m[1]} Einträge`);
+    }
+    if ((m = s.match(/^(\d+)\s+sessions?\s+left$/i))) {
+      return tr4(lang, s, `${m[1]} جلسه باقیمانده`, `${m[1]} جلسات متبقية`, `${m[1]} Einheiten offen`);
+    }
+    if ((m = s.match(/^Routines\s*\((\d+)\)$/i))) {
+      return tr4(lang, s, `برنامه‌ها (${m[1]})`, `الروتين (${m[1]})`, `Routinen (${m[1]})`);
+    }
+    if ((m = s.match(/^Set\s+(\d+)\s*\((\d+)%\)$/i))) {
+      return tr4(lang, s, `ست ${m[1]} (${m[2]}٪)`, `المجموعة ${m[1]} (${m[2]}%)`, `Satz ${m[1]} (${m[2]}%)`);
+    }
+    if ((m = s.match(/^(\d+)%\s+of\s+your\s+max$/i))) {
+      return tr4(lang, s, `${m[1]}٪ از حداکثر توان شما`, `${m[1]}% من أقصى وزن`, `${m[1]}% deines Maximums`);
+    }
+    if ((m = s.match(/^Recommended\s+working\s+load\s+at\s+RPE\s+([\d.]+)$/i))) {
+      return tr4(lang, s, `وزنه پیشنهادی در RPE ${m[1]}`, `الوزن المقترح عند RPE ${m[1]}`, `Empfohlenes Gewicht bei RPE ${m[1]}`);
+    }
+    if ((m = s.match(/^Browse\s+all\s+(\d+)\s+exercises.*$/i))) {
+      return tr4(lang, s, `مشاهده همه ${m[1]} حرکت و ساخت تمرین آزاد`, `تصفح كل ${m[1]} تمرينًا وبناء جلسة حرة`, `Alle ${m[1]} Übungen durchsuchen`);
+    }
+    if ((m = s.match(/^(\d+)\s*\/\s*(\d+)\s+kcal$/i))) {
+      return `${m[1]} / ${m[2]} ${tr4(lang, 'kcal', 'کالری', 'سعرة', 'kcal')}`;
+    }
+    if ((m = s.match(/^(\d+)\s*\/\s*(\d+)\s+ml\s+water$/i))) {
+      return `${m[1]} / ${m[2]} ${tr4(lang, 'ml water', 'میلی‌لیتر آب', 'مل ماء', 'ml Wasser')}`;
     }
     return null;
   }

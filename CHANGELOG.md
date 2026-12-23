@@ -5,6 +5,21 @@ All notable changes to **Varzin** (Android + PWA) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.7] - 2026-12-23
+
+### Added
+- **Electric Phosphor Green App Logo (`#A8EE2D`)**: Regenerated custom adaptive and raster launcher icons across all Android mipmap densities (`mdpi`–`xxxhdpi`) plus matching PWA icons (`192`, `512`, `apple-touch-icon`).
+- **Dark Theme & Persian Defaults**: Set default theme to Dark and default language to Persian (`FA`) on both Android (`UserPrefsRepository`) and PWA (`db-repository.js` & `index.html`).
+
+### Fixed
+- **Register Role Labels Font (`ورزشکار` / `مربی`)**: Added missing `titleSmall`, `bodySmall`, `displayLarge`, `displayMedium`, and `headlineLarge` roles to Android `PersianGymTypography` (and `GymTypography`) so every text slot renders with Vazirmatn / Nunito.
+- **Post-Registration Welcome Message**: Localized welcome/login/logout banners in Android `GymViewModel` and registration toast in PWA `app.js` across EN, FA, AR, and DE.
+- **Full Localization of Today, Date, Focus, Week Strip, Activity, Recommended, Routines, Tools & Journal**:
+  - Localized Today date header using Android ICU Persian Solar Hijri calendar (`fa_IR@calendar=persian`) and active locale on PWA.
+  - Localized `Today's Focus`, 7-day strip, Activity heatmap months/days, `See all` / `See all (N)` buttons, `Routines`, `Tools` (all 12 calculators), and `Journal` screens across all 4 languages on both Android and PWA.
+  - Fixed `renderGymHubScreen` Arabic mode displaying Persian text.
+  - Bumped PWA cache-busting to `?v=1.2.7` and Service Worker cache to `varzin-pwa-v13`.
+
 ## [1.2.6] - 2026-12-22
 
 ### Added

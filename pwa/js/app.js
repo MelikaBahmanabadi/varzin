@@ -634,8 +634,33 @@
     const goalPct = Math.min(1, weekWorkouts.length / Math.max(1, state.prefs.weeklyGoal || 4));
     const wr = 20, wc = 2 * Math.PI * wr;
 
+    const lang = state.prefs.lang || 'FA';
+    const tr4 = (en, faTxt, arTxt, deTxt) => (window.VarzinI18N ? window.VarzinI18N.tr4(lang, en, faTxt, arTxt, deTxt) : (fa ? faTxt : en));
+    const focusNameMap = {
+      'full body': ['فول‌بادی (کل بدن)', 'كامل الجسم', 'Ganzkörper'],
+      'pull day': ['روز کششی (پشت و جلو بازو)', 'يوم السحب', 'Pull-Tag'],
+      'push day': ['روز فشاری (سینه و سرشانه)', 'يوم الدفع', 'Push-Tag'],
+      'leg day': ['روز پا', 'يوم الأرجل', 'Beintag'],
+      'upper body': ['بالاتنه', 'الجزء العلوي', 'Oberkörper'],
+      'lower body': ['پایین‌تنه', 'الجزء السفلي', 'Unterkörper']
+    };
+    const localizedRoutineName = (n) => {
+      const k = String(n || '').trim().toLowerCase();
+      const row = focusNameMap[k];
+      if (!row) return n;
+      return tr4(n, row[0], row[1], row[2]);
+    };
+    const focusDesc = focusRoutine.desc === 'Compound strength session'
+      ? tr4('Compound strength session', 'تمرین قدرتی چندمفصلی', 'جلسة قوة مركبة', 'Komplexes Krafttraining')
+      : (focusRoutine.desc || '');
     const workoutDays = new Set(state.workouts.map((w) => localDateStr(w.startedAt)));
-    const dayLabels = fa ? ['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    const dayLabels = lang === 'FA'
+      ? ['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی']
+      : lang === 'AR'
+        ? ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح']
+        : lang === 'DE'
+          ? ['M', 'D', 'M', 'D', 'F', 'S', 'S']
+          : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     const stripHtml = dayLabels.map((lbl, idx) => {
       const d = new Date();
       d.setDate(d.getDate() + (idx - dow));
@@ -680,14 +705,14 @@
 
       ${state.activeSession ? `
         <div class="card card-interactive row-between" style="border-color:var(--peach);background:rgba(168,238,45,0.12)" data-action="nav" data-route="session">
-          <div><span class="badge-pill warn">LIVE WORKOUT</span> <strong style="margin-inline-start:6px">${esc(state.activeSession.title)}</strong></div>
+          <div><span class="badge-pill warn">${tr4('LIVE WORKOUT', 'تمرین فعال', 'تمرين مباشر', 'LAUFENDES TRAINING')}</span> <strong style="margin-inline-start:6px">${esc(state.activeSession.title)}</strong></div>
           <span class="pill-btn small peach-btn">${t('resume_workout')}</span>
         </div>
       ` : ''}
 
       ${(myAsgn.length || mySched.length || myNotes.length) ? `
         <div class="card col-gap" style="border-color:rgba(143,163,119,0.45)">
-          <span class="eyebrow" style="color:var(--sage)">${fa ? 'برنامه و نکات مربی' : 'COACH PLAN & NOTES'}</span>
+          <span class="eyebrow" style="color:var(--sage)">${tr4('COACH PLAN & NOTES', 'برنامه و نکات مربی', 'خطة وملاحظات المدرب', 'TRAINERPLAN & NOTIZEN')}</span>
           ${myAsgn.map((a) => {
             const prog = programs.find((p) => p.id === a.programId);
             if (!prog) return '';
@@ -701,8 +726,8 @@
           }).join('')}
           ${mySched.map((s) => `
             <div class="sub-box row-between">
-              <div><strong>${esc(s.title)}</strong><div class="muted">${new Date(s.scheduledForMs).toLocaleDateString()}</div></div>
-              <button type="button" class="pill-btn small peach-btn" data-action="start-scheduled" data-id="${esc(s.id)}">Start</button>
+              <div><strong>${esc(s.title)}</strong><div class="muted">${new Date(s.scheduledForMs).toLocaleDateString(loc)}</div></div>
+              <button type="button" class="pill-btn small peach-btn" data-action="start-scheduled" data-id="${esc(s.id)}">${tr4('Start', 'شروع', 'بدء', 'Start')}</button>
             </div>
           `).join('')}
           ${myNotes.map((n) => `
@@ -714,8 +739,8 @@
       <div class="card focus-hero-card col-gap">
         <div class="focus-runner-bg">${A.icon('runner')}</div>
         <span class="eyebrow" style="color:var(--peach)">${t('today_focus')}</span>
-        <h2 class="h1" style="text-transform:uppercase;letter-spacing:-0.02em">${esc(focusRoutine.name)}</h2>
-        <div class="muted">${esc(focusRoutine.desc)} · ${focusRoutine.slugs.length} exercises</div>
+        <h2 class="h1" style="${(lang === 'FA' || lang === 'AR') ? 'letter-spacing:0' : 'text-transform:uppercase;letter-spacing:-0.02em'}">${esc(localizedRoutineName(focusRoutine.name))}</h2>
+        <div class="muted">${esc(focusDesc)} · ${tr4(`${focusRoutine.slugs.length} exercises`, `${focusRoutine.slugs.length} حرکت`, `${focusRoutine.slugs.length} تمرين`, `${focusRoutine.slugs.length} Übungen`)}</div>
         <button type="button" class="pill-btn white-btn full" data-action="open-start-sheet">${A.icon('play')} <span>${t('start_workout')}</span></button>
       </div>
 
@@ -733,7 +758,7 @@
           </svg>
           <div>
             <div class="h3">${t('this_week')}</div>
-            <div class="muted">${weekWorkouts.length >= state.prefs.weeklyGoal ? 'Goal met!' : `${state.prefs.weeklyGoal - weekWorkouts.length} sessions left`}</div>
+            <div class="muted">${weekWorkouts.length >= state.prefs.weeklyGoal ? tr4('Goal met!', 'هدف هفته تکمیل شد!', 'تحقق الهدف!', 'Ziel erreicht!') : tr4(`${state.prefs.weeklyGoal - weekWorkouts.length} sessions left`, `${state.prefs.weeklyGoal - weekWorkouts.length} جلسه باقیمانده`, `${state.prefs.weeklyGoal - weekWorkouts.length} جلسات متبقية`, `${state.prefs.weeklyGoal - weekWorkouts.length} Einheiten offen`)}</div>
           </div>
         </div>
         <div class="row-gap" style="gap:14px">
@@ -746,15 +771,15 @@
       <div class="bento-3">
         <div class="card card-interactive bento-folder-card" data-action="nav" data-route="train">
           ${A.bentoFolderHeader('routines')}
-          <div><div class="h3">${t('routines')}</div><div class="muted">${state.routines.length} saved</div></div>
+          <div><div class="h3">${t('routines')}</div><div class="muted">${tr4(`${state.routines.length} saved`, `${state.routines.length} ذخیره شده`, `${state.routines.length} محفوظ`, `${state.routines.length} gespeichert`)}</div></div>
         </div>
         <div class="card card-interactive bento-folder-card" data-action="nav" data-route="tools">
           ${A.bentoFolderHeader('tools')}
-          <div><div class="h3">${t('tools')}</div><div class="muted">12 calculators</div></div>
+          <div><div class="h3">${t('tools')}</div><div class="muted">${tr4('12 calculators', '۱۲ ماشین‌حساب', '12 حاسبة', '12 Rechner')}</div></div>
         </div>
         <div class="card card-interactive bento-folder-card" data-action="nav" data-route="journal">
           ${A.bentoFolderHeader('journal')}
-          <div><div class="h3">${t('journal')}</div><div class="muted">${state.journal.length} entries</div></div>
+          <div><div class="h3">${t('journal')}</div><div class="muted">${state.journal.length ? tr4(`${state.journal.length} entries`, `${state.journal.length} یادداشت`, `${state.journal.length} إدخالات`, `${state.journal.length} Einträge`) : tr4('No notes', 'بدون یادداشت', 'لا توجد ملاحظات', 'Keine Notizen')}</div></div>
         </div>
       </div>
 
@@ -764,7 +789,7 @@
         return `
           <div class="card col-gap" style="border-color:rgba(143,163,119,0.45)">
             <div class="row-between">
-              <span class="eyebrow" style="color:var(--sage)">${fa ? 'اتصال به مربی (محلی)' : 'COACH CONNECTION'}</span>
+              <span class="eyebrow" style="color:var(--sage)">${tr4('COACH CONNECTION', 'اتصال به مربی (محلی)', 'الربط بالمدرب', 'TRAINERVERBINDUNG')}</span>
               ${linkedCoach ? `<span class="badge-pill good">${esc(linkedCoach.inviteCode || 'LINKED')}</span>` : ''}
             </div>
             ${linkedCoach ? `
@@ -773,12 +798,12 @@
                   <strong>${esc(linkedCoach.displayName)}</strong>
                   <div class="muted">${esc(linkedCoach.specialty || '')}</div>
                 </div>
-                <button type="button" class="pill-btn small danger-btn" data-action="unlink-coach">${fa ? 'قطع اتصال' : 'Unlink'}</button>
+                <button type="button" class="pill-btn small danger-btn" data-action="unlink-coach">${tr4('Unlink', 'قطع اتصال', 'فصل', 'Trennen')}</button>
               </div>
             ` : `
               <div class="row-gap">
-                <input id="coach-link-code-in" class="input mono" placeholder="${fa ? 'مثلاً VRZ-4821' : 'Enter code e.g. VRZ-4821'}" style="flex:1;text-transform:uppercase"/>
-                <button type="button" class="pill-btn small peach-btn" data-action="link-coach-code">${fa ? 'اتصال' : 'Link'}</button>
+                <input id="coach-link-code-in" class="input mono" placeholder="${tr4('Enter code e.g. VRZ-4821', 'مثلاً VRZ-4821', 'مثال VRZ-4821', 'z.B. VRZ-4821')}" style="flex:1;text-transform:uppercase"/>
+                <button type="button" class="pill-btn small peach-btn" data-action="link-coach-code">${tr4('Link', 'اتصال', 'ربط', 'Link')}</button>
               </div>
             `}
           </div>
@@ -788,8 +813,8 @@
       <!-- Gym Hub Bento -->
       <div class="card card-interactive row-between" data-action="nav" data-route="gym-hub">
         <div>
-          <div class="h3">${fa ? 'باشگاه و کلاس‌های گروهی' : 'Gym Hub · Group Classes'}</div>
-          <div class="muted">${(state.gymClasses || []).length} ${fa ? 'کلاس برنامه‌ریزی‌شده · مشاهده و ثبت‌نام' : 'classes available · browse & enroll'}</div>
+          <div class="h3">${tr4('Gym Hub · Group Classes', 'باشگاه و کلاس‌های گروهی', 'النادي · الحصص الجماعية', 'Studio · Gruppenkurse')}</div>
+          <div class="muted">${tr4(`${(state.gymClasses || []).length} classes available · browse & enroll`, `${(state.gymClasses || []).length} کلاس برنامه‌ریزی‌شده · مشاهده و ثبت‌نام`, `${(state.gymClasses || []).length} حصص متاحة · تصفح وتسجيل`, `${(state.gymClasses || []).length} Kurse verfügbar`)}</div>
         </div>
         ${A.icon('chevron')}
       </div>
@@ -801,12 +826,12 @@
             <span class="circle-icon-btn" style="color:var(--peach);pointer-events:none">${A.icon('brain')}</span>
             <div>
               <div class="h3">${t('smart_coach')}</div>
-              <div class="muted">${esc(snap.plan.periodization[fa ? 'fa' : 'en'])} · ${snap.energy.targetDailyKcal} kcal/day</div>
+              <div class="muted">${esc(snap.plan.periodization[fa ? 'fa' : 'en'])} · ${snap.energy.targetDailyKcal} ${tr4('kcal/day', 'کالری/روز', 'سعرة/يوم', 'kcal/Tag')}</div>
             </div>
           </div>
-          <span class="badge-pill ${snap.plan.reassessmentRecommended ? 'warn' : 'good'}">${snap.plan.reassessmentRecommended ? 'TEST DUE' : 'ACTIVE'}</span>
+          <span class="badge-pill ${snap.plan.reassessmentRecommended ? 'warn' : 'good'}">${snap.plan.reassessmentRecommended ? tr4('TEST DUE', 'ارزیابی', 'اختبار مستحق', 'TEST FÄLLIG') : tr4('ACTIVE', 'فعال', 'نشط', 'AKTIV')}</span>
         </div>
-        <div class="muted">P ${snap.macros.proteinG}g · C ${snap.macros.carbsG}g · F ${snap.macros.totalFatG}g · ${esc(snap.activeProtoEval ? (fa ? snap.activeProtoEval.spec.titleFa : snap.activeProtoEval.spec.titleEn) : '')}</div>
+        <div class="muted">${tr4('P', 'پ', 'ب', 'P')} ${snap.macros.proteinG}g · ${tr4('C', 'ک', 'ك', 'KH')} ${snap.macros.carbsG}g · ${tr4('F', 'چ', 'د', 'F')} ${snap.macros.totalFatG}g · ${esc(snap.activeProtoEval ? (fa ? snap.activeProtoEval.spec.titleFa : snap.activeProtoEval.spec.titleEn) : '')}</div>
       </div>
 
       ${state.prefs.showNutritionOnHome !== false ? `
@@ -815,7 +840,7 @@
           <div class="row-between">
             <div>
               <div class="h3">${t('nutrition')}</div>
-              <div class="muted">${todayKcal} / ${kcalGoal} kcal · ${todayWater} / ${waterGoal} ml water</div>
+              <div class="muted">${todayKcal} / ${kcalGoal} ${tr4('kcal', 'کالری', 'سعرة', 'kcal')} · ${todayWater} / ${waterGoal} ${tr4('ml water', 'میلی‌لیتر آب', 'مل ماء', 'ml Wasser')}</div>
             </div>
             <button type="button" class="pill-btn small" data-action="add-water" data-ml="250" data-day="${today}">+250 ml</button>
           </div>
@@ -825,26 +850,26 @@
 
       <div class="row-between">
         <h3 class="h2">${t('recommended')}</h3>
-        <button type="button" class="pill-btn small" data-action="jump-tab" data-tab="library">See all (${catalog.length})</button>
+        <button type="button" class="pill-btn small" data-action="jump-tab" data-tab="library">${tr4(`See all (${catalog.length})`, `مشاهده همه (${catalog.length})`, `عرض الكل (${catalog.length})`, `Alle anzeigen (${catalog.length})`)}</button>
       </div>
       <div class="h-scroll">${recCards}</div>
 
       <div class="card col-gap">
         <div class="row-between">
           <h3 class="h3">${t('activity')}</h3>
-          <button type="button" class="pill-btn small" data-action="jump-tab" data-tab="progress">See all</button>
+          <button type="button" class="pill-btn small" data-action="jump-tab" data-tab="progress">${tr4('See all', 'مشاهده همه', 'عرض الكل', 'Alle anzeigen')}</button>
         </div>
         ${renderHeatmapHtml()}
       </div>
 
       <div class="bento-2">
         <div class="card card-interactive col-gap" data-action="nav" data-route="recovery">
-          <div class="row-between"><span class="h3">${t('recovery')}</span><span class="badge-pill beta">BETA</span></div>
-          <div class="muted">Sauna · Cold · Breathing</div>
+          <div class="row-between"><span class="h3">${t('recovery')}</span><span class="badge-pill beta">${tr4('BETA', 'آزمایشی', 'تجريبي', 'BETA')}</span></div>
+          <div class="muted">${tr4('Sauna · Cold · Breathing', 'سونا · آب سرد · تنفس', 'ساونا · برد · تنفس', 'Sauna · Kälte · Atmung')}</div>
         </div>
         <div class="card card-interactive col-gap" data-action="nav" data-route="routes">
-          <div class="row-between"><span class="h3">${t('routes')}</span><span class="badge-pill beta">BETA</span></div>
-          <div class="muted">GPX &amp; outdoor routes</div>
+          <div class="row-between"><span class="h3">${t('routes')}</span><span class="badge-pill beta">${tr4('BETA', 'آزمایشی', 'تجريبي', 'BETA')}</span></div>
+          <div class="muted">${tr4('GPX & outdoor routes', 'مسیرهای GPX و فضای باز', 'مسارات GPX الخارجية', 'GPX & Outdoor-Routen')}</div>
         </div>
       </div>
     `;
@@ -864,7 +889,8 @@
       const colDate = new Date(today);
       colDate.setDate(today.getDate() - w * 7);
       const m = colDate.getMonth();
-      monthsRow.push(`<span>${m !== lastM ? colDate.toLocaleDateString('en-US', { month: 'short' }) : ''}</span>`);
+      const loc = window.VarzinI18N ? window.VarzinI18N.locale(state.prefs.lang) : 'en-US';
+      monthsRow.push(`<span>${m !== lastM ? colDate.toLocaleDateString(loc, { month: 'short' }) : ''}</span>`);
       lastM = m;
       const cells = [];
       for (let d = 0; d < 7; d++) {
@@ -882,6 +908,15 @@
 
   // ===================== TRAIN & PICK EXERCISES =====================
   function renderTrainScreen(coachSnap) {
+    const lang = state.prefs.lang || 'FA';
+    const tr4 = (en, faTxt, arTxt, deTxt) => (window.VarzinI18N ? window.VarzinI18N.tr4(lang, en, faTxt, arTxt, deTxt) : en);
+    const dayShortList = lang === 'FA'
+      ? ['دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه', 'یکشنبه']
+      : lang === 'AR'
+        ? ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد']
+        : lang === 'DE'
+          ? ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+          : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const catalog = allExercises();
     const eqSet = activeGymEquipmentSet();
     const activePlace = (state.gymPlaces || []).find((g) => g.id === state.prefs.activeGymPlaceId);
@@ -890,14 +925,14 @@
       return `
         <div class="row-between">
           <div class="row-gap">
-            <button type="button" class="circle-icon-btn" data-action="back">${A.icon('back')}</button>
-            <h1 class="h2">${t('body_map')}</h1>
+            <button type="button" class="circle-icon-btn" data-action="back" aria-label="${tr4('Back', 'بازگشت', 'رجوع', 'Zurück')}">${A.icon('back')}</button>
+            <h1 class="h2">${t('routines')}</h1>
           </div>
-          <button type="button" class="pill-btn small peach-btn" data-action="open-create-routine">+ Routine</button>
+          <button type="button" class="pill-btn small peach-btn" data-action="open-create-routine">${tr4('+ Routine', '+ روتین جدید', '+ روتين جديد', '+ Routine')}</button>
         </div>
         <div class="seg-pills" style="width:100%">
-          <button type="button" class="seg-pill" style="flex:1" data-action="train-tab" data-tab="focus">Choose a focus</button>
-          <button type="button" class="seg-pill active" style="flex:1" data-action="train-tab" data-tab="routines">Routines (${state.routines.length})</button>
+          <button type="button" class="seg-pill" style="flex:1" data-action="train-tab" data-tab="focus">${tr4('Choose a focus', 'انتخاب تمرکز عضلانی', 'اختر التركيز العضلي', 'Fokus wählen')}</button>
+          <button type="button" class="seg-pill active" style="flex:1" data-action="train-tab" data-tab="routines">${tr4(`Routines (${state.routines.length})`, `برنامه‌ها (${state.routines.length})`, `الروتين (${state.routines.length})`, `Routinen (${state.routines.length})`)}</button>
         </div>
         ${state.routines.map((r) => `
           <div class="card col-gap">
@@ -909,12 +944,12 @@
               <button type="button" class="circle-icon-btn" data-action="del-routine" data-id="${r.id}">${A.icon('trash')}</button>
             </div>
             <div class="chip-row">
-              <span class="badge-pill">${r.slugs.length} exercises</span>
-              ${(r.days || []).map((d) => `<span class="badge-pill">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][d-1] || ''}</span>`).join('')}
+              <span class="badge-pill">${tr4(`${r.slugs.length} exercises`, `${r.slugs.length} حرکت`, `${r.slugs.length} تمرين`, `${r.slugs.length} Übungen`)}</span>
+              ${(r.days || []).map((d) => `<span class="badge-pill">${dayShortList[d-1] || ''}</span>`).join('')}
             </div>
             <div class="row-gap">
-              <button type="button" class="pill-btn peach-btn" style="flex:1" data-action="start-routine" data-id="${r.id}">${A.icon('play')} Start</button>
-              <button type="button" class="pill-btn small" data-action="start-deload" data-id="${r.id}">70% Deload</button>
+              <button type="button" class="pill-btn peach-btn" style="flex:1" data-action="start-routine" data-id="${r.id}">${A.icon('play')} ${tr4('Start', 'شروع', 'بدء', 'Start')}</button>
+              <button type="button" class="pill-btn small" data-action="start-deload" data-id="${r.id}">${tr4('70% Deload', 'دیلود ۷۰٪', 'تخفيف 70%', '70% Deload')}</button>
             </div>
           </div>
         `).join('')}
@@ -928,35 +963,35 @@
     return `
       <div class="row-between">
         <div class="row-gap">
-          <button type="button" class="circle-icon-btn" data-action="back">${A.icon('back')}</button>
+          <button type="button" class="circle-icon-btn" data-action="back" aria-label="${tr4('Back', 'بازگشت', 'رجوع', 'Zurück')}">${A.icon('back')}</button>
           <h1 class="h2">${t('body_map')}</h1>
         </div>
-        <button type="button" class="pill-btn small" data-action="nav" data-route="settings">${activePlace ? esc(activePlace.name) : 'All Equipment'}</button>
+        <button type="button" class="pill-btn small" data-action="nav" data-route="settings">${activePlace ? esc(activePlace.name) : tr4('All Equipment', 'همه تجهیزات', 'جميع المعدات', 'Alle Geräte')}</button>
       </div>
       <div class="seg-pills" style="width:100%">
-        <button type="button" class="seg-pill active" style="flex:1" data-action="train-tab" data-tab="focus">Choose a focus</button>
-        <button type="button" class="seg-pill" style="flex:1" data-action="train-tab" data-tab="routines">Routines (${state.routines.length})</button>
+        <button type="button" class="seg-pill active" style="flex:1" data-action="train-tab" data-tab="focus">${tr4('Choose a focus', 'انتخاب تمرکز عضلانی', 'اختر التركيز العضلي', 'Fokus wählen')}</button>
+        <button type="button" class="seg-pill" style="flex:1" data-action="train-tab" data-tab="routines">${tr4(`Routines (${state.routines.length})`, `برنامه‌ها (${state.routines.length})`, `الروتين (${state.routines.length})`, `Routinen (${state.routines.length})`)}</button>
       </div>
 
       <div class="card col-gap">
         <div class="row-between">
-          <div class="h3">Tap muscles on front or back</div>
+          <div class="h3">${tr4('Tap muscles on front or back', 'روی عضلات جلو یا پشت بدن ضربه بزنید', 'اضغط على العضلات الأمامية أو الخلفية', 'Muskeln vorne oder hinten antippen')}</div>
           <label class="row-gap" style="font-size:12px;font-weight:700;cursor:pointer">
             <input type="checkbox" ${trainDeload ? 'checked' : ''} data-action="toggle-train-deload"/>
-            70% Deload
+            ${tr4('70% Deload', 'دیلود ۷۰٪', 'تخفيف 70%', '70% Deload')}
           </label>
         </div>
         ${A.dualBodyMapHtml({ mode: 'WEEK', values: {}, selected: selectedMuscles, isDark: effectiveIsDark(), action: 'toggle-focus-muscle' })}
         <div class="chip-row">
-          ${selectedMuscles.size ? [...selectedMuscles].map((m) => `<span class="badge-pill good">${m}</span>`).join('') : '<span class="muted">Tap any muscle region above to auto-build a targeted session.</span>'}
+          ${selectedMuscles.size ? [...selectedMuscles].map((m) => `<span class="badge-pill good">${m}</span>`).join('') : `<span class="muted">${tr4('Tap any muscle region above to auto-build a targeted session.', 'برای ساخت خودکار جلسه، روی یکی از عضلات بالا ضربه بزنید.', 'اضغط على أي عضلة أعلاه لبناء جلسة مستهدفة.', 'Tippe oben auf einen Muskel für ein gezieltes Training.')}</span>`}
         </div>
-        ${matched.length ? `<button type="button" class="pill-btn peach-btn full" data-action="start-focus-muscles">${A.icon('play')} Start ${trainDeload ? 'Deload ' : ''}Session (${matched.length} exercises)</button>` : ''}
+        ${matched.length ? `<button type="button" class="pill-btn peach-btn full" data-action="start-focus-muscles">${A.icon('play')} ${tr4(`Start ${trainDeload ? 'Deload ' : ''}Session (${matched.length} exercises)`, `شروع تمرین${trainDeload ? ' دیلود' : ''} (${matched.length} حرکت)`, `ابدأ جلسة${trainDeload ? ' تخفيف' : ''} (${matched.length} تمرين)`, `${trainDeload ? 'Deload-' : ''}Einheit starten (${matched.length} Übungen)`)}</button>` : ''}
       </div>
 
       <div class="card row-between card-interactive" data-action="nav" data-route="pick-workout">
         <div>
-          <div class="h3">Pick custom exercises</div>
-          <div class="muted">Browse all ${catalog.length} exercises &amp; build a freestyle workout</div>
+          <div class="h3">${tr4('Pick custom exercises', 'انتخاب حرکات دلخواه', 'اختر تمارين مخصصة', 'Eigene Übungen wählen')}</div>
+          <div class="muted">${tr4(`Browse all ${catalog.length} exercises & build a freestyle workout`, `مشاهده همه ${catalog.length} حرکت و ساخت تمرین آزاد`, `تصفح كل ${catalog.length} تمرينًا وبناء جلسة حرة`, `Alle ${catalog.length} Übungen durchsuchen`)}</div>
         </div>
         ${A.icon('chevron')}
       </div>
@@ -2813,7 +2848,14 @@
             navStack = []; subRoute = null;
             refreshStorageInfo();
             render();
-            toast(`Welcome, ${activeAccount.displayName}!`);
+            const wMsg = lang === 'FA'
+              ? `خوش آمدید، ${activeAccount.displayName}!`
+              : lang === 'AR'
+                ? `مرحبًا بك، ${activeAccount.displayName}!`
+                : lang === 'DE'
+                  ? `Willkommen, ${activeAccount.displayName}!`
+                  : `Welcome, ${activeAccount.displayName}!`;
+            toast(wMsg);
           }).catch((err) => { authError = err.message || 'Registration failed'; render(); });
         break;
       }

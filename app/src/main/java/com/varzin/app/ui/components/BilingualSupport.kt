@@ -30,7 +30,115 @@ import androidx.compose.ui.unit.dp
 import com.varzin.app.domain.science.AppLanguage
 import com.varzin.app.ui.theme.PeachAccent
 
-val LocalAppLanguage = compositionLocalOf { AppLanguage.EN }
+import android.icu.text.SimpleDateFormat as IcuSimpleDateFormat
+import android.icu.util.ULocale
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+val LocalAppLanguage = compositionLocalOf { AppLanguage.FA }
+
+fun formatLocalizedTodayDate(ms: Long, lang: AppLanguage): String = runCatching {
+    when (lang) {
+        AppLanguage.FA -> IcuSimpleDateFormat("EEEE، d MMMM", ULocale("fa_IR@calendar=persian")).format(Date(ms))
+        AppLanguage.AR -> SimpleDateFormat("EEEE، d MMMM", Locale("ar")).format(Date(ms))
+        AppLanguage.DE -> SimpleDateFormat("EEEE, d. MMM", Locale.GERMAN).format(Date(ms))
+        AppLanguage.EN -> SimpleDateFormat("EEEE, MMM d", Locale.ENGLISH).format(Date(ms))
+    }
+}.getOrElse {
+    SimpleDateFormat("EEEE, MMM d", Locale.ENGLISH).format(Date(ms))
+}
+
+fun formatLocalizedShortDate(ms: Long, lang: AppLanguage): String = runCatching {
+    when (lang) {
+        AppLanguage.FA -> IcuSimpleDateFormat("d MMMM، HH:mm", ULocale("fa_IR@calendar=persian")).format(Date(ms))
+        AppLanguage.AR -> SimpleDateFormat("d MMMM، HH:mm", Locale("ar")).format(Date(ms))
+        AppLanguage.DE -> SimpleDateFormat("d. MMM, HH:mm", Locale.GERMAN).format(Date(ms))
+        AppLanguage.EN -> SimpleDateFormat("MMM d, HH:mm", Locale.ENGLISH).format(Date(ms))
+    }
+}.getOrElse {
+    SimpleDateFormat("MMM d, HH:mm", Locale.ENGLISH).format(Date(ms))
+}
+
+fun formatLocalizedMonthShort(date: Date, lang: AppLanguage): String = runCatching {
+    when (lang) {
+        AppLanguage.FA -> IcuSimpleDateFormat("MMM", ULocale("fa_IR@calendar=persian")).format(date)
+        AppLanguage.AR -> SimpleDateFormat("MMM", Locale("ar")).format(date)
+        AppLanguage.DE -> SimpleDateFormat("MMM", Locale.GERMAN).format(date)
+        AppLanguage.EN -> SimpleDateFormat("MMM", Locale.ENGLISH).format(date)
+    }
+}.getOrElse {
+    SimpleDateFormat("MMM", Locale.ENGLISH).format(date)
+}
+
+fun localizedDayLetters(lang: AppLanguage): List<String> = when (lang) {
+    // Mon..Sun order matching Calendar.MONDAY..Calendar.SUNDAY used in week strips & heatmaps
+    AppLanguage.FA -> listOf("د", "س", "چ", "پ", "ج", "ش", "ی")
+    AppLanguage.AR -> listOf("ن", "ث", "ر", "خ", "ج", "س", "ح")
+    AppLanguage.DE -> listOf("M", "D", "M", "D", "F", "S", "S")
+    AppLanguage.EN -> listOf("M", "T", "W", "T", "F", "S", "S")
+}
+
+fun localizedRoutineName(name: String, lang: AppLanguage): String {
+    if (lang == AppLanguage.EN) return name
+    return when (name.trim().lowercase(Locale.ROOT)) {
+        "pull day", "pull" -> when (lang) {
+            AppLanguage.FA -> "روز کششی (پشت و جلو بازو)"
+            AppLanguage.AR -> "يوم السحب"
+            AppLanguage.DE -> "Pull-Tag"
+            else -> name
+        }
+        "push day", "push" -> when (lang) {
+            AppLanguage.FA -> "روز فشاری (سینه، سرشانه و پشت بازو)"
+            AppLanguage.AR -> "يوم الدفع"
+            AppLanguage.DE -> "Push-Tag"
+            else -> name
+        }
+        "leg day", "legs", "legs day" -> when (lang) {
+            AppLanguage.FA -> "روز پا"
+            AppLanguage.AR -> "يوم الأرجل"
+            AppLanguage.DE -> "Beintag"
+            else -> name
+        }
+        "upper body", "upper" -> when (lang) {
+            AppLanguage.FA -> "بالاتنه"
+            AppLanguage.AR -> "الجزء العلوي"
+            AppLanguage.DE -> "Oberkörper"
+            else -> name
+        }
+        "lower body", "lower" -> when (lang) {
+            AppLanguage.FA -> "پایین‌تنه"
+            AppLanguage.AR -> "الجزء السفلي"
+            AppLanguage.DE -> "Unterkörper"
+            else -> name
+        }
+        "full body", "full body split" -> when (lang) {
+            AppLanguage.FA -> "فول‌بادی (کل بدن)"
+            AppLanguage.AR -> "كامل الجسم"
+            AppLanguage.DE -> "Ganzkörper"
+            else -> name
+        }
+        "chest & triceps", "chest and triceps" -> when (lang) {
+            AppLanguage.FA -> "سینه و پشت بازو"
+            AppLanguage.AR -> "الصدر والترايسبس"
+            AppLanguage.DE -> "Brust & Trizeps"
+            else -> name
+        }
+        "back & biceps", "back and biceps" -> when (lang) {
+            AppLanguage.FA -> "پشت و جلو بازو"
+            AppLanguage.AR -> "الظهر والبايسبس"
+            AppLanguage.DE -> "Rücken & Bizeps"
+            else -> name
+        }
+        "arms & shoulders", "shoulders & arms" -> when (lang) {
+            AppLanguage.FA -> "سرشانه و بازو"
+            AppLanguage.AR -> "الأكتاف والذراعين"
+            AppLanguage.DE -> "Schultern & Arme"
+            else -> name
+        }
+        else -> name
+    }
+}
 
 @Composable
 fun tr(en: String, fa: String): String = when (val lang = LocalAppLanguage.current) {

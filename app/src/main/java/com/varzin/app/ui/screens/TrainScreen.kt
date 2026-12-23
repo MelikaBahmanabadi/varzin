@@ -86,12 +86,17 @@ fun TrainScreen(
                 CircleBackBtn(onClick = onBack)
                 Column {
                     Text(
-                        text = if (selectedTab == 0) "Choose a focus" else "Routines",
+                        text = if (selectedTab == 0) lt("Choose a focus") else lt("Routines"),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        text = if (selectedTab == 0) "Tap muscles on front or back" else "${state.routines.size} routines saved",
+                        text = if (selectedTab == 0) lt("Tap muscles on front or back") else tr4(
+                            "${state.routines.size} routines saved",
+                            "${state.routines.size} روتین ذخیره شده",
+                            "${state.routines.size} روتين محفوظ",
+                            "${state.routines.size} Routinen gespeichert"
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -100,7 +105,7 @@ fun TrainScreen(
             if (selectedTab == 1) {
                 CircleIconBtn(
                     icon = Icons.Rounded.Add,
-                    contentDescription = "Create routine",
+                    contentDescription = lt("Create Routine"),
                     onClick = { showCreateRoutine = true },
                     modifier = Modifier.testTag("create_routine_button")
                 )
@@ -118,7 +123,15 @@ fun TrainScreen(
                 .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
         ) {
             Row(modifier = Modifier.padding(4.dp)) {
-                listOf("Choose a focus", "Routines (${state.routines.size})").forEachIndexed { idx, label ->
+                listOf(
+                    lt("Choose a focus"),
+                    tr4(
+                        "Routines (${state.routines.size})",
+                        "روتین‌ها (${state.routines.size})",
+                        "الروتين (${state.routines.size})",
+                        "Routinen (${state.routines.size})"
+                    )
+                ).forEachIndexed { idx, label ->
                     val sel = selectedTab == idx
                     Box(
                         modifier = Modifier
@@ -163,7 +176,7 @@ fun TrainScreen(
                             ) {
                                 Text(lt("Tap muscles to target"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 if (selectedMuscles.isNotEmpty()) {
-                                    SmallPillButton(text = "Clear", onClick = { selectedMuscles = emptySet() })
+                                    SmallPillButton(text = lt("Clear"), onClick = { selectedMuscles = emptySet() })
                                 }
                             }
 
@@ -238,9 +251,15 @@ fun TrainScreen(
                 }
 
                 item {
+                    val muscleJoined = selectedMuscles.joinToString(" + ") { it.label }
                     GymPillButton(
-                        text = if (selectedMuscles.isEmpty()) "Start Freestyle Workout"
-                        else "Start ${selectedMuscles.joinToString(" + ") { it.label }} Session",
+                        text = if (selectedMuscles.isEmpty()) lt("Start Freestyle Workout")
+                        else tr4(
+                            "Start $muscleJoined Session",
+                            "شروع تمرین $muscleJoined",
+                            "ابدأ جلسة $muscleJoined",
+                            "$muscleJoined-Einheit starten"
+                        ),
                         icon = Icons.Rounded.PlayArrow,
                         onClick = { onStartFromMuscles(selectedMuscles, isDeload) },
                         modifier = Modifier
@@ -251,8 +270,14 @@ fun TrainScreen(
 
                 if (matchedExercises.isNotEmpty()) {
                     item {
+                        val kitName = state.activePlace?.name ?: tr4("YOUR KIT", "تجهیزات شما", "معداتك", "DEIN KIT")
                         Text(
-                            text = "SUGGESTED FOR ${state.activePlace?.name?.uppercase() ?: "YOUR KIT"} (${matchedExercises.size})",
+                            text = tr4(
+                                "SUGGESTED FOR ${kitName.uppercase()} (${matchedExercises.size})",
+                                "پیشنهادی برای $kitName (${matchedExercises.size})",
+                                "مقترح لـ $kitName (${matchedExercises.size})",
+                                "EMPFOHLEN FÜR $kitName (${matchedExercises.size})"
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -295,7 +320,7 @@ fun TrainScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 GymPillButton(
-                                    text = "Create Routine",
+                                    text = lt("Create Routine"),
                                     onClick = { showCreateRoutine = true },
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -305,8 +330,9 @@ fun TrainScreen(
                 }
 
                 items(state.routines, key = { it.id }) { routine ->
+                    val activeLang = LocalAppLanguage.current
                     val slugs = routine.exerciseSlugsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-                    val dayLabels = listOf("M", "T", "W", "T", "F", "S", "S")
+                    val dayLabels = localizedDayLetters(activeLang)
                     val activeDays = routine.scheduledDaysCsv.split(",").mapNotNull { it.trim().toIntOrNull() }.toSet()
 
                     GymCard(modifier = Modifier.fillMaxWidth()) {
@@ -317,7 +343,7 @@ fun TrainScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(routine.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                    Text(localizedRoutineName(routine.name, activeLang), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                                     if (routine.description.isNotBlank()) {
                                         Text(
                                             routine.description,
@@ -327,7 +353,7 @@ fun TrainScreen(
                                     }
                                 }
                                 IconButton(onClick = { onDeleteRoutine(routine.id) }) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete routine", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = lt("Delete"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
 
@@ -350,21 +376,26 @@ fun TrainScreen(
                             }
 
                             Text(
-                                text = "${slugs.size} exercises · ${routine.defaultRestSeconds}s rest",
+                                text = tr4(
+                                    "${slugs.size} exercises · ${routine.defaultRestSeconds}s rest",
+                                    "${slugs.size} حرکت · ${routine.defaultRestSeconds} ثانیه استراحت",
+                                    "${slugs.size} تمرين · ${routine.defaultRestSeconds}ث راحة",
+                                    "${slugs.size} Übungen · ${routine.defaultRestSeconds}s Pause"
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
 
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 GymPillButton(
-                                    text = "Start",
+                                    text = lt("Start"),
                                     icon = Icons.Rounded.PlayArrow,
                                     onClick = { onStartRoutine(routine, false) },
                                     height = 46.dp,
                                     modifier = Modifier.weight(1f)
                                 )
                                 SmallPillButton(
-                                    text = "Deload 70%",
+                                    text = lt("Deload 70%"),
                                     onClick = { onStartRoutine(routine, true) }
                                 )
                             }
@@ -430,7 +461,7 @@ private fun CreateRoutineDialog(
                 )
                 Text(lt("Schedule Days"), style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    listOf("M", "T", "W", "T", "F", "S", "S").forEachIndexed { i, lbl ->
+                    localizedDayLetters(LocalAppLanguage.current).forEachIndexed { i, lbl ->
                         val d = i + 1
                         FilterChip(
                             selected = selectedDays.contains(d),
@@ -445,7 +476,16 @@ private fun CreateRoutineDialog(
                 OutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
-                    label = { Text("Search exercises (${pickedSlugs.size} picked)") },
+                    label = {
+                        Text(
+                            tr4(
+                                "Search exercises (${pickedSlugs.size} picked)",
+                                "جستجوی حرکات (${pickedSlugs.size} انتخاب شده)",
+                                "ابحث في التمارين (${pickedSlugs.size} مختار)",
+                                "Übungen suchen (${pickedSlugs.size} gewählt)"
+                            )
+                        )
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )

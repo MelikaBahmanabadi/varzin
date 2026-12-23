@@ -156,7 +156,7 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(appText.includes('function localDateStr'));
   assert.ok(appText.includes('SKIP_WAITING'));
   const swText = fs.readFileSync(path.resolve('pwa/sw.js'), 'utf8');
-  assert.ok(swText.includes('varzin-pwa-v12'));
+  assert.ok(swText.includes('varzin-pwa-v13'));
   assert.ok(swText.includes("cache: 'reload'"));
   assert.ok(swText.includes('ignoreSearch: true'));
   assert.ok(swText.includes('./js/i18n-dict.js'));
@@ -166,8 +166,8 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(swText.includes('SKIP_WAITING'));
   const htmlText = fs.readFileSync(path.resolve('pwa/index.html'), 'utf8');
   assert.ok(htmlText.includes('id="update-banner"'));
-  assert.ok(htmlText.includes('./styles.css?v=1.2.6'));
-  assert.ok(htmlText.includes('./js/i18n-dict.js?v=1.2.6'));
+  assert.ok(htmlText.includes('./styles.css?v=1.2.7'));
+  assert.ok(htmlText.includes('./js/i18n-dict.js?v=1.2.7'));
   const cssText = fs.readFileSync(path.resolve('pwa/styles.css'), 'utf8');
   assert.ok(cssText.includes('color: inherit;'));
   assert.ok(cssText.includes('--peach: #A8EE2D;'));

@@ -32,31 +32,47 @@
 
   // ===================== TOOLS (ALL 12 CALCULATORS) =====================
   const ALL_TOOLS = [
-    { id: '1rm', title: '1RM', subtitle: 'Estimated one-rep max' },
-    { id: 'bmi', title: 'BMI', subtitle: 'Body mass index' },
-    { id: 'calories', title: 'Calories', subtitle: 'Calories & macros' },
-    { id: 'bodyfat', title: 'Body Fat', subtitle: 'Body fat percentage' },
-    { id: 'ffmi', title: 'FFMI', subtitle: 'How much muscle for your height' },
-    { id: 'plates', title: 'Plates', subtitle: 'Barbell plate calculator' },
-    { id: 'warmup', title: 'Warm-up', subtitle: 'Ramp-up sets' },
-    { id: 'rpe', title: 'RPE load', subtitle: 'Weight for the effort you want' },
-    { id: 'protein', title: 'Daily protein', subtitle: 'Daily intake for your goal' },
-    { id: 'dots', title: 'Strength score', subtitle: 'Relative bodyweight score' },
-    { id: 'ideal', title: 'Ideal weight', subtitle: 'Target frame weight range' },
-    { id: 'pace', title: 'Pace', subtitle: 'Running pace & race splits' }
+    { id: '1rm', title: '1RM', subtitle: 'Estimated one-rep max', fa: ['یک تکرار بیشینه (1RM)', 'تخمین حداکثر وزنه تک‌تکرار'], ar: ['أقصى تكرار (1RM)', 'تقدير أقصى وزن لتكرار واحد'], de: ['1RM', 'Geschätztes 1RM'] },
+    { id: 'bmi', title: 'BMI', subtitle: 'Body mass index', fa: ['شاخص توده بدنی (BMI)', 'محاسبه شاخص توده بدنی'], ar: ['مؤشر كتلة الجسم', 'مؤشر كتلة الجسم'], de: ['BMI', 'Body-Mass-Index'] },
+    { id: 'calories', title: 'Calories', subtitle: 'Calories & macros', fa: ['کالری و ماکرو', 'نیاز روزانه کالری و درشت‌مغذی'], ar: ['السعرات والماكرو', 'السعرات والماكرو اليومية'], de: ['Kalorien', 'Kalorien & Makros'] },
+    { id: 'bodyfat', title: 'Body Fat', subtitle: 'Body fat percentage', fa: ['درصد چربی بدن', 'تخمین درصد چربی بدن'], ar: ['نسبة الدهون', 'تقدير نسبة دهون الجسم'], de: ['Körperfett', 'Körperfettanteil'] },
+    { id: 'ffmi', title: 'FFMI', subtitle: 'How much muscle for your height', fa: ['شاخص توده عضلانی', 'میزان عضله نسبت به قد'], ar: ['مؤشر الكتلة الخالية', 'حجم العضلات بالنسبة للطول'], de: ['FFMI', 'Muskelmasse zur Größe'] },
+    { id: 'plates', title: 'Plates', subtitle: 'Barbell plate calculator', fa: ['صفحه‌چین هالتر', 'محاسبه صفحات هر طرف هالتر'], ar: ['أقراص البار', 'حاسبة أقراص البار'], de: ['Hantelscheiben', 'Scheiben-Rechner'] },
+    { id: 'warmup', title: 'Warm-up', subtitle: 'Ramp-up sets', fa: ['ست‌های گرم‌کردن', 'برنامه افزایش تدریجی وزنه'], ar: ['مجموعات الإحماء', 'مجموعات التدرج'], de: ['Aufwärmen', 'Ramp-up-Sätze'] },
+    { id: 'rpe', title: 'RPE load', subtitle: 'Weight for the effort you want', fa: ['وزنه بر اساس RPE', 'محاسبه وزنه مناسب شدت تمرین'], ar: ['الوزن حسب RPE', 'الوزن المناسب لشدة الجهد'], de: ['RPE-Last', 'Gewicht nach Anstrengung'] },
+    { id: 'protein', title: 'Daily protein', subtitle: 'Daily intake for your goal', fa: ['پروتئین روزانه', 'میزان پروتئین روزانه برای هدف شما'], ar: ['البروتين اليومي', 'الاحتياج اليومي حسب هدفك'], de: ['Tagesprotein', 'Tagesbedarf für dein Ziel'] },
+    { id: 'dots', title: 'Strength score', subtitle: 'Relative bodyweight score', fa: ['امتیاز قدرت (DOTS)', 'امتیاز قدرت نسبی به وزن بدن'], ar: ['نقاط القوة (DOTS)', 'نتيجة القوة النسبية للوزن'], de: ['Kraftwert', 'Relativer Kraftwert'] },
+    { id: 'ideal', title: 'Ideal weight', subtitle: 'Target frame weight range', fa: ['وزن ایده‌آل', 'محدوده وزن ایده‌آل بدن'], ar: ['الوزن المثالي', 'نطاق الوزن المثالي'], de: ['Idealgewicht', 'Idealer Gewichtsbereich'] },
+    { id: 'pace', title: 'Pace', subtitle: 'Running pace & race splits', fa: ['سرعت دویدن (Pace)', 'محاسبه سرعت هر کیلومتر دویدن'], ar: ['وتيرة الجري (Pace)', 'حساب وتيرة الجري'], de: ['Pace', 'Lauftempo & Splits'] }
   ];
+
+  function xtr4(lang, en, fa, ar, de) {
+    if (lang === 'FA') return fa;
+    if (lang === 'AR') return ar;
+    if (lang === 'DE') return de;
+    return en;
+  }
+
+  function toolTitle(t, lang) {
+    return xtr4(lang, t.title, t.fa[0], t.ar[0], t.de[0]);
+  }
+  function toolSub(t, lang) {
+    return xtr4(lang, t.subtitle, t.fa[1], t.ar[1], t.de[1]);
+  }
 
   function renderToolsScreen(ctx) {
     const { state, toolId, toolVars } = ctx;
+    const lang = state.prefs.lang || 'FA';
     const unit = state.prefs.unit || 'kg';
+    const tx = (en, fa, ar, de) => xtr4(lang, en, fa, ar, de);
 
     if (!toolId) {
       return `
         <div class="screen-head row-gap">
-          <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+          <button type="button" class="circle-icon-btn" data-action="back" aria-label="${tx('Back', 'بازگشت', 'رجوع', 'Zurück')}">${A.icon('back')}</button>
           <div>
-            <h1 class="h2">Tools</h1>
-            <div class="muted">12 calculators for your training</div>
+            <h1 class="h2">${tx('Tools', 'ابزارها', 'الأدوات', 'Tools')}</h1>
+            <div class="muted">${tx('12 calculators for your training', '۱۲ ماشین‌حساب علمی تمرین', '12 حاسبة علمية لتدريبك', '12 Rechner für dein Training')}</div>
           </div>
         </div>
         <div class="bento-2">
@@ -64,8 +80,8 @@
             <div class="card card-interactive tool-grid-card" data-action="open-tool" data-id="${t.id}">
               ${A.toolTileIconSvg(t.id)}
               <div>
-                <div class="h3">${esc(t.title)}</div>
-                <div class="muted">${esc(t.subtitle)}</div>
+                <div class="h3">${esc(toolTitle(t, lang))}</div>
+                <div class="muted">${esc(toolSub(t, lang))}</div>
               </div>
             </div>
           `).join('')}
@@ -74,7 +90,10 @@
     }
 
     const tool = ALL_TOOLS.find((t) => t.id === toolId) || ALL_TOOLS[0];
-    const title = toolId === '1rm' ? '1RM Calculator' : toolId === 'protein' ? 'Daily protein' : `${tool.title} Calculator`;
+    const tName = toolTitle(tool, lang);
+    const title = toolId === 'protein'
+      ? tName
+      : tx(`${tool.title} Calculator`, `ماشین‌حساب ${tName}`, `حاسبة ${tName}`, `${tName}-Rechner`);
     const tv = toolVars;
 
     let heroVal = '', heroSub = '', bodyHtml = '';
@@ -83,20 +102,22 @@
       const est1rm = S.epley1Rm(tv.weightKg, tv.reps);
       const targetLoad = Math.round((est1rm * tv.pct / 100) * 2) / 2;
       const pb = S.computeBarbellPlates(targetLoad, 20);
-      const plateTxt = pb.plates.length ? pb.plates.map((p) => `${p.count}×${p.kg}${unit}`).join(' + ') + ' /side' : 'Empty bar (20 kg)';
+      const plateTxt = pb.plates.length
+        ? pb.plates.map((p) => `${p.count}×${p.kg}${unit}`).join(' + ') + tx(' /side', ' /هر طرف', ' /جانب', ' /Seite')
+        : tx('Empty bar (20 kg)', 'میله خالی (۲۰ کیلو)', 'بار فارغ (20 كجم)', 'Leere Stange (20 kg)');
       heroVal = `${est1rm.toFixed(1)} ${unit}`;
-      heroSub = 'Estimated 1-rep max (Epley formula)';
+      heroSub = tx('Estimated 1-rep max (Epley formula)', 'تخمین یک تکرار بیشینه (فرمول اپلی)', 'أقصى تكرار مقدر (معادلة إيبلي)', 'Geschätztes 1RM (Epley-Formel)');
       bodyHtml = `
         <div class="card col-gap" style="padding:0">
-          ${stepperRowPair('Weight lifted', `${tv.weightKg} ${unit}`, 'weightKg', 2.5)}
+          ${stepperRowPair(tx('Weight lifted', 'وزنه جابه‌جاشده', 'الوزن المرفوع', 'Gehobenes Gewicht'), `${tv.weightKg} ${unit}`, 'weightKg', 2.5, lang)}
           <div class="divider"></div>
-          ${stepperRowPair('Reps performed', `${tv.reps}`, 'reps', 1)}
+          ${stepperRowPair(tx('Reps performed', 'تعداد تکرار', 'عدد التكرارات', 'Wiederholungen'), `${tv.reps}`, 'reps', 1, lang)}
           <div class="divider"></div>
-          ${stepperRowPair('Percentage', `${tv.pct}%`, 'pct', 5)}
+          ${stepperRowPair(tx('Percentage', 'درصد', 'النسبة', 'Prozent'), `${tv.pct}%`, 'pct', 5, lang)}
         </div>
         <div class="card row-between">
           <div>
-            <div class="h3">${tv.pct}% of your max</div>
+            <div class="h3">${tx(`${tv.pct}% of your max`, `${tv.pct}٪ از حداکثر توان شما`, `${tv.pct}% من أقصى وزن`, `${tv.pct}% deines Maximums`)}</div>
             <div class="muted">${esc(plateTxt)}</div>
           </div>
           <div class="h2 mono">${targetLoad.toFixed(1)} ${unit}</div>
@@ -105,86 +126,92 @@
     } else if (toolId === 'protein') {
       const mults = tv.goalIdx === 0 ? [1.8, 2.2] : tv.goalIdx === 1 ? [1.4, 1.8] : [1.6, 2.0];
       heroVal = `${Math.round(tv.bodyWeightKg * mults[0])}–${Math.round(tv.bodyWeightKg * mults[1])} g`;
-      heroSub = 'Grams a day, spread over your meals';
+      heroSub = tx('Grams a day, spread over your meals', 'گرم در روز، تقسیم‌شده بین وعده‌های غذایی', 'جرام يوميًا موزعة على وجباتك', 'Gramm pro Tag, verteilt auf Mahlzeiten');
       bodyHtml = `
         <div class="card col-gap" style="padding:0">
-          ${goalSelectorHtml(tv.goalIdx)}
+          ${goalSelectorHtml(tv.goalIdx, lang)}
           <div class="divider"></div>
-          ${stepperRowPair('Weight', `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1)}
+          ${stepperRowPair(tx('Weight', 'وزن', 'الوزن', 'Gewicht'), `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1, lang)}
         </div>
-        <div class="muted" style="line-height:1.5">Based on peer-reviewed ISSN resistance training protein recommendations: higher during caloric deficit to protect lean mass.</div>
+        <div class="muted" style="line-height:1.5">${tx('Based on peer-reviewed ISSN resistance training protein recommendations: higher during caloric deficit to protect lean mass.', 'بر اساس توصیه‌های علمی ISSN برای ورزشکاران: در دوره کاهش وزن مقدار بالاتری برای حفظ توده عضلانی پیشنهاد می‌شود.', 'بناءً على توصيات ISSN العلمية: زيادة البروتين أثناء التنشيف تحافظ على الكتلة العضلية.', 'Basierend auf ISSN-Empfehlungen: höher im Kaloriendefizit zum Muskelerhalt.')}</div>
       `;
     } else if (toolId === 'bmi') {
       const hM = tv.heightCm / 100;
       const bmi = tv.bodyWeightKg / (hM * hM);
       heroVal = bmi.toFixed(1);
-      heroSub = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal range' : bmi < 30 ? 'Overweight' : 'High';
+      heroSub = bmi < 18.5
+        ? tx('Underweight', 'کمبود وزن', 'نقص الوزن', 'Untergewicht')
+        : bmi < 25
+          ? tx('Normal range', 'محدوده نرمال', 'نطاق طبيعي', 'Normalbereich')
+          : bmi < 30
+            ? tx('Overweight', 'اضافه وزن', 'زيادة وزن', 'Übergewicht')
+            : tx('High', 'بالا', 'مرتفع', 'Hoch');
       bodyHtml = `<div class="card col-gap" style="padding:0">
-        ${stepperRowPair('Weight', `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1)}
+        ${stepperRowPair(tx('Weight', 'وزن', 'الوزن', 'Gewicht'), `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Height', `${tv.heightCm} cm`, 'heightCm', 1)}
+        ${stepperRowPair(tx('Height', 'قد', 'الطول', 'Größe'), `${tv.heightCm} cm`, 'heightCm', 1, lang)}
       </div>`;
     } else if (toolId === 'calories') {
       const bmr = 10 * tv.bodyWeightKg + 6.25 * tv.heightCm - 5 * tv.age + 5;
       const tdee = Math.round(bmr * 1.55);
       const target = tv.goalIdx === 0 ? tdee - 400 : tv.goalIdx === 1 ? tdee : tdee + 300;
       heroVal = `${target} kcal`;
-      heroSub = 'Daily energy target (moderate training)';
+      heroSub = tx('Daily energy target (moderate training)', 'هدف کالری روزانه (تمرین متوسط)', 'هدف السعرات اليومي (تدريب متوسط)', 'Tägliches Kalorienziel (moderat)');
       bodyHtml = `<div class="card col-gap" style="padding:0">
-        ${goalSelectorHtml(tv.goalIdx)}
+        ${goalSelectorHtml(tv.goalIdx, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Weight', `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1)}
+        ${stepperRowPair(tx('Weight', 'وزن', 'الوزن', 'Gewicht'), `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Height', `${tv.heightCm} cm`, 'heightCm', 1)}
+        ${stepperRowPair(tx('Height', 'قد', 'الطول', 'Größe'), `${tv.heightCm} cm`, 'heightCm', 1, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Age', `${tv.age}`, 'age', 1)}
+        ${stepperRowPair(tx('Age', 'سن', 'العمر', 'Alter'), `${tv.age}`, 'age', 1, lang)}
       </div>`;
     } else if (toolId === 'bodyfat') {
       const diff = Math.max(10, tv.waistCm - tv.neckCm);
       const bf = Math.max(4, Math.min(50, 495 / (1.0324 - 0.19077 * Math.log10(diff) + 0.15456 * Math.log10(tv.heightCm)) - 450));
       heroVal = `${bf.toFixed(1)}%`;
-      heroSub = 'US Navy circumference estimate';
+      heroSub = tx('US Navy circumference estimate', 'تخمین درصد چربی (روش نیروی دریایی)', 'تقدير محيطات البحرية الأمريكية', 'US-Navy-Schätzung');
       bodyHtml = `<div class="card col-gap" style="padding:0">
-        ${stepperRowPair('Waist', `${tv.waistCm} cm`, 'waistCm', 1)}
+        ${stepperRowPair(tx('Waist', 'دور کمر', 'الخصر', 'Taille'), `${tv.waistCm} cm`, 'waistCm', 1, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Neck', `${tv.neckCm} cm`, 'neckCm', 1)}
+        ${stepperRowPair(tx('Neck', 'دور گردن', 'الرقبة', 'Hals'), `${tv.neckCm} cm`, 'neckCm', 1, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Height', `${tv.heightCm} cm`, 'heightCm', 1)}
+        ${stepperRowPair(tx('Height', 'قد', 'الطول', 'Größe'), `${tv.heightCm} cm`, 'heightCm', 1, lang)}
       </div>`;
     } else if (toolId === 'ffmi') {
       const leanKg = tv.bodyWeightKg * (1 - tv.bodyFatPct / 100);
       const hM = tv.heightCm / 100;
       const ffmi = leanKg / (hM * hM) + 6.1 * (1.8 - hM);
       heroVal = ffmi.toFixed(1);
-      heroSub = 'Normalized Fat-Free Mass Index';
+      heroSub = tx('Normalized Fat-Free Mass Index', 'شاخص نرمال‌شده توده بدون چربی', 'مؤشر الكتلة العضلية المعدل', 'Normalisierter FFMI');
       bodyHtml = `<div class="card col-gap" style="padding:0">
-        ${stepperRowPair('Weight', `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1)}
+        ${stepperRowPair(tx('Weight', 'وزن', 'الوزن', 'Gewicht'), `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Height', `${tv.heightCm} cm`, 'heightCm', 1)}
+        ${stepperRowPair(tx('Height', 'قد', 'الطول', 'Größe'), `${tv.heightCm} cm`, 'heightCm', 1, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Body fat', `${tv.bodyFatPct}%`, 'bodyFatPct', 1)}
+        ${stepperRowPair(tx('Body fat', 'درصد چربی', 'نسبة الدهون', 'Körperfett'), `${tv.bodyFatPct}%`, 'bodyFatPct', 1, lang)}
       </div>`;
     } else if (toolId === 'plates') {
       const pb = S.computeBarbellPlates(tv.weightKg, 20);
-      heroVal = pb.plates.length ? pb.plates.map((p) => `${p.count}×${p.kg}${unit}`).join(' + ') : 'Empty bar (20 kg)';
-      heroSub = 'Per side on standard 20 kg bar';
+      heroVal = pb.plates.length ? pb.plates.map((p) => `${p.count}×${p.kg}${unit}`).join(' + ') : tx('Empty bar (20 kg)', 'میله خالی (۲۰ کیلو)', 'بار فارغ (20 كجم)', 'Leere Stange (20 kg)');
+      heroSub = tx('Per side on standard 20 kg bar', 'هر طرف روی میله استاندارد ۲۰ کیلویی', 'لكل جانب على بار 20 كجم', 'Pro Seite auf 20-kg-Stange');
       bodyHtml = `
-        <div class="card col-gap" style="padding:0">${stepperRowPair('Target weight', `${tv.weightKg} ${unit}`, 'weightKg', 2.5)}</div>
+        <div class="card col-gap" style="padding:0">${stepperRowPair(tx('Target weight', 'وزنه هدف', 'الوزن المستهدف', 'Zielgewicht'), `${tv.weightKg} ${unit}`, 'weightKg', 2.5, lang)}</div>
         ${pb.plates.length ? `<div class="card row-gap" style="justify-content:center;flex-wrap:wrap">
-          <span class="badge-pill">20 kg bar</span>
-          ${pb.plates.map((p) => `<span class="badge-pill good">${p.count} × ${p.kg} ${unit} /side</span>`).join('')}
+          <span class="badge-pill">${tx('20 kg bar', 'هالتر ۲۰ کیلو', 'بار 20 كجم', '20-kg-Stange')}</span>
+          ${pb.plates.map((p) => `<span class="badge-pill good">${p.count} × ${p.kg} ${unit} ${tx('/side', '/هر طرف', '/جانب', '/Seite')}</span>`).join('')}
         </div>` : ''}
       `;
     } else if (toolId === 'warmup') {
       heroVal = `${tv.weightKg} ${unit}`;
-      heroSub = 'Working weight ramp-up plan';
+      heroSub = tx('Working weight ramp-up plan', 'برنامه افزایش تدریجی تا وزنه اصلی', 'خطة التدرج إلى وزن العمل', 'Aufwärmplan zum Arbeitsgewicht');
       const pcts = [40, 60, 75, 85];
       bodyHtml = `
-        <div class="card col-gap" style="padding:0">${stepperRowPair('Working weight', `${tv.weightKg} ${unit}`, 'weightKg', 2.5)}</div>
+        <div class="card col-gap" style="padding:0">${stepperRowPair(tx('Working weight', 'وزنه اصلی', 'وزن العمل', 'Arbeitsgewicht'), `${tv.weightKg} ${unit}`, 'weightKg', 2.5, lang)}</div>
         <div class="card col-gap">
           ${pcts.map((p, i) => {
             const w = Math.round((tv.weightKg * p / 100) / 2.5) * 2.5;
-            return `<div class="row-between"><span>Set ${i + 1} (${p}%)</span><strong style="color:var(--peach)">${w} ${unit} × ${8 - i * 2}</strong></div>`;
+            return `<div class="row-between"><span>${tx(`Set ${i + 1} (${p}%)`, `ست ${i + 1} (${p}٪)`, `المجموعة ${i + 1} (${p}%)`, `Satz ${i + 1} (${p}%)`)}</span><strong style="color:var(--peach)">${w} ${unit} × ${8 - i * 2}</strong></div>`;
           }).join('')}
         </div>
       `;
@@ -192,51 +219,51 @@
       const mult = Math.max(0.45, Math.min(1, 1 - (10 - tv.rpe + tv.reps - 1) * 0.028));
       const load = Math.round((tv.weightKg * mult) / 2.5) * 2.5;
       heroVal = `${load.toFixed(1)} ${unit}`;
-      heroSub = `Recommended working load at RPE ${tv.rpe}`;
+      heroSub = tx(`Recommended working load at RPE ${tv.rpe}`, `وزنه پیشنهادی در RPE ${tv.rpe}`, `الوزن المقترح عند RPE ${tv.rpe}`, `Empfohlenes Gewicht bei RPE ${tv.rpe}`);
       bodyHtml = `<div class="card col-gap" style="padding:0">
-        ${stepperRowPair('Estimated 1RM', `${tv.weightKg} ${unit}`, 'weightKg', 2.5)}
+        ${stepperRowPair(tx('Estimated 1RM', 'تخمین 1RM', 'أقصى تكرار 1RM', 'Geschätztes 1RM'), `${tv.weightKg} ${unit}`, 'weightKg', 2.5, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Target reps', `${tv.reps}`, 'reps', 1)}
+        ${stepperRowPair(tx('Target reps', 'تکرار هدف', 'التكرارات المستهدفة', 'Ziel-Wdh.'), `${tv.reps}`, 'reps', 1, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Target RPE', `${tv.rpe}`, 'rpe', 0.5)}
+        ${stepperRowPair(tx('Target RPE', 'شدت هدف (RPE)', 'الشدة المستهدفة (RPE)', 'Ziel-RPE'), `${tv.rpe}`, 'rpe', 0.5, lang)}
       </div>`;
     } else if (toolId === 'dots') {
       const bw = tv.bodyWeightKg;
       const denom = Math.max(250, -307.75 + 24.09 * bw - 0.1918 * bw * bw + 0.000739 * bw * bw * bw);
       const score = Math.round((tv.weightKg * 500) / denom);
-      heroVal = `${score} pts`;
-      heroSub = 'Relative DOTS strength score';
+      heroVal = `${score} ${tx('pts', 'امتیاز', 'نقطة', 'Pkt')}`;
+      heroSub = tx('Relative DOTS strength score', 'امتیاز قدرت نسبی DOTS', 'نتيجة القوة النسبية DOTS', 'Relativer DOTS-Kraftwert');
       bodyHtml = `<div class="card col-gap" style="padding:0">
-        ${stepperRowPair('Total / Lift', `${tv.weightKg} ${unit}`, 'weightKg', 5)}
+        ${stepperRowPair(tx('Total / Lift', 'مجموع رکورد', 'المجموع / الرفعة', 'Total / Lift'), `${tv.weightKg} ${unit}`, 'weightKg', 5, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Bodyweight', `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1)}
+        ${stepperRowPair(tx('Bodyweight', 'وزن بدن', 'وزن الجسم', 'Körpergewicht'), `${tv.bodyWeightKg} kg`, 'bodyWeightKg', 1, lang)}
       </div>`;
     } else if (toolId === 'ideal') {
       const low = Math.round(50 + 0.9 * (tv.heightCm - 152) - 4);
       const high = Math.round(50 + 0.9 * (tv.heightCm - 152) + 8);
       heroVal = `${low}–${high} kg`;
-      heroSub = 'Athletic frame weight range';
-      bodyHtml = `<div class="card col-gap" style="padding:0">${stepperRowPair('Height', `${tv.heightCm} cm`, 'heightCm', 1)}</div>`;
+      heroSub = tx('Athletic frame weight range', 'محدوده وزن ایده‌آل ورزشی', 'نطاق الوزن الرياضي المثالي', 'Athletischer Gewichtsbereich');
+      bodyHtml = `<div class="card col-gap" style="padding:0">${stepperRowPair(tx('Height', 'قد', 'الطول', 'Größe'), `${tv.heightCm} cm`, 'heightCm', 1, lang)}</div>`;
     } else {
       const paceMin = tv.runMinutes / Math.max(0.5, tv.runKm);
       const pM = Math.floor(paceMin);
       const pS = Math.round((paceMin - pM) * 60);
       heroVal = `${pM}:${String(pS).padStart(2, '0')} /km`;
-      heroSub = 'Average running pace';
+      heroSub = tx('Average running pace', 'میانگین سرعت هر کیلومتر', 'متوسط وتيرة الجري', 'Durchschnittliches Lauftempo');
       bodyHtml = `<div class="card col-gap" style="padding:0">
-        ${stepperRowPair('Distance', `${tv.runKm.toFixed(1)} km`, 'runKm', 0.5)}
+        ${stepperRowPair(tx('Distance', 'مسافت', 'المسافة', 'Distanz'), `${tv.runKm.toFixed(1)} km`, 'runKm', 0.5, lang)}
         <div class="divider"></div>
-        ${stepperRowPair('Time', `${tv.runMinutes} min`, 'runMinutes', 1)}
+        ${stepperRowPair(tx('Time', 'زمان', 'الوقت', 'Zeit'), `${tv.runMinutes} ${tx('min', 'دقیقه', 'دقيقة', 'Min.')}`, 'runMinutes', 1, lang)}
       </div>`;
     }
 
     return `
       <div class="screen-head row-gap">
-        <button type="button" class="circle-icon-btn" data-action="close-tool" aria-label="Back">${A.icon('back')}</button>
+        <button type="button" class="circle-icon-btn" data-action="close-tool" aria-label="${tx('Back', 'بازگشت', 'رجوع', 'Zurück')}">${A.icon('back')}</button>
         <h1 class="h2">${esc(title)}</h1>
       </div>
       <div class="card result-hero">
-        <span class="eyebrow">RESULT</span>
+        <span class="eyebrow">${tx('RESULT', 'نتیجه', 'النتيجة', 'ERGEBNIS')}</span>
         <div class="h1 mono">${esc(heroVal)}</div>
         <div class="muted">${esc(heroSub)}</div>
       </div>
@@ -244,21 +271,25 @@
     `;
   }
 
-  function stepperRowPair(label, valText, field, step) {
+  function stepperRowPair(label, valText, field, step, lang) {
     return `<div class="stepper-row">
       <span class="stepper-lbl">${esc(label)}</span>
       <div class="row-gap">
-        <button type="button" class="step-sq-btn" data-action="tool-step" data-field="${field}" data-step="${-step}" aria-label="Decrease">${A.icon('minus')}</button>
+        <button type="button" class="step-sq-btn" data-action="tool-step" data-field="${field}" data-step="${-step}" aria-label="${xtr4(lang, 'Decrease', 'کاهش', 'إنقاص', 'Verringern')}">${A.icon('minus')}</button>
         <span class="stepper-val mono">${esc(valText)}</span>
-        <button type="button" class="step-sq-btn" data-action="tool-step" data-field="${field}" data-step="${step}" aria-label="Increase">${A.icon('plus')}</button>
+        <button type="button" class="step-sq-btn" data-action="tool-step" data-field="${field}" data-step="${step}" aria-label="${xtr4(lang, 'Increase', 'افزایش', 'زيادة', 'Erhöhen')}">${A.icon('plus')}</button>
       </div>
     </div>`;
   }
 
-  function goalSelectorHtml(goalIdx) {
-    const labels = ['Lose', 'Hold', 'Gain'];
+  function goalSelectorHtml(goalIdx, lang) {
+    const labels = [
+      xtr4(lang, 'Lose', 'کاهش', 'خسارة', 'Abnehmen'),
+      xtr4(lang, 'Hold', 'تثبیت', 'ثبات', 'Halten'),
+      xtr4(lang, 'Gain', 'افزایش', 'زيادة', 'Zunehmen')
+    ];
     return `<div class="stepper-row">
-      <span class="stepper-lbl">Goal</span>
+      <span class="stepper-lbl">${xtr4(lang, 'Goal', 'هدف', 'الهدف', 'Ziel')}</span>
       <div class="seg-pills">
         ${labels.map((l, i) => `<button type="button" class="seg-pill ${goalIdx === i ? 'active' : ''}" data-action="tool-goal" data-idx="${i}">${l}</button>`).join('')}
       </div>
@@ -1121,24 +1152,32 @@
   // ===================== JOURNAL SCREEN =====================
   function renderJournalScreen(ctx) {
     const { state } = ctx;
-    const moods = ['Strong', 'Dialed', 'Tired', 'Sore'];
+    const lang = state.prefs.lang || 'FA';
+    const tx = (en, fa, ar, de) => xtr4(lang, en, fa, ar, de);
+    const moods = [
+      { id: 'Strong', label: tx('Strong', 'قدرتمند', 'قوي', 'Stark') },
+      { id: 'Dialed', label: tx('Dialed', 'متمرکز', 'مركز', 'Fokussiert') },
+      { id: 'Tired', label: tx('Tired', 'خسته', 'متعب', 'Müde') },
+      { id: 'Sore', label: tx('Sore', 'کوفته', 'مرهق', 'Muskelkater') }
+    ];
+    const moodLbl = (m) => (moods.find((x) => x.id === m) || moods[0]).label;
     return `
       <div class="row-gap">
-        <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+        <button type="button" class="circle-icon-btn" data-action="back" aria-label="${tx('Back', 'بازگشت', 'رجوع', 'Zurück')}">${A.icon('back')}</button>
         <div>
-          <h1 class="h2">Training Journal</h1>
-          <div class="muted">Form cues, energy &amp; reflections</div>
+          <h1 class="h2">${tx('Training Journal', 'یادداشت تمرین', 'مذكرات التدريب', 'Trainingstagebuch')}</h1>
+          <div class="muted">${tx('Form cues, energy & reflections', 'نکات اجرا، سطح انرژی و بازخورد تمرین', 'ملاحظات الأداء والطاقة', 'Technikhinweise, Energie & Reflexion')}</div>
         </div>
       </div>
 
       <div class="card col-gap">
-        <span class="eyebrow">NEW ENTRY</span>
-        <input id="j-title" class="input" type="text" placeholder="Title (e.g. Heavy Squats felt fast)"/>
+        <span class="eyebrow">${tx('NEW ENTRY', 'یادداشت جدید', 'إدخال جديد', 'NEUER EINTRAG')}</span>
+        <input id="j-title" class="input" type="text" placeholder="${tx('Title (e.g. Heavy Squats felt fast)', 'عنوان (مثلاً اسکات سنگین عالی بود)', 'العنوان (مثل السكوات كان ممتازًا)', 'Titel (z.B. Schwere Kniebeugen)')}"/>
         <div class="chip-row" id="j-mood-row">
-          ${moods.map((m, i) => `<button type="button" class="chip ${i === 0 ? 'active' : ''}" data-action="pick-mood" data-mood="${m}">${m}</button>`).join('')}
+          ${moods.map((m, i) => `<button type="button" class="chip ${i === 0 ? 'active' : ''}" data-action="pick-mood" data-mood="${m.id}">${m.label}</button>`).join('')}
         </div>
-        <textarea id="j-body" rows="3" placeholder="Notes on sleep, joints, cues..."></textarea>
-        <button type="button" class="pill-btn peach-btn full" data-action="save-journal">Save Entry</button>
+        <textarea id="j-body" rows="3" placeholder="${tx('Notes on sleep, joints, cues...', 'یادداشت درباره خواب، مفاصل و نکات فنی...', 'ملاحظات حول النوم والمفاصل والأداء...', 'Notizen zu Schlaf, Gelenken, Technik...')}"></textarea>
+        <button type="button" class="pill-btn peach-btn full" data-action="save-journal">${tx('Save Entry', 'ذخیره یادداشت', 'حفظ الإدخال', 'Eintrag speichern')}</button>
       </div>
 
       ${state.journal.slice().reverse().map((j) => `
@@ -1146,8 +1185,8 @@
           <div class="row-between">
             <strong>${esc(j.title)}</strong>
             <div class="row-gap">
-              <span class="badge-pill">${esc(j.mood || 'Strong')}</span>
-              <button type="button" class="circle-icon-btn" data-action="del-journal" data-id="${j.id}">${A.icon('trash')}</button>
+              <span class="badge-pill">${esc(moodLbl(j.mood || 'Strong'))}</span>
+              <button type="button" class="circle-icon-btn" data-action="del-journal" data-id="${j.id}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
             </div>
           </div>
           <div class="muted" style="line-height:1.45">${esc(j.body)}</div>
@@ -1190,7 +1229,8 @@
   // ===================== GYM HUB (GROUP CLASSES & STUDIO SESSIONS) =====================
   function renderGymHubScreen(ctx) {
     const { state, activeAccount } = ctx;
-    const fa = state.prefs.lang === 'FA' || state.prefs.lang === 'AR';
+    const lang = state.prefs.lang || 'FA';
+    const tx = (en, fa, ar, de) => xtr4(lang, en, fa, ar, de);
     const isCoach = activeAccount && activeAccount.role === 'COACH';
     const myId = (activeAccount && activeAccount.id) || 'local_user';
     const classes = state.gymClasses || [];
@@ -1201,19 +1241,19 @@
     return `
       <div class="row-between">
         <div class="row-gap">
-          <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+          <button type="button" class="circle-icon-btn" data-action="back" aria-label="${tx('Back', 'بازگشت', 'رجوع', 'Zurück')}">${A.icon('back')}</button>
           <div>
-            <h1 class="h2">${fa ? 'باشگاه و کلاس‌های گروهی' : 'Gym Hub'}</h1>
-            <div class="muted">${fa ? 'مدیریت کلاس‌ها، ظرفیت و ثبت‌نام محلی' : 'Studio sessions, capacity & attendance'}</div>
+            <h1 class="h2">${tx('Gym Hub', 'باشگاه و کلاس‌های گروهی', 'النادي والحصص الجماعية', 'Studio & Gruppenkurse')}</h1>
+            <div class="muted">${tx('Studio sessions, capacity & attendance', 'مدیریت کلاس‌ها، ظرفیت و ثبت‌نام محلی', 'إدارة الحصص والسعة والحضور', 'Kurse, Kapazität & Teilnahme')}</div>
           </div>
         </div>
-        ${isCoach ? `<button type="button" class="pill-btn small peach-btn" data-action="open-gym-class-modal">${fa ? '+ کلاس جدید' : '+ New Class'}</button>` : ''}
+        ${isCoach ? `<button type="button" class="pill-btn small peach-btn" data-action="open-gym-class-modal">${tx('+ New Class', '+ کلاس جدید', '+ حصة جديدة', '+ Neuer Kurs')}</button>` : ''}
       </div>
 
       <div class="bento-3" style="text-align:center">
-        <div class="card stat-mini"><strong class="h2 mono">${classes.length}</strong><span>${fa ? 'کلاس‌ها' : 'Classes'}</span></div>
-        <div class="card stat-mini"><strong class="h2 mono">${isCoach ? enrolledTotal : myEnrolled}</strong><span>${isCoach ? (fa ? 'ثبت‌نامی' : 'Enrolled') : (fa ? 'کلاس‌های من' : 'My Spots')}</span></div>
-        <div class="card stat-mini"><strong class="h2 mono">${totalSeats}</strong><span>${fa ? 'ظرفیت کل' : 'Total Seats'}</span></div>
+        <div class="card stat-mini"><strong class="h2 mono">${classes.length}</strong><span>${tx('Classes', 'کلاس‌ها', 'الحصص', 'Kurse')}</span></div>
+        <div class="card stat-mini"><strong class="h2 mono">${isCoach ? enrolledTotal : myEnrolled}</strong><span>${isCoach ? tx('Enrolled', 'ثبت‌نامی', 'المسجلون', 'Teilnehmer') : tx('My Spots', 'کلاس‌های من', 'حصصي', 'Meine Plätze')}</span></div>
+        <div class="card stat-mini"><strong class="h2 mono">${totalSeats}</strong><span>${tx('Total Seats', 'ظرفیت کل', 'إجمالي المقاعد', 'Plätze')}</span></div>
       </div>
 
       ${classes.length ? classes.map((gc) => {
@@ -1223,6 +1263,11 @@
         const pct = Math.min(100, Math.round((enrolledIds.length / cap) * 100));
         const isFull = enrolledIds.length >= cap && !isEnrolled;
         const stCls = gc.status === 'IN_PROGRESS' ? 'warn' : gc.status === 'COMPLETED' ? 'good' : '';
+        const stLbl = gc.status === 'IN_PROGRESS'
+          ? tx('IN PROGRESS', 'در حال اجرا', 'قيد التنفيذ', 'LÄUFT')
+          : gc.status === 'COMPLETED'
+            ? tx('COMPLETED', 'تمام شده', 'مكتملة', 'FERTIG')
+            : tx('SCHEDULED', 'زمان‌بندی‌شده', 'مجدولة', 'GEPLANT');
 
         return `
           <div class="card col-gap">
@@ -1230,31 +1275,31 @@
               <div>
                 <div class="h3">${esc(gc.title)}</div>
                 <div class="muted">${esc(gc.zone || 'Main Studio')} · ${esc(gc.scheduleText || '')}</div>
-                <div class="muted" style="font-size:11px">${fa ? 'مربی:' : 'Coach:'} ${esc(gc.coachName || 'Coach')}</div>
+                <div class="muted" style="font-size:11px">${tx('Coach:', 'مربی:', 'المدرب:', 'Trainer:')} ${esc(gc.coachName || 'Coach')}</div>
               </div>
-              <span class="badge-pill ${stCls}">${esc(gc.status || 'SCHEDULED')}</span>
+              <span class="badge-pill ${stCls}">${stLbl}</span>
             </div>
             <div>
               <div class="row-between" style="font-size:12px;margin-bottom:4px">
-                <span class="muted">${fa ? 'ظرفیت' : 'Capacity'}</span>
+                <span class="muted">${tx('Capacity', 'ظرفیت', 'السعة', 'Kapazität')}</span>
                 <strong class="mono">${enrolledIds.length} / ${cap}</strong>
               </div>
               <div class="bar-track" style="height:6px"><div class="bar-fill" style="width:${pct}%;background:${isFull ? 'var(--coral)' : 'var(--peach)'}"></div></div>
             </div>
             ${isCoach ? `
               <div class="chip-row" style="gap:6px">
-                ${gc.status !== 'IN_PROGRESS' ? `<button type="button" class="pill-btn small peach-btn" data-action="set-gym-class-status" data-id="${esc(gc.id)}" data-status="IN_PROGRESS">${fa ? 'شروع' : 'Start'}</button>` : ''}
-                ${gc.status !== 'COMPLETED' ? `<button type="button" class="pill-btn small sage-btn" data-action="set-gym-class-status" data-id="${esc(gc.id)}" data-status="COMPLETED">${fa ? 'پایان' : 'Complete'}</button>` : `<button type="button" class="pill-btn small" data-action="set-gym-class-status" data-id="${esc(gc.id)}" data-status="SCHEDULED">${fa ? 'بازگشایی' : 'Reopen'}</button>`}
-                <button type="button" class="circle-icon-btn" data-action="del-gym-class" data-id="${esc(gc.id)}" aria-label="Delete">${A.icon('trash')}</button>
+                ${gc.status !== 'IN_PROGRESS' ? `<button type="button" class="pill-btn small peach-btn" data-action="set-gym-class-status" data-id="${esc(gc.id)}" data-status="IN_PROGRESS">${tx('Start', 'شروع', 'بدء', 'Start')}</button>` : ''}
+                ${gc.status !== 'COMPLETED' ? `<button type="button" class="pill-btn small sage-btn" data-action="set-gym-class-status" data-id="${esc(gc.id)}" data-status="COMPLETED">${tx('Complete', 'پایان', 'إكمال', 'Fertig')}</button>` : `<button type="button" class="pill-btn small" data-action="set-gym-class-status" data-id="${esc(gc.id)}" data-status="SCHEDULED">${tx('Reopen', 'بازگشایی', 'إعادة فتح', 'Öffnen')}</button>`}
+                <button type="button" class="circle-icon-btn" data-action="del-gym-class" data-id="${esc(gc.id)}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
               </div>
             ` : `
               <button type="button" class="pill-btn ${isEnrolled ? '' : 'peach-btn'} full" data-action="toggle-gym-class-enroll" data-id="${esc(gc.id)}" ${isFull ? 'disabled' : ''}>
-                ${isEnrolled ? (fa ? 'انصراف از کلاس' : 'Leave Class') : isFull ? (fa ? 'تکمیل ظرفیت' : 'Class Full') : (fa ? 'ثبت‌نام در کلاس' : 'Enroll Now')}
+                ${isEnrolled ? tx('Leave Class', 'انصراف از کلاس', 'مغادرة الحصة', 'Abmelden') : isFull ? tx('Class Full', 'تکمیل ظرفیت', 'الحصة ممتلئة', 'Ausgebucht') : tx('Enroll Now', 'ثبت‌نام در کلاس', 'سجّل الآن', 'Anmelden')}
               </button>
             `}
           </div>
         `;
-      }).join('') : `<div class="card muted">${fa ? 'هنوز کلاسی تعریف نشده است.' : 'No studio classes scheduled yet.'}</div>`}
+      }).join('') : `<div class="card muted">${tx('No studio classes scheduled yet.', 'هنوز کلاسی تعریف نشده است.', 'لا توجد حصص مجدولة بعد.', 'Noch keine Kurse geplant.')}</div>`}
     `;
   }
 

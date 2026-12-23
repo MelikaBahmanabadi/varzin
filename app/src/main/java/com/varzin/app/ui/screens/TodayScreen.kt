@@ -68,8 +68,9 @@ fun TodayScreen(
     onStartProgramDay: (WorkoutProgram, WorkoutDay) -> Unit = { _, _ -> },
     onStartScheduledSession: (Long) -> Unit = {}
 ) {
-    val todayLabel = remember {
-        SimpleDateFormat("EEEE, MMM d", Locale.ENGLISH).format(Date())
+    val activeLang = state.prefs.appLanguage
+    val todayLabel = remember(activeLang) {
+        formatLocalizedTodayDate(System.currentTimeMillis(), activeLang)
     }
     val todayDow = ((Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7) + 1 // 1=Mon..7=Sun
     val plannedRoutine = state.routines.firstOrNull { r ->
@@ -160,7 +161,7 @@ fun TodayScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.LocalFireDepartment,
-                            contentDescription = "Streak",
+                            contentDescription = lt("Streak"),
                             tint = PeachAccent,
                             modifier = Modifier.size(18.dp)
                         )
@@ -190,13 +191,14 @@ fun TodayScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(lt("WORKOUT IN PROGRESS"), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
                             Text(state.activeSession.session.title, style = MaterialTheme.typography.titleLarge)
+                            val doneSets = state.activeSession.exercises.sumOf { ex -> ex.sets.count { it.isCompleted } }
                             Text(
-                                "${formatClock(elapsedSeconds)} · ${state.activeSession.exercises.sumOf { ex -> ex.sets.count { it.isCompleted } }} sets done",
+                                "${formatClock(elapsedSeconds)} · ${tr4("$doneSets sets done", "$doneSets ست انجام شده", "$doneSets مجموعات مكتملة", "$doneSets Sätze erledigt")}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        GymPillButton(text = "Resume", icon = Icons.Rounded.PlayArrow, onClick = onResumeActive, height = 42.dp)
+                        GymPillButton(text = lt("Resume"), icon = Icons.Rounded.PlayArrow, onClick = onResumeActive, height = 42.dp)
                     }
                 }
             }
@@ -245,14 +247,14 @@ fun TodayScreen(
                         }
                         scheduledForAthlete.take(2).forEach { sess ->
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("Scheduled: ${sess.session.title}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                                Text("${tr4("Scheduled:", "زمان‌بندی‌شده:", "مجدول:", "Geplant:")} ${sess.session.title}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                                 TextButton(onClick = { onStartScheduledSession(sess.session.id) }) { Text(lt("Start")) }
                             }
                         }
                         athleteNotes.filter { it.pinned }.take(2).forEach { note ->
                             Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(10.dp)) {
-                                    Text(note.title.ifBlank { "Coach Cue" }, style = MaterialTheme.typography.labelLarge, color = PeachAccent)
+                                    Text(note.title.ifBlank { tr4("Coach Cue", "نکته مربی", "توجيه المدرب", "Trainer-Hinweis") }, style = MaterialTheme.typography.labelLarge, color = PeachAccent)
                                     Text(note.content, style = MaterialTheme.typography.bodySmall)
                                 }
                             }
@@ -394,25 +396,45 @@ fun TodayScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 1.sp
                     )
+                    val rawFocusName = plannedRoutine?.name ?: "Pull Day"
+                    val focusName = localizedRoutineName(rawFocusName, activeLang).let {
+                        if (activeLang == com.varzin.app.domain.science.AppLanguage.EN || activeLang == com.varzin.app.domain.science.AppLanguage.DE) it.uppercase() else it
+                    }
                     Text(
-                        text = (plannedRoutine?.name ?: "PULL DAY").uppercase(),
+                        text = focusName,
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = if (completedSessions.isEmpty()) {
-                            "Pick your muscles and log your first session"
+                            tr4(
+                                "Pick your muscles and log your first session",
+                                "عضلات هدف را انتخاب کنید و اولین تمرین را ثبت کنید",
+                                "اختر عضلاتك وسجّل أول جلسة تدريب",
+                                "Wähle deine Muskeln und starte deine erste Einheit"
+                            )
                         } else {
-                            plannedRoutine?.description?.ifBlank { "Scheduled split ready to train" }
-                                ?: "Tap to start today's session"
+                            plannedRoutine?.description?.ifBlank {
+                                tr4(
+                                    "Scheduled split ready to train",
+                                    "برنامه امروز آماده شروع تمرین است",
+                                    "خطة اليوم جاهزة للتدريب",
+                                    "Dein geplanter Split ist startklar"
+                                )
+                            } ?: tr4(
+                                "Tap to start today's session",
+                                "برای شروع تمرین امروز ضربه بزنید",
+                                "اضغط لبدء جلسة اليوم",
+                                "Tippe, um das heutige Training zu starten"
+                            )
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(6.dp))
                     GymPillButton(
-                        text = "Start workout",
+                        text = lt("Start workout"),
                         icon = Icons.Rounded.PlayArrow,
                         onClick = onStartWorkoutSheet,
                         modifier = Modifier
@@ -425,7 +447,7 @@ fun TodayScreen(
 
         // 7-Day M T W T F S S Week Strip (Photo 2)
         item {
-            val dayLetters = listOf("M", "T", "W", "T", "F", "S", "S")
+            val dayLetters = localizedDayLetters(activeLang)
             val weekStamps = remember {
                 val cal = Calendar.getInstance().apply {
                     firstDayOfWeek = Calendar.MONDAY
@@ -538,7 +560,12 @@ fun TodayScreen(
                                 }
                             }
                             Text(
-                                text = "${state.weeklyWorkoutsCompleted}/${state.prefs.weeklyGoal} days",
+                                text = tr4(
+                                    "${state.weeklyWorkoutsCompleted}/${state.prefs.weeklyGoal} days",
+                                    "${state.weeklyWorkoutsCompleted}/${state.prefs.weeklyGoal} روز",
+                                    "${state.weeklyWorkoutsCompleted}/${state.prefs.weeklyGoal} أيام",
+                                    "${state.weeklyWorkoutsCompleted}/${state.prefs.weeklyGoal} Tage"
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -557,7 +584,7 @@ fun TodayScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(lt("Activity"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    SmallPillButton(text = "See all", onClick = onOpenProgress)
+                    SmallPillButton(text = lt("See all"), onClick = onOpenProgress)
                 }
                 GymCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenProgress) {
                     Box(modifier = Modifier.padding(16.dp)) {
@@ -576,7 +603,7 @@ fun TodayScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(lt("Recommended"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    SmallPillButton(text = "See all", onClick = onOpenExercises)
+                    SmallPillButton(text = lt("See all"), onClick = onOpenExercises)
                 }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(recommended, key = { it.slug }) { ex ->
@@ -616,22 +643,32 @@ fun TodayScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 BentoFolderCard(
-                    title = "Routines",
-                    subtitle = "${state.routines.size} routines",
+                    title = lt("Routines"),
+                    subtitle = tr4(
+                        "${state.routines.size} routines",
+                        "${state.routines.size} روتین",
+                        "${state.routines.size} روتين",
+                        "${state.routines.size} Routinen"
+                    ),
                     onClick = onOpenRoutines,
                     header = { BentoFolderHeaderRoutines() },
                     modifier = Modifier.weight(1f).testTag("bento_routines")
                 )
                 BentoFolderCard(
-                    title = "Tools",
-                    subtitle = "12 calculators",
+                    title = lt("Tools"),
+                    subtitle = lt("12 calculators"),
                     onClick = onOpenTools,
                     header = { BentoFolderHeaderTools() },
                     modifier = Modifier.weight(1f).testTag("bento_tools")
                 )
                 BentoFolderCard(
-                    title = "Journal",
-                    subtitle = if (state.journalEntries.isEmpty()) "No notes" else "${state.journalEntries.size} notes",
+                    title = lt("Journal"),
+                    subtitle = if (state.journalEntries.isEmpty()) lt("No notes") else tr4(
+                        "${state.journalEntries.size} notes",
+                        "${state.journalEntries.size} یادداشت",
+                        "${state.journalEntries.size} ملاحظات",
+                        "${state.journalEntries.size} Notizen"
+                    ),
                     onClick = onOpenJournal,
                     header = { BentoFolderHeaderJournal() },
                     modifier = Modifier.weight(1f).testTag("bento_journal")
@@ -641,10 +678,15 @@ fun TodayScreen(
 
         // Smart Coach Bento Card (Science Engine Hub)
         item {
-            val isFa = state.prefs.appLanguage == com.varzin.app.domain.science.AppLanguage.FA
             val coach = state.coach
-            val protoName = coach.activeProtocolEval?.spec?.id?.let { if (isFa) it.titleFa else it.titleEn }
-                ?: if (isFa) "تغذیه متعادل" else "Balanced Athletic"
+            val protoName = coach.activeProtocolEval?.spec?.id?.let {
+                when (activeLang) {
+                    com.varzin.app.domain.science.AppLanguage.FA -> it.titleFa
+                    com.varzin.app.domain.science.AppLanguage.AR -> it.titleEn
+                    com.varzin.app.domain.science.AppLanguage.DE -> it.titleEn
+                    com.varzin.app.domain.science.AppLanguage.EN -> it.titleEn
+                }
+            } ?: tr4("Balanced Athletic", "تغذیه متعادل", "متوازن رياضي", "Ausgewogen")
             GymCard(
                 modifier = Modifier.fillMaxWidth().testTag("bento_smart_coach"),
                 cornerRadius = 22.dp,
@@ -672,14 +714,14 @@ fun TodayScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
-                                    if (isFa) "مربی هوشمند علمی" else "Smart Science Coach",
+                                    tr4("Smart Science Coach", "مربی هوشمند علمی", "المدرب الذكي العلمي", "Smarter Wissenschafts-Coach"),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 if (coach.trainingPlan?.reassessmentRecommended == true) {
                                     Surface(color = AmberWarm.copy(alpha = 0.20f), shape = CircleShape) {
                                         Text(
-                                            if (isFa) "ارزیابی" else "TEST DUE",
+                                            tr4("TEST DUE", "ارزیابی", "اختبار مستحق", "TEST FÄLLIG"),
                                             color = AmberWarm,
                                             style = MaterialTheme.typography.labelSmall,
                                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
@@ -688,7 +730,7 @@ fun TodayScreen(
                                 }
                             }
                             Text(
-                                "${coach.energyResult.targetDailyKcal} kcal · P${coach.macroTargets.proteinG}g · $protoName",
+                                "${coach.energyResult.targetDailyKcal} ${lt("kcal")} · ${tr4("P", "پ", "ب", "P")}${coach.macroTargets.proteinG}g · $protoName",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -696,7 +738,7 @@ fun TodayScreen(
                             )
                         }
                     }
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Open Smart Coach", tint = PeachAccent)
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = lt("Smart Coach"), tint = PeachAccent)
                 }
             }
         }
@@ -791,7 +833,16 @@ fun TodayScreen(
                             Text(lt("Recovery"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             BetaBadge()
                         }
-                        Text("$weeklyRecoveryMin min this week", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            tr4(
+                                "$weeklyRecoveryMin min this week",
+                                "$weeklyRecoveryMin دقیقه این هفته",
+                                "$weeklyRecoveryMin دقيقة هذا الأسبوع",
+                                "$weeklyRecoveryMin Min. diese Woche"
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
 
@@ -819,7 +870,17 @@ fun TodayScreen(
                             BetaBadge()
                         }
                         Text(
-                            if (state.routes.isEmpty()) "GPX or FIT · Strava, Garmin, Komoot" else "${state.routes.size} saved routes",
+                            if (state.routes.isEmpty()) tr4(
+                                "GPX or FIT · Strava, Garmin",
+                                "مسیرهای GPX/FIT فضای باز",
+                                "مسارات GPX/FIT خارجية",
+                                "GPX/FIT Outdoor-Routen"
+                            ) else tr4(
+                                "${state.routes.size} saved routes",
+                                "${state.routes.size} مسیر ذخیره شده",
+                                "${state.routes.size} مسارات محفوظة",
+                                "${state.routes.size} gespeicherte Routen"
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'varzin-pwa-v12';
+const CACHE_NAME = 'varzin-pwa-v13';
 const APP_SHELL = [
   './',
   './index.html',

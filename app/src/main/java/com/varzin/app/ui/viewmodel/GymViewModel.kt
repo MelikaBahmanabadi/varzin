@@ -1322,33 +1322,65 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         specialtyOrGoal: String,
         onError: (String) -> Unit
     ) {
+        val lang = uiState.value.prefs.appLanguage
         val res = repo.registerLocalAccount(displayName, username, password, role, specialtyOrGoal)
         res.onSuccess { acc ->
             viewModelScope.launch { repo.prefs.setProfile(acc.displayName, acc.username, 75, 175) }
-            _statusBanner.value = "Welcome, ${acc.displayName}!"
+            _statusBanner.value = when (lang) {
+                AppLanguage.FA -> "خوش آمدید، ${acc.displayName}!"
+                AppLanguage.AR -> "مرحبًا بك، ${acc.displayName}!"
+                AppLanguage.DE -> "Willkommen, ${acc.displayName}!"
+                AppLanguage.EN -> "Welcome, ${acc.displayName}!"
+            }
         }.onFailure { err ->
-            onError(err.message ?: "Registration failed")
+            onError(err.message ?: when (lang) {
+                AppLanguage.FA -> "ثبت‌نام ناموفق بود"
+                AppLanguage.AR -> "فشل التسجيل"
+                AppLanguage.DE -> "Registrierung fehlgeschlagen"
+                AppLanguage.EN -> "Registration failed"
+            })
         }
     }
 
     fun loginAccount(username: String, password: String, onError: (String) -> Unit) {
+        val lang = uiState.value.prefs.appLanguage
         val res = repo.loginLocalAccount(username, password)
         res.onSuccess { acc ->
-            _statusBanner.value = "Signed in as ${acc.displayName}"
+            _statusBanner.value = when (lang) {
+                AppLanguage.FA -> "وارد شدید: ${acc.displayName}"
+                AppLanguage.AR -> "تم تسجيل الدخول باسم ${acc.displayName}"
+                AppLanguage.DE -> "Angemeldet als ${acc.displayName}"
+                AppLanguage.EN -> "Signed in as ${acc.displayName}"
+            }
         }.onFailure { err ->
-            onError(err.message ?: "Invalid credentials")
+            onError(err.message ?: when (lang) {
+                AppLanguage.FA -> "نام کاربری یا رمز عبور اشتباه است"
+                AppLanguage.AR -> "بيانات الدخول غير صحيحة"
+                AppLanguage.DE -> "Ungültige Anmeldedaten"
+                AppLanguage.EN -> "Invalid credentials"
+            })
         }
     }
 
     fun quickLoginAccount(accountId: String) {
         if (repo.loginWithAccountId(accountId)) {
-            _statusBanner.value = "Switched local account"
+            _statusBanner.value = when (uiState.value.prefs.appLanguage) {
+                AppLanguage.FA -> "حساب محلی تغییر کرد"
+                AppLanguage.AR -> "تم تبديل الحساب المحلي"
+                AppLanguage.DE -> "Lokales Konto gewechselt"
+                AppLanguage.EN -> "Switched local account"
+            }
         }
     }
 
     fun logout() {
         repo.logout()
-        _statusBanner.value = "Signed out"
+        _statusBanner.value = when (uiState.value.prefs.appLanguage) {
+            AppLanguage.FA -> "از حساب خارج شدید"
+            AppLanguage.AR -> "تم تسجيل الخروج"
+            AppLanguage.DE -> "Abgemeldet"
+            AppLanguage.EN -> "Signed out"
+        }
     }
 
     // ---- Coach Workspace Actions ----
