@@ -4,7 +4,7 @@ A free, offline-first strength tracker, workout logger, and science-based person
 
 ## Download & Install
 
-- **Android APK (`v1.2.8`)**: [Download varzin-v1.2.8.apk](https://github.com/MelikaBahmanabadi/varzin/releases/download/v1.2.8/varzin-v1.2.8.apk) · [Source Copy](releases/varzin-v1.2.8.apk) · [Release Notes](https://github.com/MelikaBahmanabadi/varzin/releases/tag/v1.2.8)
+- **Android APK (`v1.2.9`)**: [Download varzin-v1.2.9.apk](https://github.com/MelikaBahmanabadi/varzin/releases/download/v1.2.9/varzin-v1.2.9.apk) · [Source Copy](releases/varzin-v1.2.9.apk) · [Release Notes](https://github.com/MelikaBahmanabadi/varzin/releases/tag/v1.2.9)
 - **Live Web / iOS PWA**: [https://melikabahmanabadi.github.io/varzin/](https://melikabahmanabadi.github.io/varzin/)
 
 ## Project Structure
