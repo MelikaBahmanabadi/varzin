@@ -309,17 +309,43 @@
   // ===================== NUTRITION SCREEN =====================
   function renderNutritionScreen(ctx) {
     const { state, nutrState, foodsCatalog, coachSnap } = ctx;
-    const fa = state.prefs.lang === 'FA' || state.prefs.lang === 'AR';
+    const lang = state.prefs.lang || 'FA';
+    const isRtl = lang === 'FA' || lang === 'AR';
+    const tx = (en, fa, ar, de) => xtr4(lang, en, fa, ar, de);
+    const mealSlotLbl = (s) => ({
+      Breakfast: tx('Breakfast', 'صبحانه', 'الإفطار', 'Frühstück'),
+      Lunch: tx('Lunch', 'ناهار', 'الغداء', 'Mittagessen'),
+      Dinner: tx('Dinner', 'شام', 'العشاء', 'Abendessen'),
+      Snack: tx('Snack', 'میان‌وعده', 'وجبة خفيفة', 'Snack')
+    }[s] || s);
+    const suppLbl = (s) => ({
+      Creatine: tx('Creatine', 'کراتین', 'كرياتين', 'Kreatin'),
+      'Vitamin D': tx('Vitamin D', 'ویتامین D', 'فيتامين د', 'Vitamin D'),
+      'Omega-3': tx('Omega-3', 'امگا ۳', 'أوميغا 3', 'Omega-3'),
+      Magnesium: tx('Magnesium', 'منیزیم', 'مغنيسيوم', 'Magnesium'),
+      Multivitamin: tx('Multivitamin', 'مولتی‌ویتامین', 'فيتامينات متعددة', 'Multivitamin'),
+      Caffeine: tx('Caffeine', 'کافئین', 'كافيين', 'Koffein')
+    }[s] || s);
+    const microCatLbl = (id) => ({
+      ALL: tx('All (21)', 'همه (۲۱)', 'الكل (21)', 'Alle (21)'),
+      VITAMIN: tx('Vitamins', 'ویتامین‌ها', 'الفيتامينات', 'Vitamine'),
+      MACROMINERAL: tx('Macrominerals', 'مواد معدنی اصلی', 'معادن رئيسية', 'Mengenelemente'),
+      TRACE_MINERAL: tx('Trace Minerals', 'مواد معدنی کمیاب', 'معادن نادرة', 'Spurenelemente')
+    }[id] || id);
+    const locStr = lang === 'FA' ? 'fa-IR' : lang === 'AR' ? 'ar' : lang === 'DE' ? 'de-DE' : 'en-US';
     const weekDays = [];
     const base = new Date();
     for (let i = 0; i < 7; i++) {
       const d = new Date(base);
       d.setDate(base.getDate() + i);
       const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const dow = i === 0 ? tx('Today', 'امروز', 'اليوم', 'Heute') : d.toLocaleDateString(locStr, { weekday: 'narrow' });
+      const dayNum = lang === 'FA' ? d.toLocaleDateString('fa-IR-u-ca-persian', { day: 'numeric' }) : d.getDate();
       weekDays.push({
         offset: i,
-        dow: i === 0 ? (fa ? 'امروز' : 'Today') : d.toLocaleDateString('en-US', { weekday: 'narrow' }),
-        dayNum: d.getDate(),
+        dow,
+        dayNum,
+        label: i === 0 ? d.toLocaleDateString(locStr, { weekday: 'long', day: 'numeric', month: 'long' }) : d.toLocaleDateString(locStr, { weekday: 'short', day: 'numeric', month: 'short' }),
         stamp
       });
     }
@@ -373,19 +399,28 @@
     const satVal = Math.round(totalMicros.saturatedFatG || 0);
     const unsatVal = Math.round(totalMicros.unsaturatedFatG || 0);
     const quickChips = ['Creatine', 'Vitamin D', 'Omega-3', 'Magnesium', 'Multivitamin', 'Caffeine'];
+    const pShort = tx('P', 'پ', 'ب', 'P');
+    const cShort = tx('C', 'ک', 'ك', 'KH');
+    const fShort = tx('F', 'چ', 'د', 'F');
+    const kcalUnit = tx('kcal', 'کالری', 'سعرة', 'kcal');
+    const gUnit = tx('g', 'گرم', 'جم', 'g');
 
     return `
       <div class="row-between">
         <div class="row-gap">
-          <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+          <button type="button" class="circle-icon-btn" data-action="back" aria-label="${tx('Back', 'بازگشت', 'رجوع', 'Zurück')}">${A.icon('back')}</button>
           <div>
-            <h1 class="h2">${fa ? 'تغذیه و ریزمغذی‌ها' : 'Nutrition'}</h1>
-            <div class="muted">${nutrState.dayOffset === 0 ? (fa ? 'امروز' : 'Today') : dayStamp}</div>
+            <h1 class="h2">${tx('Nutrition', 'تغذیه و ریزمغذی‌ها', 'التغذية والمغذيات', 'Ernährung')}</h1>
+            <div class="muted">${esc(selDay.label)}</div>
           </div>
         </div>
         <div class="row-gap">
-          <button type="button" class="circle-icon-btn" data-action="open-recipe-lab" title="Recipe Lab" aria-label="Recipe Lab">📖</button>
-          <button type="button" class="circle-icon-btn" data-action="open-nutr-targets" title="Targets" aria-label="Macro Targets">⚙</button>
+          <button type="button" class="circle-icon-btn" data-action="open-recipe-lab" title="${tx('Recipe Lab', 'آزمایشگاه دستور غذا', 'مختبر الوصفات', 'Rezeptlabor')}" aria-label="${tx('Recipe Lab', 'آزمایشگاه دستور غذا', 'مختبر الوصفات', 'Rezeptlabor')}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </button>
+          <button type="button" class="circle-icon-btn" data-action="open-nutr-targets" title="${tx('Macro Targets', 'اهداف درشت‌مغذی‌ها', 'أهداف المغذيات', 'Makroziele')}" aria-label="${tx('Macro Targets', 'اهداف درشت‌مغذی‌ها', 'أهداف المغذيات', 'Makroziele')}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          </button>
         </div>
       </div>
 
@@ -403,9 +438,11 @@
       <div class="card col-gap">
         <div class="nutr-ring-row">
           <div class="nutr-side-stat">
-            <span style="color:var(--peach)">🍽</span>
+            <span style="color:var(--peach);display:inline-flex">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3c-2.5 0-4 3-4 6.5V14h3v7M17 3v18"/></svg>
+            </span>
             <strong class="h2 mono">${Math.round(totalKcal)}</strong>
-            <span class="muted">${fa ? 'مصرفی' : 'Eaten'}</span>
+            <span class="muted">${tx('Eaten', 'مصرفی', 'المستهلك', 'Gegessen')}</span>
           </div>
           <div class="cal-ring-wrap">
             <svg viewBox="0 0 144 144" class="cal-ring-svg">
@@ -414,38 +451,38 @@
                 stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - kcalProg)).toFixed(1)}" transform="rotate(-90 72 72)"/>
             </svg>
             <div class="cal-ring-center">
-              <span class="eyebrow">${fa ? 'باقیمانده' : 'Remaining'}</span>
+              <span class="eyebrow">${tx('Remaining', 'باقیمانده', 'المتبقي', 'Übrig')}</span>
               <span class="h1 mono">${remainingKcal}</span>
-              <span class="muted">of ${kcalGoal} kcal</span>
+              <span class="muted">${tx(`of ${kcalGoal} kcal`, `از ${kcalGoal} کالری`, `من ${kcalGoal} سعرة`, `von ${kcalGoal} kcal`)}</span>
             </div>
           </div>
           <div class="nutr-side-stat">
             <span style="color:var(--amber)">${A.icon('flame')}</span>
             <strong class="h2 mono">${coachSnap.energy.loggedExerciseAvgKcal}</strong>
-            <span class="muted">${fa ? 'تمرین' : 'Exercise'}</span>
+            <span class="muted">${tx('Exercise', 'تمرین', 'التمرين', 'Training')}</span>
           </div>
         </div>
 
         <div class="bento-3">
-          ${macroColHtml(fa ? 'کربو' : 'Carbs', Math.round(totalC), carbGoal, 'var(--amber)')}
-          ${macroColHtml(fa ? 'پروتئین' : 'Protein', Math.round(totalP), protGoal, 'var(--peach)')}
-          ${macroColHtml(fa ? 'چربی' : 'Fat', Math.round(totalF), fatGoal, 'var(--sage)')}
+          ${macroColHtml(tx('Carbs', 'کربو', 'كربوهيدرات', 'Kohlenhyd.'), Math.round(totalC), carbGoal, 'var(--amber)')}
+          ${macroColHtml(tx('Protein', 'پروتئین', 'بروتين', 'Protein'), Math.round(totalP), protGoal, 'var(--peach)')}
+          ${macroColHtml(tx('Fat', 'چربی', 'دهون', 'Fett'), Math.round(totalF), fatGoal, 'var(--sage)')}
         </div>
 
         <div class="row-between" style="font-size:12px">
-          <span style="color:var(--water);font-weight:700">${fa ? `فیبر ${fiberVal}/${coachSnap.macros.fiberG}گ` : `Fiber ${fiberVal}/${coachSnap.macros.fiberG}g`}</span>
-          <span class="muted">Sat ${satVal}&lt;=${coachSnap.macros.maxSaturatedFatG}g · Unsat ${unsatVal}g</span>
+          <span style="color:var(--water);font-weight:700">${tx(`Fiber ${fiberVal}/${coachSnap.macros.fiberG}g`, `فیبر ${fiberVal}/${coachSnap.macros.fiberG} گرم`, `ألياف ${fiberVal}/${coachSnap.macros.fiberG} جم`, `Ballastst. ${fiberVal}/${coachSnap.macros.fiberG}g`)}</span>
+          <span class="muted">${tx(`Sat ${satVal}≤${coachSnap.macros.maxSaturatedFatG}g · Unsat ${unsatVal}g`, `اشباع ${satVal}≤${coachSnap.macros.maxSaturatedFatG}گ · غیراشباع ${unsatVal}گ`, `مشبعة ${satVal}≤${coachSnap.macros.maxSaturatedFatG}جم · غير مشبعة ${unsatVal}جم`, `Gesätt. ${satVal}≤${coachSnap.macros.maxSaturatedFatG}g · Unges. ${unsatVal}g`)}</span>
         </div>
       </div>
 
       <!-- Protocol Meal Distribution Guide -->
       <div class="card col-gap">
-        <span class="eyebrow" style="color:var(--peach)">MEAL DISTRIBUTION · ${esc(coachSnap.activeProtoEval ? (fa ? coachSnap.activeProtoEval.spec.titleFa : coachSnap.activeProtoEval.spec.titleEn) : '')}</span>
+        <span class="eyebrow" style="color:var(--peach)">${tx('MEAL DISTRIBUTION', 'تقسیم وعده‌ها', 'توزيع الوجبات', 'MAHLZEITEN')} · ${esc(coachSnap.activeProtoEval ? (isRtl ? coachSnap.activeProtoEval.spec.titleFa : coachSnap.activeProtoEval.spec.titleEn) : '')}</span>
         <div class="h-scroll">
           ${mealDist.map((slot) => `
             <button type="button" class="meal-slot-card ${nutrState.activeSlot === slot.slotName ? 'active' : ''}" data-action="nutr-slot" data-slot="${esc(slot.slotName)}">
-              <strong>${esc(fa ? slot.slotNameFa : slot.slotName)}</strong>
-              <span class="muted mono">${slot.targetKcal} kcal · P${slot.targetProteinG} C${slot.targetCarbsG} F${slot.targetFatG}</span>
+              <strong>${esc(mealSlotLbl(slot.slotName))}</strong>
+              <span class="muted mono">${slot.targetKcal} ${kcalUnit} · ${pShort}${slot.targetProteinG} ${cShort}${slot.targetCarbsG} ${fShort}${slot.targetFatG}</span>
             </button>
           `).join('')}
         </div>
@@ -455,36 +492,36 @@
       <div class="row-gap">
         <div class="search-pill-fake card-interactive" style="flex:1" data-action="open-food-picker">
           ${A.icon('search')}
-          <span class="muted">${fa ? 'جستجوی غذای ایرانی، بین‌المللی، خام/پخته...' : 'Search Iranian, global, raw/cooked...'}</span>
+          <span class="muted">${tx('Search Iranian, global, raw/cooked...', 'جستجوی غذای ایرانی، بین‌المللی، خام/پخته...', 'ابحث عن أطعمة إيرانية وعالمية...', 'Lebensmittel suchen (roh/gekocht)...')}</span>
         </div>
-        <button type="button" class="circle-icon-btn" style="width:50px;height:50px" data-action="open-food-picker" aria-label="Log food">${A.icon('plus')}</button>
+        <button type="button" class="circle-icon-btn" style="width:50px;height:50px" data-action="open-food-picker" aria-label="${tx('Log food', 'ثبت غذا', 'تسجيل طعام', 'Essen eintragen')}">${A.icon('plus')}</button>
       </div>
 
       <div class="card col-gap">
         <div class="row-between">
-          <span class="muted">${dayFoods.length ? `${dayFoods.length} items logged` : 'Nothing logged yet.'}</span>
+          <span class="muted">${dayFoods.length ? tx(`${dayFoods.length} items logged`, `${dayFoods.length} مورد ثبت‌شده`, `${dayFoods.length} عناصر مسجلة`, `${dayFoods.length} Einträge`) : tx('Nothing logged yet.', 'هنوز غذایی ثبت نشده.', 'لم يُسجل شيء بعد.', 'Noch nichts eingetragen.')}</span>
           <div class="row-gap" style="gap:6px">
-            <span class="badge-pill">P ${Math.round(totalP)}g</span>
-            <span class="badge-pill">C ${Math.round(totalC)}g</span>
-            <span class="badge-pill">F ${Math.round(totalF)}g</span>
+            <span class="badge-pill">${pShort} ${Math.round(totalP)}${gUnit}</span>
+            <span class="badge-pill">${cShort} ${Math.round(totalC)}${gUnit}</span>
+            <span class="badge-pill">${fShort} ${Math.round(totalF)}${gUnit}</span>
           </div>
         </div>
         <div class="row-gap">
-          <button type="button" class="pill-btn white-btn" style="flex:1" data-action="open-food-picker">Add to ${esc(nutrState.activeSlot.toLowerCase())}</button>
-          <button type="button" class="pill-btn" data-action="open-recipe-lab">📖 Recipe</button>
+          <button type="button" class="pill-btn white-btn" style="flex:1" data-action="open-food-picker">${tx(`Add to ${mealSlotLbl(nutrState.activeSlot)}`, `افزودن به ${mealSlotLbl(nutrState.activeSlot)}`, `إضافة إلى ${mealSlotLbl(nutrState.activeSlot)}`, `Zu ${mealSlotLbl(nutrState.activeSlot)}`)}</button>
+          <button type="button" class="pill-btn" data-action="open-recipe-lab">${tx('Recipe', 'دستور غذا', 'وصفة', 'Rezept')}</button>
         </div>
       </div>
 
       <!-- Curated Persian & Mediterranean Recipes -->
       <div class="card col-gap">
-        <span class="eyebrow" style="color:var(--peach)">${fa ? 'دستورپخت‌های پیشنهادی ایرانی و مدیترانه‌ای' : 'CURATED PERSIAN & MEDITERRANEAN RECIPES'}</span>
+        <span class="eyebrow" style="color:var(--peach)">${tx('CURATED PERSIAN & MEDITERRANEAN RECIPES', 'دستورپخت‌های پیشنهادی ایرانی و مدیترانه‌ای', 'وصفات فارسية ومتوسطية مختارة', 'PERSISCHE & MEDITERRANE REZEPTE')}</span>
         <div class="h-scroll">
           ${CURATED_RECIPES.map((rec) => `
             <div class="sub-box col-gap" style="min-width:210px;max-width:225px;gap:6px">
-              <strong>${esc(fa ? rec.nameFa : rec.nameEn)}</strong>
+              <strong>${esc(isRtl ? rec.nameFa : rec.nameEn)}</strong>
               <div class="muted" style="font-size:11px;line-height:1.35">${esc(rec.summary)}</div>
-              <div class="mono" style="font-size:11px;color:var(--peach)">${rec.kcal} kcal · P${rec.p} C${rec.c} F${rec.f}</div>
-              <button type="button" class="pill-btn small peach-btn" data-action="log-curated-recipe" data-id="${rec.id}">${fa ? '+ ثبت وعده' : '+ Quick Log'}</button>
+              <div class="mono" style="font-size:11px;color:var(--peach)">${rec.kcal} ${kcalUnit} · ${pShort}${rec.p} ${cShort}${rec.c} ${fShort}${rec.f}</div>
+              <button type="button" class="pill-btn small peach-btn" data-action="log-curated-recipe" data-id="${rec.id}">${tx('+ Quick Log', '+ ثبت وعده', '+ تسجيل سريع', '+ Eintragen')}</button>
             </div>
           `).join('')}
         </div>
@@ -493,35 +530,35 @@
       <!-- My Custom Foods CRUD -->
       <div class="card col-gap">
         <div class="row-between">
-          <span class="eyebrow" style="color:var(--sage)">${fa ? 'غذاهای سفارشی من' : 'MY CUSTOM FOODS'} (${(state.customFoods || []).length})</span>
-          <button type="button" class="pill-btn small" data-action="open-custom-food-modal">${fa ? '+ غذای جدید' : '+ New Food'}</button>
+          <span class="eyebrow" style="color:var(--sage)">${tx('MY CUSTOM FOODS', 'غذاهای سفارشی من', 'أطعمتي المخصصة', 'EIGENE LEBENSMITTEL')} (${(state.customFoods || []).length})</span>
+          <button type="button" class="pill-btn small" data-action="open-custom-food-modal">${tx('+ New Food', '+ غذای جدید', '+ طعام جديد', '+ Neu')}</button>
         </div>
         ${(state.customFoods || []).length ? (state.customFoods || []).map((cf) => `
           <div class="row-between sub-box">
             <div style="flex:1;min-width:0">
               <strong>${esc(cf.name)}</strong>
-              <div class="muted mono" style="font-size:11px">${cf.kcal} kcal · P${cf.p}g C${cf.c}g F${cf.f}g · ${esc(cf.servingLabel || '1 srv')}</div>
+              <div class="muted mono" style="font-size:11px">${cf.kcal} ${kcalUnit} · ${pShort}${cf.p}${gUnit} ${cShort}${cf.c}${gUnit} ${fShort}${cf.f}${gUnit} · ${esc(cf.servingLabel || tx('1 srv', '۱ پرس', 'حصة واحدة', '1 Port.'))}</div>
             </div>
             <div class="row-gap">
-              <button type="button" class="pill-btn small peach-btn" data-action="log-custom-food" data-id="${esc(cf.id)}">+ Log</button>
-              <button type="button" class="circle-icon-btn" data-action="del-custom-food" data-id="${esc(cf.id)}">${A.icon('trash')}</button>
+              <button type="button" class="pill-btn small peach-btn" data-action="log-custom-food" data-id="${esc(cf.id)}">${tx('+ Log', '+ ثبت', '+ سجّل', '+ Log')}</button>
+              <button type="button" class="circle-icon-btn" data-action="del-custom-food" data-id="${esc(cf.id)}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
             </div>
           </div>
-        `).join('') : `<div class="muted" style="font-size:12px">${fa ? 'غذا یا مکمل اختصاصی خود را برای ثبت سریع اضافه کنید.' : 'Create your own reusable foods & snacks for one-tap logging.'}</div>`}
+        `).join('') : `<div class="muted" style="font-size:12px">${tx('Create your own reusable foods & snacks for one-tap logging.', 'غذا یا مکمل اختصاصی خود را برای ثبت سریع اضافه کنید.', 'أنشئ أطعمة ووجبات خفيفة مخصصة للتسجيل السريع.', 'Erstelle eigene Lebensmittel für schnelles Eintragen.')}</div>`}
       </div>
 
       ${state.recipes.length ? `
         <div class="card col-gap">
-          <span class="eyebrow" style="color:var(--peach)">SAVED RECIPES</span>
+          <span class="eyebrow" style="color:var(--peach)">${tx('SAVED RECIPES', 'دستورهای غذای ذخیره‌شده', 'الوصفات المحفوظة', 'GESPEICHERTE REZEPTE')}</span>
           ${state.recipes.map((r) => `
             <div class="row-between">
               <div style="flex:1">
                 <strong>${esc(r.name)}</strong>
-                <div class="muted">${Math.round(r.perServing.calories || 0)} kcal/srv · ${esc(r.summary || '')}</div>
+                <div class="muted">${Math.round(r.perServing.calories || 0)} ${tx('kcal/srv', 'کالری/پرس', 'سعرة/حصة', 'kcal/Port.')} · ${esc(r.summary || '')}</div>
               </div>
               <div class="row-gap">
-                <button type="button" class="pill-btn small peach-btn" data-action="log-saved-recipe" data-id="${r.id}">+1 Srv</button>
-                <button type="button" class="circle-icon-btn" data-action="del-saved-recipe" data-id="${r.id}">${A.icon('trash')}</button>
+                <button type="button" class="pill-btn small peach-btn" data-action="log-saved-recipe" data-id="${r.id}">${tx('+1 Srv', '+۱ پرس', '+1 حصة', '+1 Port.')}</button>
+                <button type="button" class="circle-icon-btn" data-action="del-saved-recipe" data-id="${r.id}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
               </div>
             </div>
           `).join('')}
@@ -531,29 +568,29 @@
       <!-- Water Bottle & Varzin Protein Shaker Cards -->
       <div class="bento-2">
         <div class="card card-interactive col-gap" data-action="add-water" data-ml="250" data-day="${dayStamp}">
-          <div class="row-between"><span class="eyebrow">${fa ? 'آب' : 'WATER'}</span><span class="muted">•••</span></div>
+          <div class="row-between"><span class="eyebrow">${tx('WATER', 'آب', 'الماء', 'WASSER')}</span><span class="muted">•••</span></div>
           <div style="display:flex;justify-content:center">${A.waterBottleSvg(dayWater / Math.max(1, waterGoal))}</div>
-          <div><strong class="h2 mono">${(dayWater / 1000).toFixed(2)}</strong><span class="muted"> / ${(waterGoal / 1000).toFixed(2)} L</span></div>
-          <div style="color:var(--water);font-size:12px;font-weight:700">${fa ? 'ضربه: +۲۵۰ میلی‌لیتر' : 'Tap glass: +250 ml'}</div>
+          <div><strong class="h2 mono">${(dayWater / 1000).toFixed(2)}</strong><span class="muted"> / ${(waterGoal / 1000).toFixed(2)} ${tx('L', 'لیتر', 'لتر', 'L')}</span></div>
+          <div style="color:var(--water);font-size:12px;font-weight:700">${tx('Tap glass: +250 ml', 'ضربه: +۲۵۰ میلی‌لیتر', 'اضغط: +250 مل', 'Tippen: +250 ml')}</div>
         </div>
         <div class="card card-interactive col-gap" data-action="quick-whey" data-day="${dayStamp}">
-          <div class="row-between"><span class="eyebrow">${fa ? 'پروتئین' : 'PROTEIN'}</span><span class="muted">•••</span></div>
+          <div class="row-between"><span class="eyebrow">${tx('PROTEIN', 'پروتئین', 'البروتين', 'PROTEIN')}</span><span class="muted">•••</span></div>
           <div style="display:flex;justify-content:center">${A.proteinShakerSvg(totalP / Math.max(1, protGoal))}</div>
-          <div><strong class="h2 mono">${Math.round(totalP)}</strong><span class="muted"> / ${protGoal} g</span></div>
-          <div style="color:var(--peach);font-size:12px;font-weight:700">${fa ? 'ضربه: +۱ اسکوپ وی' : 'Tap to log whey scoop'}</div>
+          <div><strong class="h2 mono">${Math.round(totalP)}</strong><span class="muted"> / ${protGoal} ${gUnit}</span></div>
+          <div style="color:var(--peach);font-size:12px;font-weight:700">${tx('Tap to log whey scoop', 'ضربه: +۱ اسکوپ وی', 'اضغط: +1 سكوب واي', 'Tippen: 1 Scoop Whey')}</div>
         </div>
       </div>
 
       <!-- 21-Micronutrient Breakdown (Daily & Per-Meal) -->
       <div class="card col-gap">
-        <span class="eyebrow" style="color:var(--peach)">MICRONUTRIENTS (21 DRI TARGETS · DAILY &amp; PER-MEAL)</span>
+        <span class="eyebrow" style="color:var(--peach)">${tx('MICRONUTRIENTS (21 DRI TARGETS · DAILY & PER-MEAL)', 'ریزمغذی‌ها (۲۱ هدف علمی · روزانه و هر وعده)', 'المغذيات الدقيقة (21 هدفًا · يوميًا ولكل وجبة)', 'MIKRONÄHRSTOFFE (21 ZIELE · TAG & MAHLZEIT)')}</span>
         <div class="chip-row">
-          <button type="button" class="chip ${nutrState.microSlot === null ? 'active' : ''}" data-action="micro-slot" data-slot="ALL">Full Day</button>
-          ${['Breakfast', 'Lunch', 'Dinner', 'Snack'].map((s) => `<button type="button" class="chip ${nutrState.microSlot === s ? 'active' : ''}" data-action="micro-slot" data-slot="${s}">${s}</button>`).join('')}
+          <button type="button" class="chip ${nutrState.microSlot === null ? 'active' : ''}" data-action="micro-slot" data-slot="ALL">${tx('Full Day', 'کل روز', 'اليوم كامل', 'Ganzer Tag')}</button>
+          ${['Breakfast', 'Lunch', 'Dinner', 'Snack'].map((s) => `<button type="button" class="chip ${nutrState.microSlot === s ? 'active' : ''}" data-action="micro-slot" data-slot="${s}">${esc(mealSlotLbl(s))}</button>`).join('')}
         </div>
         <div class="chip-row">
-          ${[['ALL', 'All (21)'], ['VITAMIN', 'Vitamins'], ['MACROMINERAL', 'Macrominerals'], ['TRACE_MINERAL', 'Trace Minerals']].map(([id, lbl]) => `
-            <button type="button" class="chip ${nutrState.microCat === id ? 'active' : ''}" data-action="micro-cat" data-cat="${id}">${lbl}</button>
+          ${['ALL', 'VITAMIN', 'MACROMINERAL', 'TRACE_MINERAL'].map((id) => `
+            <button type="button" class="chip ${nutrState.microCat === id ? 'active' : ''}" data-action="micro-cat" data-cat="${id}">${esc(microCatLbl(id))}</button>
           `).join('')}
         </div>
         <div class="col-gap" style="gap:8px">
@@ -561,7 +598,7 @@
             const c = m.status === 'OPTIMAL' ? 'var(--sage)' : m.status === 'ABOVE_UL' ? 'var(--coral)' : 'var(--amber)';
             return `<div>
               <div class="row-between" style="font-size:12px">
-                <span>${esc(fa ? m.nameFa : m.nameEn)}</span>
+                <span>${esc(isRtl ? m.nameFa : m.nameEn)}</span>
                 <span class="mono" style="color:${c}">${m.intake}/${m.target} ${m.unit} (${m.pct}%)</span>
               </div>
               <div class="bar-track" style="height:4px;margin-top:3px"><div class="bar-fill" style="width:${Math.min(100, m.pct)}%;background:${c}"></div></div>
@@ -573,34 +610,34 @@
       <!-- Supplements Stack + Quick Chips -->
       <div class="card col-gap">
         <div class="row-between">
-          <span class="eyebrow">SUPPLEMENTS</span>
-          <button type="button" class="pill-btn small" data-action="open-add-supp">+ New</button>
+          <span class="eyebrow">${tx('SUPPLEMENTS', 'مکمل‌ها', 'المكملات', 'SUPPLEMENTS')}</span>
+          <button type="button" class="pill-btn small" data-action="open-add-supp">${tx('+ New', '+ جدید', '+ جديد', '+ Neu')}</button>
         </div>
         <div class="chip-row">
-          ${quickChips.map((q) => `<button type="button" class="chip" data-action="quick-supp" data-name="${esc(q)}">+ ${esc(q)}</button>`).join('')}
+          ${quickChips.map((q) => `<button type="button" class="chip" data-action="quick-supp" data-name="${esc(q)}">+ ${esc(suppLbl(q))}</button>`).join('')}
         </div>
         ${state.supplements.map((sup) => {
           const taken = sup.lastTakenDay === dayStamp;
           return `<div class="row-between">
             <label class="row-gap" style="flex:1;cursor:pointer" data-action="toggle-supp" data-id="${sup.id}" data-day="${dayStamp}">
               <input type="checkbox" ${taken ? 'checked' : ''} style="width:20px;height:20px"/>
-              <div><strong>${esc(sup.name)}</strong><div class="muted">${esc(sup.dose)} · ${sup.stock} left</div></div>
+              <div><strong>${esc(suppLbl(sup.name))}</strong><div class="muted">${esc(sup.dose)} · ${tx(`${sup.stock} left`, `${sup.stock} باقی‌مانده`, `متبقي ${sup.stock}`, `${sup.stock} übrig`)}</div></div>
             </label>
-            <button type="button" class="circle-icon-btn" data-action="del-supp" data-id="${sup.id}">${A.icon('trash')}</button>
+            <button type="button" class="circle-icon-btn" data-action="del-supp" data-id="${sup.id}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
           </div>`;
         }).join('')}
       </div>
 
       ${dayFoods.length ? `
         <div class="col-gap">
-          <span class="eyebrow">LOGGED TODAY (TAP TO INSPECT MICRONUTRIENTS)</span>
+          <span class="eyebrow">${tx('LOGGED TODAY (TAP TO INSPECT MICRONUTRIENTS)', 'غذاهای ثبت‌شده (لمس برای مشاهده ریزمغذی‌ها)', 'المسجل اليوم (اضغط للمغذيات)', 'HEUTE EINGETRAGEN (TIPPEN FÜR MIKROS)')}</span>
           ${dayFoods.map((item) => `
             <div class="card row-between card-interactive" data-action="inspect-food" data-id="${item.id}" data-day="${dayStamp}">
               <div style="flex:1">
                 <strong>${esc(item.name)}</strong>
-                <div class="muted">${item.kcal} kcal · P${Math.round(item.p)}g C${Math.round(item.c)}g F${Math.round(item.f)}g · ${esc(item.mealType || 'Meal')}</div>
+                <div class="muted">${item.kcal} ${kcalUnit} · ${pShort}${Math.round(item.p)}${gUnit} ${cShort}${Math.round(item.c)}${gUnit} ${fShort}${Math.round(item.f)}${gUnit} · ${esc(mealSlotLbl(item.mealType || 'Lunch'))}</div>
               </div>
-              <button type="button" class="circle-icon-btn" data-action="del-food-log" data-id="${item.id}" data-day="${dayStamp}">${A.icon('trash')}</button>
+              <button type="button" class="circle-icon-btn" data-action="del-food-log" data-id="${item.id}" data-day="${dayStamp}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
             </div>
           `).join('')}
         </div>

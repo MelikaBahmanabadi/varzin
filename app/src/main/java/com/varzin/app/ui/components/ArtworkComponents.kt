@@ -118,25 +118,35 @@ fun BentoFolderHeaderJournal(modifier: Modifier = Modifier) {
 
 @Composable
 fun NutritionBannerArt(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.height(38.dp).fillMaxWidth()) {
-        val w = size.width
-        // Salad bowl
-        drawCircle(color = SageFresh, radius = 14.dp.toPx(), center = Offset(w * 0.10f, 22.dp.toPx()))
-        drawCircle(color = Color(0xFFF3E7C9), radius = 8.dp.toPx(), center = Offset(w * 0.11f, 21.dp.toPx()))
-        // Protein tub
-        drawRoundRect(color = Color(0xFF4A5349), topLeft = Offset(w * 0.21f, 8.dp.toPx()), size = Size(24.dp.toPx(), 28.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx()))
-        // Water bottle
-        drawRoundRect(color = WaterBlue, topLeft = Offset(w * 0.34f, 5.dp.toPx()), size = Size(18.dp.toPx(), 32.dp.toPx()), cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()))
-        // Egg pan
-        drawCircle(color = Color(0xFF76767A), radius = 14.dp.toPx(), center = Offset(w * 0.49f, 24.dp.toPx()))
-        drawCircle(color = Color.White, radius = 9.dp.toPx(), center = Offset(w * 0.49f, 24.dp.toPx()))
-        drawCircle(color = AmberWarm, radius = 4.dp.toPx(), center = Offset(w * 0.49f, 24.dp.toPx()))
-        // Shaker
-        drawRoundRect(color = Color(0xFFE6D6C3), topLeft = Offset(w * 0.62f, 8.dp.toPx()), size = Size(20.dp.toPx(), 28.dp.toPx()), cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx()))
-        drawRoundRect(color = Color(0xFF355C7D), topLeft = Offset(w * 0.61f, 6.dp.toPx()), size = Size(22.dp.toPx(), 7.dp.toPx()), cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()))
-        // Energy can & dark chocolate
-        drawRoundRect(color = Color(0xFFD94B43), topLeft = Offset(w * 0.76f, 10.dp.toPx()), size = Size(16.dp.toPx(), 26.dp.toPx()), cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()))
-        drawRoundRect(color = Color(0xFF5B3A29), topLeft = Offset(w * 0.87f, 10.dp.toPx()), size = Size(18.dp.toPx(), 26.dp.toPx()), cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()))
+    val badges = listOf(
+        Triple(Icons.Rounded.Restaurant, PeachAccent, PeachAccent.copy(alpha = 0.14f)),
+        Triple(Icons.Rounded.WaterDrop, WaterBlue, WaterBlue.copy(alpha = 0.14f)),
+        Triple(Icons.Rounded.LocalFireDepartment, AmberWarm, AmberWarm.copy(alpha = 0.14f)),
+        Triple(Icons.Rounded.Eco, SageFresh, SageFresh.copy(alpha = 0.14f))
+    )
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        badges.forEach { (icon, tint, bg) ->
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(bg)
+                    .border(1.dp, tint.copy(alpha = 0.30f), RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
     }
 }
 

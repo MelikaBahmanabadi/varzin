@@ -37,6 +37,7 @@ fun RichFoodPickerDialog(
     onLogRichFood: (RichFoodItem, Double, CookingState, String) -> Unit,
     onLogCustomFood: (String, Int, Float, Float, Float, String) -> Unit
 ) {
+    val lang = LocalAppLanguage.current
     val fa = isPersian()
     var search by remember { mutableStateOf("") }
     var cuisineFilter by remember { mutableStateOf<FoodCuisine?>(null) }
@@ -66,31 +67,31 @@ fun RichFoodPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = {
+                title = {
             Text(
                 when {
-                    customMode -> tr("Custom Food Entry", "ثبت غذای دلخواه")
+                    customMode -> tr4("Custom Food Entry", "ثبت غذای دلخواه", "إدخال طعام مخصص", "Eigenes Essen")
                     selectedFood != null -> if (fa) selectedFood!!.nameFa else selectedFood!!.nameEn
-                    else -> tr("Food Database (Iranian & Global)", "بانک غذا (ایرانی و بین‌المللی)")
+                    else -> tr4("Food Database (Iranian & Global)", "بانک غذا (ایرانی و بین‌المللی)", "قاعدة بيانات الطعام", "Lebensmitteldatenbank")
                 }
             )
         },
         text = {
             Column(modifier = Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(listOf("Breakfast" to "صبحانه", "Lunch" to "ناهار", "Dinner" to "شام", "Snack" to "میان‌وعده")) { (en, faName) ->
-                        FilterChip(selected = slot == en, onClick = { slot = en }, label = { Text(if (fa) faName else en) })
+                    items(listOf("Breakfast", "Lunch", "Dinner", "Snack")) { slotName ->
+                        FilterChip(selected = slot == slotName, onClick = { slot = slotName }, label = { Text(localizedMealSlot(slotName, lang)) })
                     }
                 }
 
                 when {
                     customMode -> {
-                        OutlinedTextField(value = customName, onValueChange = { customName = it }, label = { Text(tr("Food name", "نام غذا")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(value = customKcal, onValueChange = { customKcal = it }, label = { Text(tr("Calories", "کالری")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = customName, onValueChange = { customName = it }, label = { Text(tr4("Food name", "نام غذا", "اسم الطعام", "Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = customKcal, onValueChange = { customKcal = it }, label = { Text(tr4("Calories", "کالری", "السعرات", "Kalorien")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.fillMaxWidth())
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            OutlinedTextField(value = customP, onValueChange = { customP = it }, label = { Text(tr("Prot g", "پروتئین")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = customC, onValueChange = { customC = it }, label = { Text(tr("Carb g", "کربوهیدرات")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = customF, onValueChange = { customF = it }, label = { Text(tr("Fat g", "چربی")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = customP, onValueChange = { customP = it }, label = { Text(tr4("Prot g", "پروتئین", "بروتين", "Prot g")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = customC, onValueChange = { customC = it }, label = { Text(tr4("Carb g", "کربو", "كربو", "KH g")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = customF, onValueChange = { customF = it }, label = { Text(tr4("Fat g", "چربی", "دهون", "Fett g")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
                         }
                     }
 
@@ -238,14 +239,14 @@ fun RichFoodPickerDialog(
             when {
                 customMode -> Button(enabled = customName.isNotBlank(), onClick = {
                     onLogCustomFood(customName.trim(), customKcal.toIntOrNull() ?: 0, customP.toFloatOrNull() ?: 0f, customC.toFloatOrNull() ?: 0f, customF.toFloatOrNull() ?: 0f, slot)
-                }) { Text(tr("Add", "ثبت")) }
+                }) { Text(tr4("Add", "ثبت", "إضافة", "Hinzufügen")) }
 
                 selectedFood != null -> Button(onClick = {
                     val g = gramsText.toDoubleOrNull()?.coerceIn(1.0, 2000.0) ?: 100.0
                     onLogRichFood(selectedFood!!, g, cookingState, slot)
-                }, modifier = Modifier.testTag("confirm_rich_food_button")) { Text(tr("Log Food", "ثبت غذا")) }
+                }, modifier = Modifier.testTag("confirm_rich_food_button")) { Text(tr4("Log Food", "ثبت غذا", "تسجيل الطعام", "Eintragen")) }
 
-                else -> TextButton(onClick = { customMode = true }) { Text(tr("Custom Entry", "ورود دستی")) }
+                else -> TextButton(onClick = { customMode = true }) { Text(tr4("Custom Entry", "ورود دستی", "إدخال يدوي", "Eigener Eintrag")) }
             }
         },
         dismissButton = {
@@ -254,9 +255,9 @@ fun RichFoodPickerDialog(
                     selectedFood = null
                     customMode = false
                     showSubsFor = null
-                }) { Text(tr("Back", "بازگشت")) }
+                }) { Text(tr4("Back", "بازگشت", "رجوع", "Zurück")) }
             } else {
-                TextButton(onClick = onDismiss) { Text(tr("Close", "بستن")) }
+                TextButton(onClick = onDismiss) { Text(tr4("Close", "بستن", "إغلاق", "Schließen")) }
             }
         }
     )
@@ -268,6 +269,7 @@ fun RecipeLabDialog(
     onDismiss: () -> Unit,
     onSaveRecipe: (String, Int, List<RecipeIngredientSpec>, String?) -> Unit
 ) {
+    val lang = LocalAppLanguage.current
     val fa = isPersian()
     var recipeName by remember { mutableStateOf("") }
     var servingsStr by remember { mutableStateOf("2") }
@@ -288,12 +290,12 @@ fun RecipeLabDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("Recipe Lab & Analyzer", "ساخت و آنالیز دستور غذا")) },
+        title = { Text(tr4("Recipe Lab & Analyzer", "ساخت و آنالیز دستور غذا", "مختبر الوصفات", "Rezeptlabor & Analyse")) },
         text = {
             Column(modifier = Modifier.heightIn(max = 470.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = recipeName, onValueChange = { recipeName = it }, label = { Text(tr("Recipe Name", "نام غذا")) }, singleLine = true, modifier = Modifier.weight(2f))
-                    OutlinedTextField(value = servingsStr, onValueChange = { servingsStr = it }, label = { Text(tr("Servings", "پرس")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(value = recipeName, onValueChange = { recipeName = it }, label = { Text(tr4("Recipe Name", "نام غذا", "اسم الوصفة", "Rezeptname")) }, singleLine = true, modifier = Modifier.weight(2f))
+                    OutlinedTextField(value = servingsStr, onValueChange = { servingsStr = it }, label = { Text(tr4("Servings", "پرس", "الحصص", "Port.")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
                 }
 
                 if (ingredients.isNotEmpty()) {
@@ -315,8 +317,8 @@ fun RecipeLabDialog(
                     ingredients.forEachIndexed { idx, ing ->
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("${if (fa) ing.food.nameFa else ing.food.nameEn} (${ing.grams.roundToInt()}g)", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                            IconButton(onClick = { ingredients = ingredients.toMutableList().also { it.removeAt(idx) } }, modifier = Modifier.size(26.dp)) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Remove", modifier = Modifier.size(16.dp))
+                            IconButton(onClick = { ingredients = ingredients.toMutableList().also { it.removeAt(idx) } }) {
+                                Icon(Icons.Rounded.Close, contentDescription = tr4("Remove", "حذف", "إزالة", "Entfernen"), modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -347,7 +349,15 @@ fun RecipeLabDialog(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = alsoLog, onCheckedChange = { alsoLog = it })
-                    Text(tr("Also log 1 serving to $activeMealSlot", "ثبت همزمان ۱ پرس در وعده $activeMealSlot"), style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        tr4(
+                            "Also log 1 serving to ${localizedMealSlot(activeMealSlot, lang)}",
+                            "ثبت همزمان ۱ پرس در وعده ${localizedMealSlot(activeMealSlot, lang)}",
+                            "تسجيل حصة واحدة أيضًا في ${localizedMealSlot(activeMealSlot, lang)}",
+                            "Auch 1 Portion zu ${localizedMealSlot(activeMealSlot, lang)} eintragen"
+                        ),
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
         },
@@ -359,9 +369,9 @@ fun RecipeLabDialog(
                     onDismiss()
                 },
                 modifier = Modifier.testTag("save_recipe_button")
-            ) { Text(tr("Save Recipe", "ذخیره دستور")) }
+            ) { Text(tr4("Save Recipe", "ذخیره دستور", "حفظ الوصفة", "Rezept speichern")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel", "انصراف")) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr4("Cancel", "انصراف", "إلغاء", "Abbrechen")) } }
     )
 }
 
@@ -413,6 +423,6 @@ fun FoodMicronutrientInspectDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Close", "بستن")) } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr4("Close", "بستن", "إغلاق", "Schließen")) } }
     )
 }

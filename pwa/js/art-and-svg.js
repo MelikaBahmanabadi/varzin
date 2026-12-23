@@ -181,19 +181,15 @@
   }
 
   function nutritionBannerArt() {
-    return `<svg class="nutr-banner-svg" viewBox="0 0 320 40" fill="none">
-      <circle cx="32" cy="23" r="14" fill="#8BE02E"/>
-      <circle cx="35" cy="22" r="8" fill="#F3E7C9"/>
-      <rect x="66" y="8" width="25" height="29" rx="5" fill="#4A5349"/>
-      <rect x="108" y="5" width="19" height="33" rx="6" fill="#38BDF8"/>
-      <circle cx="156" cy="25" r="14" fill="#76767A"/>
-      <circle cx="156" cy="25" r="9" fill="#FFFFFF"/>
-      <circle cx="156" cy="25" r="4" fill="#F59E0B"/>
-      <rect x="196" y="8" width="21" height="29" rx="5" fill="#E6EAE4"/>
-      <rect x="194" y="5" width="25" height="7" rx="3" fill="#2563EB"/>
-      <rect x="242" y="10" width="17" height="27" rx="4" fill="#EF4444"/>
-      <rect x="278" y="10" width="19" height="27" rx="3" fill="#3B4239"/>
-    </svg>`;
+    const items = [
+      { color: '#A8EE2D', bg: 'rgba(168,238,45,0.13)', border: 'rgba(168,238,45,0.32)', svg: '<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3c-2.5 0-4 3-4 6.5V14h3v7M17 3v18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { color: '#38BDF8', bg: 'rgba(56,189,248,0.13)', border: 'rgba(56,189,248,0.32)', svg: '<path d="M12 2.6S6 9.3 6 14a6 6 0 0 0 12 0c0-4.7-6-11.4-6-11.4z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' },
+      { color: '#F59E0B', bg: 'rgba(245,158,11,0.13)', border: 'rgba(245,158,11,0.32)', svg: '<path d="M12 2.5c.8 3.2 4 5.2 4 9.5a4 4 0 0 1-8 0c0-1.6.7-3.1 1.6-4.2.2 1.2 1 2 1.9 2.2-.3-2.6.1-5.2.5-7.5z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21.5a6.5 6.5 0 0 0 6.5-6.5c0-3.2-1.8-5.9-3.6-7.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>' },
+      { color: '#8BE02E', bg: 'rgba(139,224,46,0.13)', border: 'rgba(139,224,46,0.32)', svg: '<path d="M19.5 4.5C12.5 4.5 6.5 8 5.2 15.8c-.2 1.2.8 2.2 2 2 7.8-1.3 11.3-7.3 12.3-13.3z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 18.5L13 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
+    ];
+    return `<div class="nutr-icon-strip">${items.map((it) =>
+      `<div class="nutr-icon-tile" style="color:${it.color};background:${it.bg};border:1px solid ${it.border}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none">${it.svg}</svg></div>`
+    ).join('')}</div>`;
   }
 
   function waterBottleSvg(fraction) {

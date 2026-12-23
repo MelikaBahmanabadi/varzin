@@ -792,18 +792,52 @@ fun TodayScreen(
             }
         }
 
-        // Nutrition Full-Width Bento Card (Photo 3)
+        // Nutrition Full-Width Bento Card
         if (state.prefs.nutritionEnabled) {
             item {
-                Box(modifier = Modifier.fillMaxWidth().clickable { onOpenNutrition() }.testTag("today_nutrition_card")) {
-                    Column {
-                        NutritionBannerArt(modifier = Modifier.padding(horizontal = 16.dp))
-                        GymCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
-                            Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(lt("Nutrition"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                Text(lt("Water, protein and calories"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                GymCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("today_nutrition_card"),
+                    cornerRadius = 22.dp,
+                    onClick = onOpenNutrition
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    tr4("Nutrition", "تغذیه و ریزمغذی‌ها", "التغذية والمغذيات", "Ernährung"),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    tr4(
+                                        "Water, protein and calories",
+                                        "آب، پروتئین و کالری روزانه",
+                                        "الماء والبروتين والسعرات",
+                                        "Wasser, Protein und Kalorien"
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
+                            Icon(
+                                imageVector = if (isRtlLanguage()) Icons.Rounded.ChevronLeft else Icons.Rounded.ChevronRight,
+                                contentDescription = tr4("Open Nutrition", "باز کردن تغذیه", "فتح التغذية", "Ernährung öffnen"),
+                                tint = PeachAccent
+                            )
                         }
+                        NutritionBannerArt()
                     }
                 }
             }

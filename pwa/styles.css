@@ -926,6 +926,19 @@ html[data-theme="light"] .bottom-nav {
   display: block;
   margin-bottom: 4px;
 }
+.nutr-icon-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+.nutr-icon-tile {
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* Circular Nutrition Calorie Ring & Hydration */
 .nutr-ring-row {

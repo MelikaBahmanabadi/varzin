@@ -836,14 +836,14 @@
 
       ${state.prefs.showNutritionOnHome !== false ? `
         <div class="card card-interactive col-gap" data-action="nav" data-route="nutrition">
-          ${A.nutritionBannerArt()}
           <div class="row-between">
             <div>
               <div class="h3">${t('nutrition')}</div>
               <div class="muted">${todayKcal} / ${kcalGoal} ${tr4('kcal', 'کالری', 'سعرة', 'kcal')} · ${todayWater} / ${waterGoal} ${tr4('ml water', 'میلی‌لیتر آب', 'مل ماء', 'ml Wasser')}</div>
             </div>
-            <button type="button" class="pill-btn small" data-action="add-water" data-ml="250" data-day="${today}">+250 ml</button>
+            <button type="button" class="pill-btn small" data-action="add-water" data-ml="250" data-day="${today}">+250 ${tr4('ml', 'مل', 'مل', 'ml')}</button>
           </div>
+          ${A.nutritionBannerArt()}
           <div class="bar-track" style="height:6px"><div class="bar-fill" style="width:${Math.min(100, (todayKcal / Math.max(1, kcalGoal)) * 100)}%"></div></div>
         </div>
       ` : ''}

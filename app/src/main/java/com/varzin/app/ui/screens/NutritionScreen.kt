@@ -69,7 +69,9 @@ fun NutritionScreen(
 ) {
     BackHandler(onBack = onBack)
 
-    val fa = state.prefs.appLanguage == com.varzin.app.domain.science.AppLanguage.FA
+    val lang = state.prefs.appLanguage
+    val fa = lang == com.varzin.app.domain.science.AppLanguage.FA
+    val isRtl = lang == com.varzin.app.domain.science.AppLanguage.FA || lang == com.varzin.app.domain.science.AppLanguage.AR
     var selectedDayOffset by remember { mutableIntStateOf(0) }
     var showFoodDialog by remember { mutableStateOf(false) }
     var showRecipeDialog by remember { mutableStateOf(false) }
@@ -81,15 +83,40 @@ fun NutritionScreen(
     var microScopeSlot by remember { mutableStateOf<String?>(null) } // null = Full Day
     var microCategoryFilter by remember { mutableStateOf<MicroCategory?>(null) }
 
-    val weekDays = remember {
+    val weekDays = remember(lang) {
         val cal = Calendar.getInstance()
-        val dowFmt = SimpleDateFormat("EEEEE", Locale.ENGLISH)
+        val loc = when (lang) {
+            com.varzin.app.domain.science.AppLanguage.FA -> Locale("fa", "IR")
+            com.varzin.app.domain.science.AppLanguage.AR -> Locale("ar")
+            com.varzin.app.domain.science.AppLanguage.DE -> Locale.GERMAN
+            else -> Locale.ENGLISH
+        }
+        val dowFmt = SimpleDateFormat("EEEEE", loc)
         val numFmt = SimpleDateFormat("d", Locale.ENGLISH)
         List(7) { offset ->
             val c = (cal.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, offset) }
+            val dayLabel = if (offset == 0) {
+                when (lang) {
+                    com.varzin.app.domain.science.AppLanguage.FA -> "امروز"
+                    com.varzin.app.domain.science.AppLanguage.AR -> "اليوم"
+                    com.varzin.app.domain.science.AppLanguage.DE -> "Heute"
+                    else -> "Today"
+                }
+            } else {
+                when (lang) {
+                    com.varzin.app.domain.science.AppLanguage.FA -> localizedDayLetters(lang)[(c.get(Calendar.DAY_OF_WEEK) + 5) % 7]
+                    com.varzin.app.domain.science.AppLanguage.AR -> localizedDayLetters(lang)[(c.get(Calendar.DAY_OF_WEEK) + 5) % 7]
+                    else -> dowFmt.format(c.time)
+                }
+            }
+            val dayNum = if (lang == com.varzin.app.domain.science.AppLanguage.FA) {
+                android.icu.text.SimpleDateFormat("d", android.icu.util.ULocale("fa_IR@calendar=persian")).format(c.time)
+            } else {
+                numFmt.format(c.time)
+            }
             Triple(
-                if (offset == 0) "Today" else dowFmt.format(c.time),
-                numFmt.format(c.time),
+                dayLabel,
+                dayNum,
                 GymRepository.todayStamp(c.timeInMillis)
             )
         }
@@ -128,13 +155,18 @@ fun NutritionScreen(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         CircleBackBtn(onClick = onBack)
                         Column {
-                            Text(tr("Nutrition", "تغذیه و ریزمغذی‌ها"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-                            Text(if (selectedDayOffset == 0) tr("Today", "امروز") else selectedDayStamp, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(tr4("Nutrition", "تغذیه و ریزمغذی‌ها", "التغذية والمغذيات", "Ernährung"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                            Text(
+                                if (selectedDayOffset == 0) formatLocalizedTodayDate(System.currentTimeMillis(), lang)
+                                else formatLocalizedShortDate(Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, selectedDayOffset) }.timeInMillis, lang),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CircleIconBtn(icon = Icons.Rounded.MenuBook, contentDescription = "Recipe lab", onClick = { showRecipeDialog = true })
-                        CircleIconBtn(icon = Icons.Rounded.Tune, contentDescription = "Macro targets", onClick = { showTargetsDialog = true })
+                        CircleIconBtn(icon = Icons.Rounded.MenuBook, contentDescription = tr4("Recipe lab", "آزمایشگاه دستور غذا", "مختبر الوصفات", "Rezeptlabor"), onClick = { showRecipeDialog = true })
+                        CircleIconBtn(icon = Icons.Rounded.Tune, contentDescription = tr4("Macro targets", "اهداف درشت‌مغذی‌ها", "أهداف المغذيات", "Makroziele"), onClick = { showTargetsDialog = true })
                     }
                 }
             }
@@ -190,7 +222,7 @@ fun NutritionScreen(
                                 Icon(Icons.Rounded.Restaurant, contentDescription = null, tint = PeachAccent, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.height(4.dp))
                                 Text("$totalKcal", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                                Text(tr("Eaten", "مصرفی"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(tr4("Eaten", "مصرفی", "المستهلك", "Gegessen"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
 
                             Box(modifier = Modifier.size(148.dp), contentAlignment = Alignment.Center) {
@@ -203,9 +235,13 @@ fun NutritionScreen(
                                     }
                                 }
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(tr("Remaining", "باقیمانده"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(tr4("Remaining", "باقیمانده", "المتبقي", "Übrig"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("$remainingKcal", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
-                                    Text("of ${state.prefs.calorieGoal} kcal", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(
+                                        tr4("of ${state.prefs.calorieGoal} kcal", "از ${state.prefs.calorieGoal} کالری", "من ${state.prefs.calorieGoal} سعرة", "von ${state.prefs.calorieGoal} kcal"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
                             }
 
@@ -213,14 +249,14 @@ fun NutritionScreen(
                                 Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = AmberWarm, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.height(4.dp))
                                 Text("${state.coach.energyResult.loggedExerciseAvgKcal}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                                Text(tr("Exercise", "تمرین"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(tr4("Exercise", "تمرین", "التمرين", "Training"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            MacroProgressCol(tr("Carbs", "کربو"), totalC, state.prefs.carbsGoalG, AmberWarm, Modifier.weight(1f))
-                            MacroProgressCol(tr("Protein", "پروتئین"), totalP, state.prefs.proteinGoalG, PeachAccent, Modifier.weight(1f))
-                            MacroProgressCol(tr("Fat", "چربی"), totalF, state.prefs.fatGoalG, SageFresh, Modifier.weight(1f))
+                            MacroProgressCol(tr4("Carbs", "کربوهیدرات", "كربوهيدرات", "Kohlenhyd."), totalC, state.prefs.carbsGoalG, AmberWarm, Modifier.weight(1f))
+                            MacroProgressCol(tr4("Protein", "پروتئین", "بروتين", "Protein"), totalP, state.prefs.proteinGoalG, PeachAccent, Modifier.weight(1f))
+                            MacroProgressCol(tr4("Fat", "چربی", "دهون", "Fett"), totalF, state.prefs.fatGoalG, SageFresh, Modifier.weight(1f))
                         }
 
                         // Fiber & Saturated/Unsaturated Fat quality line
@@ -228,13 +264,22 @@ fun NutritionScreen(
                         val macroTarget = state.coach.macroTargets
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
-                                tr("Fiber ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG}g", "فیبر ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG}گ"),
+                                tr4(
+                                    "Fiber ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG}g",
+                                    "فیبر ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG} گرم",
+                                    "ألياف ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG} جم",
+                                    "Ballastst. ${dailyNut.fiberG.roundToInt()}/${macroTarget.fiberG}g"
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = WaterBlue
                             )
                             Text(
-                                tr("Sat ${dailyNut.saturatedFatG.roundToInt()}<=${macroTarget.maxSaturatedFatG}g · Unsat ${dailyNut.unsaturatedFatG.roundToInt()}g",
-                                    "اشباع ${dailyNut.saturatedFatG.roundToInt()}<=${macroTarget.maxSaturatedFatG}گ · غیراشباع ${dailyNut.unsaturatedFatG.roundToInt()}گ"),
+                                tr4(
+                                    "Sat ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG}g · Unsat ${dailyNut.unsaturatedFatG.roundToInt()}g",
+                                    "اشباع ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG}گ · غیراشباع ${dailyNut.unsaturatedFatG.roundToInt()}گ",
+                                    "مشبعة ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG}جم · غير مشبعة ${dailyNut.unsaturatedFatG.roundToInt()}جم",
+                                    "Gesätt. ${dailyNut.saturatedFatG.roundToInt()}≤${macroTarget.maxSaturatedFatG}g · Unges. ${dailyNut.unsaturatedFatG.roundToInt()}g"
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -248,9 +293,9 @@ fun NutritionScreen(
                 item {
                     GymCard(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val activeName = state.coach.activeProtocolEval?.spec?.id?.let { if (fa) it.titleFa else it.titleEn } ?: ""
+                            val activeName = state.coach.activeProtocolEval?.spec?.id?.let { if (isRtl) it.titleFa else it.titleEn } ?: ""
                             Text(
-                                tr("MEAL DISTRIBUTION · $activeName", "تقسیم وعده‌ها · $activeName"),
+                                tr4("MEAL DISTRIBUTION · $activeName", "تقسیم وعده‌ها · $activeName", "توزيع الوجبات · $activeName", "MAHLZEITEN · $activeName"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = PeachAccent
                             )
@@ -265,8 +310,17 @@ fun NutritionScreen(
                                             .clickable { activeMealSlot = slot.slotName }
                                     ) {
                                         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(if (fa) slot.slotNameFa else slot.slotName, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                                            Text("${slot.targetKcal} kcal · P${slot.targetProteinG} C${slot.targetCarbsG} F${slot.targetFatG}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(localizedMealSlot(slot.slotName, lang), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text(
+                                                tr4(
+                                                    "${slot.targetKcal} kcal · P${slot.targetProteinG} C${slot.targetCarbsG} F${slot.targetFatG}",
+                                                    "${slot.targetKcal} کالری · پ${slot.targetProteinG} ک${slot.targetCarbsG} چ${slot.targetFatG}",
+                                                    "${slot.targetKcal} سعرة · ب${slot.targetProteinG} ك${slot.targetCarbsG} د${slot.targetFatG}",
+                                                    "${slot.targetKcal} kcal · P${slot.targetProteinG} KH${slot.targetCarbsG} F${slot.targetFatG}"
+                                                ),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
                                     }
                                 }
@@ -290,14 +344,19 @@ fun NutritionScreen(
                         Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
-                                tr("Search Iranian, global, raw/cooked...", "جستجوی غذای ایرانی، بین‌المللی، خام/پخته..."),
+                                tr4(
+                                    "Search Iranian, global, raw/cooked...",
+                                    "جستجوی غذای ایرانی، بین‌المللی، خام/پخته...",
+                                    "ابحث عن أطعمة إيرانية وعالمية...",
+                                    "Lebensmittel suchen (roh/gekocht)..."
+                                ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                     CircleIconBtn(
                         icon = Icons.Rounded.Add,
-                        contentDescription = "Log food",
+                        contentDescription = tr4("Log food", "ثبت غذا", "تسجيل طعام", "Essen eintragen"),
                         onClick = { showFoodDialog = true },
                         modifier = Modifier.size(50.dp).testTag("add_food_button")
                     )
@@ -310,27 +369,33 @@ fun NutritionScreen(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                if (dayFoods.isEmpty()) tr("Nothing logged yet.", "هنوز غذایی ثبت نشده.") else tr("${dayFoods.size} items logged", "${dayFoods.size} مورد ثبت‌شده"),
+                                if (dayFoods.isEmpty()) tr4("Nothing logged yet.", "هنوز غذایی ثبت نشده.", "لم يُسجل شيء بعد.", "Noch nichts eingetragen.")
+                                else tr4("${dayFoods.size} items logged", "${dayFoods.size} مورد ثبت‌شده", "${dayFoods.size} عناصر مسجلة", "${dayFoods.size} Einträge"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                MacroPill("P", "${totalP}g", PeachAccent)
-                                MacroPill("C", "${totalC}g", AmberWarm)
-                                MacroPill("F", "${totalF}g", SageFresh)
+                                MacroPill(tr4("P", "پ", "ب", "P"), "${totalP}g", PeachAccent)
+                                MacroPill(tr4("C", "ک", "ك", "K"), "${totalC}g", AmberWarm)
+                                MacroPill(tr4("F", "چ", "د", "F"), "${totalF}g", SageFresh)
                             }
                         }
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             GymPillButton(
-                                text = tr("Add to ${activeMealSlot.lowercase()}", "افزودن به $activeMealSlot"),
+                                text = tr4(
+                                    "Add to ${localizedMealSlot(activeMealSlot, lang)}",
+                                    "افزودن به ${localizedMealSlot(activeMealSlot, lang)}",
+                                    "إضافة إلى ${localizedMealSlot(activeMealSlot, lang)}",
+                                    "Zu ${localizedMealSlot(activeMealSlot, lang)}"
+                                ),
                                 onClick = { showFoodDialog = true },
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedButton(onClick = { showRecipeDialog = true }, modifier = Modifier.testTag("open_recipe_lab_button")) {
                                 Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(tr("Recipe", "دستور غذا"))
+                                Text(tr4("Recipe", "دستور غذا", "وصفة", "Rezept"))
                             }
                         }
                     }
@@ -342,7 +407,7 @@ fun NutritionScreen(
                 item {
                     GymCard(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(tr("SAVED RECIPES", "دستورهای غذای ذخیره‌شده"), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
+                            Text(tr4("SAVED RECIPES", "دستورهای غذای ذخیره‌شده", "الوصفات المحفوظة", "GESPEICHERTE REZEPTE"), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
                             state.coach.customRecipes.forEach { recipe ->
                                 val per = GymRepository.decodeNutrients(recipe.perServingNutrientsJson)
                                 Row(
@@ -353,17 +418,22 @@ fun NutritionScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(recipe.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                         Text(
-                                            "${per?.calories?.roundToInt() ?: 0} kcal/srv · ${recipe.ingredientsSummary}",
+                                            tr4(
+                                                "${per?.calories?.roundToInt() ?: 0} kcal/srv · ${recipe.ingredientsSummary}",
+                                                "${per?.calories?.roundToInt() ?: 0} کالری/پرس · ${recipe.ingredientsSummary}",
+                                                "${per?.calories?.roundToInt() ?: 0} سعرة/حصة · ${recipe.ingredientsSummary}",
+                                                "${per?.calories?.roundToInt() ?: 0} kcal/Port. · ${recipe.ingredientsSummary}"
+                                            ),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                     Row {
                                         TextButton(onClick = { onLogSavedRecipe(recipe, 1.0, activeMealSlot, selectedDayStamp) }) {
-                                            Text(tr("+1 Srv", "+۱ پرس"))
+                                            Text(tr4("+1 Srv", "+۱ پرس", "+1 حصة", "+1 Port."))
                                         }
                                         IconButton(onClick = { onDeleteRecipe(recipe.id) }) {
-                                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete")
+                                            Icon(Icons.Rounded.DeleteOutline, contentDescription = tr4("Delete", "حذف", "حذف", "Löschen"))
                                         }
                                     }
                                 }
@@ -397,13 +467,18 @@ fun NutritionScreen(
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Text(
-                                            if (fa) rec.nameFa else rec.nameEn,
+                                            if (isRtl) rec.nameFa else rec.nameEn,
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 2
                                         )
                                         Text(
-                                            "${rec.calories} kcal · P${rec.proteinG.toInt()} C${rec.carbsG.toInt()} F${rec.fatG.toInt()}",
+                                            tr4(
+                                                "${rec.calories} kcal · P${rec.proteinG.toInt()} C${rec.carbsG.toInt()} F${rec.fatG.toInt()}",
+                                                "${rec.calories} کالری · پ${rec.proteinG.toInt()} ک${rec.carbsG.toInt()} چ${rec.fatG.toInt()}",
+                                                "${rec.calories} سعرة · ب${rec.proteinG.toInt()} ك${rec.carbsG.toInt()} د${rec.fatG.toInt()}",
+                                                "${rec.calories} kcal · P${rec.proteinG.toInt()} KH${rec.carbsG.toInt()} F${rec.fatG.toInt()}"
+                                            ),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = PeachAccent
                                         )
@@ -511,7 +586,7 @@ fun NutritionScreen(
                                             modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                         ) { Text(tr4("Log", "ثبت", "سجّل", "Log")) }
                                         IconButton(onClick = { onDeleteCustomFood(cf.id) }) {
-                                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete custom food")
+                                            Icon(Icons.Rounded.DeleteOutline, contentDescription = tr4("Delete custom food", "حذف غذای اختصاصی", "حذف الطعام المخصص", "Löschen"))
                                         }
                                     }
                                 }
@@ -533,7 +608,7 @@ fun NutritionScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text(tr("WATER", "آب"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(tr4("WATER", "آب", "الماء", "WASSER"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Icon(Icons.Rounded.MoreHoriz, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
                             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -546,21 +621,27 @@ fun NutritionScreen(
                                     fontWeight = FontWeight.ExtraBold
                                 )
                                 Text(
-                                    text = " / ${String.format(Locale.ROOT, "%.2f", state.prefs.waterGoalMl / 1000f)} L",
+                                    text = tr4(
+                                        " / ${String.format(Locale.ROOT, "%.2f", state.prefs.waterGoalMl / 1000f)} L",
+                                        " / ${String.format(Locale.ROOT, "%.2f", state.prefs.waterGoalMl / 1000f)} لیتر",
+                                        " / ${String.format(Locale.ROOT, "%.2f", state.prefs.waterGoalMl / 1000f)} لتر",
+                                        " / ${String.format(Locale.ROOT, "%.2f", state.prefs.waterGoalMl / 1000f)} L"
+                                    ),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Text(tr("Tap the glass: + 250 ml", "ضربه بزنید: +۲۵۰ میلی‌لیتر"), style = MaterialTheme.typography.labelMedium, color = WaterBlue)
+                            Text(tr4("Tap the glass: + 250 ml", "ضربه بزنید: +۲۵۰ میلی‌لیتر", "اضغط: +250 مل", "Tippen: +250 ml"), style = MaterialTheme.typography.labelMedium, color = WaterBlue)
                         }
                     }
 
+                    val wheyShakeFallback = tr4("Whey Protein Shake", "شیک پروتئین وی", "مخفوق بروتين واي", "Whey-Proteinshake")
                     GymCard(
                         modifier = Modifier.weight(1f),
                         onClick = {
                             val whey = FoodAndRecipeEngine.findById("whey_isolate")
                             if (whey != null) onLogRichFood(whey, 30.0, CookingState.READY, "Snack", selectedDayStamp)
-                            else onLogFood("Whey Protein Shake", 120, 24f, 2.5f, 1.5f, 1f, "Snack", selectedDayStamp)
+                            else onLogFood(wheyShakeFallback, 120, 24f, 2.5f, 1.5f, 1f, "Snack", selectedDayStamp)
                         }
                     ) {
                         Column(
@@ -568,7 +649,7 @@ fun NutritionScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text(tr("PROTEIN", "پروتئین"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(tr4("PROTEIN", "پروتئین", "البروتين", "PROTEIN"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Icon(Icons.Rounded.MoreHoriz, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
                             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -576,9 +657,13 @@ fun NutritionScreen(
                             }
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text("$totalP", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-                                Text(" / ${state.prefs.proteinGoalG} g", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    tr4(" / ${state.prefs.proteinGoalG} g", " / ${state.prefs.proteinGoalG} گرم", " / ${state.prefs.proteinGoalG} جم", " / ${state.prefs.proteinGoalG} g"),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
-                            Text(tr("Tap to log whey scoop", "ضربه برای ثبت ۱ اسکوپ وی"), style = MaterialTheme.typography.labelMedium, color = PeachAccent)
+                            Text(tr4("Tap to log whey scoop", "ضربه برای ثبت ۱ اسکوپ وی", "اضغط لتسجيل سكوب واي", "Tippen: 1 Scoop Whey"), style = MaterialTheme.typography.labelMedium, color = PeachAccent)
                         }
                     }
                 }
@@ -595,7 +680,7 @@ fun NutritionScreen(
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            tr("MICRONUTRIENTS (DAILY & PER-MEAL)", "ریزمغذی‌ها (سطح روزانه و هر وعده)"),
+                            tr4("MICRONUTRIENTS (DAILY & PER-MEAL)", "ریزمغذی‌ها (سطح روزانه و هر وعده)", "المغذيات الدقيقة (يوميًا ولكل وجبة)", "MIKRONÄHRSTOFFE (TAG & MAHLZEIT)"),
                             style = MaterialTheme.typography.labelSmall,
                             color = PeachAccent
                         )
@@ -604,29 +689,29 @@ fun NutritionScreen(
                                 FilterChip(
                                     selected = microScopeSlot == null,
                                     onClick = { microScopeSlot = null },
-                                    label = { Text(tr("Full Day", "کل روز")) }
+                                    label = { Text(tr4("Full Day", "کل روز", "اليوم كامل", "Ganzer Tag")) }
                                 )
                             }
                             items(listOf("Breakfast", "Lunch", "Dinner", "Snack")) { slot ->
                                 FilterChip(
                                     selected = microScopeSlot == slot,
                                     onClick = { microScopeSlot = slot },
-                                    label = { Text(slot) }
+                                    label = { Text(localizedMealSlot(slot, lang)) }
                                 )
                             }
                         }
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             item {
-                                FilterChip(selected = microCategoryFilter == null, onClick = { microCategoryFilter = null }, label = { Text(tr("All (21)", "همه (۲۱)")) })
+                                FilterChip(selected = microCategoryFilter == null, onClick = { microCategoryFilter = null }, label = { Text(tr4("All (21)", "همه (۲۱)", "الكل (21)", "Alle (21)")) })
                             }
                             items(MicroCategory.entries) { cat ->
-                                FilterChip(selected = microCategoryFilter == cat, onClick = { microCategoryFilter = cat }, label = { Text(if (fa) cat.labelFa else cat.labelEn) })
+                                FilterChip(selected = microCategoryFilter == cat, onClick = { microCategoryFilter = cat }, label = { Text(localizedMicroCategory(cat, lang)) })
                             }
                         }
 
                         if (activeMicros.isEmpty()) {
                             Text(
-                                tr("No foods logged in this slot yet.", "در این بخش غذایی ثبت نشده است."),
+                                tr4("No foods logged in this slot yet.", "در این بخش غذایی ثبت نشده است.", "لم يُسجل طعام في هذه الوجبة بعد.", "Noch nichts in dieser Mahlzeit."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -640,7 +725,7 @@ fun NutritionScreen(
                                 }
                                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text(if (fa) m.nameFa else m.nameEn, style = MaterialTheme.typography.labelMedium)
+                                        Text(if (isRtl) m.nameFa else m.nameEn, style = MaterialTheme.typography.labelMedium)
                                         Text(
                                             "${String.format(Locale.ROOT, "%.1f", m.intake)}/${String.format(Locale.ROOT, "%.0f", m.targetRdaOrAi)} ${m.unit} (${m.percentOfTarget}%)",
                                             style = MaterialTheme.typography.labelSmall,
@@ -666,7 +751,7 @@ fun NutritionScreen(
                     Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.Medication, contentDescription = null, tint = PeachAccent, modifier = Modifier.size(18.dp))
-                            Text(tr("SUPPLEMENTS", "مکمل‌ها"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = if (com.varzin.app.ui.components.isRtlLanguage()) 0.sp else 1.sp)
+                            Text(tr4("SUPPLEMENTS", "مکمل‌ها", "المكملات", "SUPPLEMENTS"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = if (isRtl) 0.sp else 1.sp)
                         }
 
                         state.supplements.forEach { supp ->
@@ -677,22 +762,22 @@ fun NutritionScreen(
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                     .clickable { onToggleSupplement(supp) }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
                                     Icon(
                                         if (taken) Icons.Rounded.CheckCircle else Icons.Rounded.Add,
                                         contentDescription = null,
                                         tint = if (taken) SageFresh else MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.size(18.dp)
                                     )
-                                    Text(supp.name, style = MaterialTheme.typography.labelLarge)
+                                    Text(localizedSupplementName(supp.name, lang), style = MaterialTheme.typography.labelLarge)
                                     Text(supp.dose, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                IconButton(onClick = { onDeleteSupplement(supp.id) }, modifier = Modifier.size(28.dp)) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Remove", modifier = Modifier.size(16.dp))
+                                IconButton(onClick = { onDeleteSupplement(supp.id) }) {
+                                    Icon(Icons.Rounded.Close, contentDescription = tr4("Remove", "حذف", "إزالة", "Entfernen"), modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -701,14 +786,25 @@ fun NutritionScreen(
                             quickChips.chunked(2).forEach { pair ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     pair.forEach { chipName ->
+                                        val defaultDose = tr4("1 serving", "۱ وعده", "حصة واحدة", "1 Portion")
                                         Surface(
                                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                             shape = CircleShape,
                                             modifier = Modifier
                                                 .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                                                .clickable { onAddSupplement(chipName, "1 serving", 30) }
+                                                .clickable {
+                                                    onAddSupplement(
+                                                        chipName,
+                                                        defaultDose,
+                                                        30
+                                                    )
+                                                }
                                         ) {
-                                            Text("+ $chipName", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp))
+                                            Text(
+                                                "+ ${localizedSupplementName(chipName, lang)}",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                                            )
                                         }
                                     }
                                 }
@@ -716,10 +812,10 @@ fun NutritionScreen(
                         }
 
                         Text(
-                            text = tr("+ New supplement", "+ افزودن مکمل جدید"),
+                            text = tr4("+ New supplement", "+ افزودن مکمل جدید", "+ إضافة مكمل جديد", "+ Neues Supplement"),
                             style = MaterialTheme.typography.labelLarge,
                             color = PeachAccent,
-                            modifier = Modifier.clickable { showSuppDialog = true }
+                            modifier = Modifier.clickable { showSuppDialog = true }.padding(vertical = 4.dp)
                         )
                     }
                 }
@@ -727,20 +823,25 @@ fun NutritionScreen(
 
             // Logged Foods List (tap any food to inspect Food-level micronutrients)
             if (dayFoods.isNotEmpty()) {
-                item { Text(tr("LOGGED TODAY (TAP FOR MICRONUTRIENTS)", "غذاهای ثبت‌شده (لمس برای مشاهده ریزمغذی‌ها)"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { Text(tr4("LOGGED TODAY (TAP FOR MICRONUTRIENTS)", "غذاهای ثبت‌شده (لمس برای مشاهده ریزمغذی‌ها)", "المسجل اليوم (اضغط للمغذيات)", "HEUTE EINGETRAGEN (TIPPEN FÜR MIKROS)"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 items(dayFoods, key = { it.id }) { food ->
                     GymCard(modifier = Modifier.fillMaxWidth(), onClick = { inspectFood = food }) {
                         Row(modifier = Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(food.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text(
-                                    "${food.mealSlot} · ${food.calories} kcal · P ${food.proteinG.toInt()}g · C ${food.carbsG.toInt()}g · F ${food.fatG.toInt()}g",
+                                    tr4(
+                                        "${localizedMealSlot(food.mealSlot, lang)} · ${food.calories} kcal · P ${food.proteinG.toInt()}g · C ${food.carbsG.toInt()}g · F ${food.fatG.toInt()}g",
+                                        "${localizedMealSlot(food.mealSlot, lang)} · ${food.calories} کالری · پ ${food.proteinG.toInt()}گ · ک ${food.carbsG.toInt()}گ · چ ${food.fatG.toInt()}گ",
+                                        "${localizedMealSlot(food.mealSlot, lang)} · ${food.calories} سعرة · ب ${food.proteinG.toInt()}جم · ك ${food.carbsG.toInt()}جم · د ${food.fatG.toInt()}جم",
+                                        "${localizedMealSlot(food.mealSlot, lang)} · ${food.calories} kcal · P ${food.proteinG.toInt()}g · KH ${food.carbsG.toInt()}g · F ${food.fatG.toInt()}g"
+                                    ),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             IconButton(onClick = { onDeleteFood(food.id) }) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete")
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = tr4("Delete", "حذف", "حذف", "Löschen"))
                             }
                         }
                     }
@@ -788,16 +889,16 @@ fun NutritionScreen(
                 title = { Text(tr4("Add Custom Food", "افزودن غذای اختصاصی", "إضافة طعام مخصص", "Eigenes Lebensmittel")) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = nameEn, onValueChange = { nameEn = it }, label = { Text(lt("Name (EN)")) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("custom_food_name_input"))
-                        OutlinedTextField(value = nameFa, onValueChange = { nameFa = it }, label = { Text("نام فارسی (اختیاری)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = nameEn, onValueChange = { nameEn = it }, label = { Text(tr4("Name", "نام (انگلیسی)", "الاسم (إنجليزي)", "Name (EN)")) }, singleLine = true, modifier = Modifier.fillMaxWidth().testTag("custom_food_name_input"))
+                        OutlinedTextField(value = nameFa, onValueChange = { nameFa = it }, label = { Text(tr4("Persian name (optional)", "نام فارسی (اختیاری)", "الاسم الفارسي (اختياري)", "Persischer Name (optional)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = gramsStr, onValueChange = { gramsStr = it }, label = { Text(lt("Serving g")) }, singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = kcalStr, onValueChange = { kcalStr = it }, label = { Text(lt("kcal")) }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = gramsStr, onValueChange = { gramsStr = it }, label = { Text(tr4("Serving g", "گرم هر پرس", "جرام/حصة", "Portion g")) }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = kcalStr, onValueChange = { kcalStr = it }, label = { Text(tr4("kcal", "کالری", "سعرة", "kcal")) }, singleLine = true, modifier = Modifier.weight(1f))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            OutlinedTextField(value = pStr, onValueChange = { pStr = it }, label = { Text("P (g)") }, singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = cStr, onValueChange = { cStr = it }, label = { Text("C (g)") }, singleLine = true, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = fStr, onValueChange = { fStr = it }, label = { Text("F (g)") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = pStr, onValueChange = { pStr = it }, label = { Text(tr4("P (g)", "پروتئین", "ب (جم)", "P (g)")) }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = cStr, onValueChange = { cStr = it }, label = { Text(tr4("C (g)", "کربو", "ك (جم)", "KH (g)")) }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = fStr, onValueChange = { fStr = it }, label = { Text(tr4("F (g)", "چربی", "د (جم)", "F (g)")) }, singleLine = true, modifier = Modifier.weight(1f))
                         }
                     }
                 },
@@ -843,20 +944,21 @@ fun NutritionScreen(
             var dose by remember { mutableStateOf("") }
             AlertDialog(
                 onDismissRequest = { showSuppDialog = false },
-                title = { Text(tr("New supplement", "مکمل جدید")) },
+                title = { Text(tr4("New supplement", "مکمل جدید", "مكمل جديد", "Neues Supplement")) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(tr("Name", "نام")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(value = dose, onValueChange = { dose = it }, label = { Text(tr("Dose (e.g. 5g)", "دوز (مثلاً ۵ گرم)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(tr4("Name", "نام", "الاسم", "Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = dose, onValueChange = { dose = it }, label = { Text(tr4("Dose (e.g. 5g)", "دوز (مثلاً ۵ گرم)", "الجرعة (مثل 5 جم)", "Dosis (z.B. 5g)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     }
                 },
                 confirmButton = {
+                    val defaultDose = tr4("1 serving", "۱ وعده", "حصة واحدة", "1 Portion")
                     Button(enabled = name.isNotBlank(), onClick = {
-                        onAddSupplement(name.trim(), dose.ifBlank { "1 serving" }, 30)
+                        onAddSupplement(name.trim(), dose.ifBlank { defaultDose }, 30)
                         showSuppDialog = false
-                    }) { Text(tr("Save", "ذخیره")) }
+                    }) { Text(tr4("Save", "ذخیره", "حفظ", "Speichern")) }
                 },
-                dismissButton = { TextButton(onClick = { showSuppDialog = false }) { Text(tr("Cancel", "انصراف")) } }
+                dismissButton = { TextButton(onClick = { showSuppDialog = false }) { Text(tr4("Cancel", "انصراف", "إلغاء", "Abbrechen")) } }
             )
         }
 
@@ -865,12 +967,12 @@ fun NutritionScreen(
             var prot by remember { mutableIntStateOf(state.prefs.proteinGoalG) }
             AlertDialog(
                 onDismissRequest = { showTargetsDialog = false },
-                title = { Text(tr("Daily nutrition goals", "اهداف روزانه تغذیه")) },
+                title = { Text(tr4("Daily nutrition goals", "اهداف روزانه تغذیه", "أهداف التغذية اليومية", "Tägliche Ernährungsziele")) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(tr("Calories: $kcal kcal", "کالری: $kcal"), style = MaterialTheme.typography.titleMedium)
+                        Text(tr4("Calories: $kcal kcal", "کالری: $kcal کیلوکالری", "السعرات: $kcal سعرة", "Kalorien: $kcal kcal"), style = MaterialTheme.typography.titleMedium)
                         Slider(value = kcal.toFloat(), onValueChange = { kcal = (it.toInt() / 50) * 50 }, valueRange = 1200f..4500f)
-                        Text(tr("Protein: $prot g", "پروتئین: $prot گرم"), style = MaterialTheme.typography.titleMedium)
+                        Text(tr4("Protein: $prot g", "پروتئین: $prot گرم", "البروتين: $prot جم", "Protein: $prot g"), style = MaterialTheme.typography.titleMedium)
                         Slider(value = prot.toFloat(), onValueChange = { prot = (it.toInt() / 5) * 5 }, valueRange = 60f..300f)
                     }
                 },
@@ -879,11 +981,100 @@ fun NutritionScreen(
                         onSetCalorieGoal(kcal)
                         onSetProteinGoal(prot)
                         showTargetsDialog = false
-                    }) { Text(tr("Save", "ذخیره")) }
+                    }) { Text(tr4("Save", "ذخیره", "حفظ", "Speichern")) }
                 },
-                dismissButton = { TextButton(onClick = { showTargetsDialog = false }) { Text(tr("Cancel", "انصراف")) } }
+                dismissButton = { TextButton(onClick = { showTargetsDialog = false }) { Text(tr4("Cancel", "انصراف", "إلغاء", "Abbrechen")) } }
             )
         }
+    }
+}
+
+internal fun localizedMealSlot(slot: String, lang: com.varzin.app.domain.science.AppLanguage): String = when (slot) {
+    "Breakfast" -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "صبحانه"
+        com.varzin.app.domain.science.AppLanguage.AR -> "الإفطار"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Frühstück"
+        else -> "Breakfast"
+    }
+    "Lunch" -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "ناهار"
+        com.varzin.app.domain.science.AppLanguage.AR -> "الغداء"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Mittagessen"
+        else -> "Lunch"
+    }
+    "Dinner" -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "شام"
+        com.varzin.app.domain.science.AppLanguage.AR -> "العشاء"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Abendessen"
+        else -> "Dinner"
+    }
+    "Snack" -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "میان‌وعده"
+        com.varzin.app.domain.science.AppLanguage.AR -> "وجبة خفيفة"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Snack"
+        else -> "Snack"
+    }
+    else -> slot
+}
+
+internal fun localizedSupplementName(name: String, lang: com.varzin.app.domain.science.AppLanguage): String = when (name) {
+    "Creatine" -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "کراتین"
+        com.varzin.app.domain.science.AppLanguage.AR -> "كرياتين"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Kreatin"
+        else -> "Creatine"
+    }
+    "Vitamin D" -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "ویتامین D"
+        com.varzin.app.domain.science.AppLanguage.AR -> "فيتامين د"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Vitamin D"
+        else -> "Vitamin D"
+    }
+    "Omega-3" -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "امگا ۳"
+        com.varzin.app.domain.science.AppLanguage.AR -> "أوميغا 3"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Omega-3"
+        else -> "Omega-3"
+    }
+    "Magnesium" -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "منیزیم"
+        com.varzin.app.domain.science.AppLanguage.AR -> "مغنيسيوم"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Magnesium"
+        else -> "Magnesium"
+    }
+    "Multivitamin" -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "مولتی‌ویتامین"
+        com.varzin.app.domain.science.AppLanguage.AR -> "فيتامينات متعددة"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Multivitamin"
+        else -> "Multivitamin"
+    }
+    "Caffeine" -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "کافئین"
+        com.varzin.app.domain.science.AppLanguage.AR -> "كافيين"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Koffein"
+        else -> "Caffeine"
+    }
+    else -> name
+}
+
+internal fun localizedMicroCategory(cat: MicroCategory, lang: com.varzin.app.domain.science.AppLanguage): String = when (cat) {
+    MicroCategory.VITAMIN -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "ویتامین‌ها"
+        com.varzin.app.domain.science.AppLanguage.AR -> "الفيتامينات"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Vitamine"
+        else -> cat.labelEn
+    }
+    MicroCategory.MACROMINERAL -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "مواد معدنی اصلی"
+        com.varzin.app.domain.science.AppLanguage.AR -> "معادن رئيسية"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Mengenelemente"
+        else -> cat.labelEn
+    }
+    MicroCategory.TRACE_MINERAL -> when (lang) {
+        com.varzin.app.domain.science.AppLanguage.FA -> "مواد معدنی کمیاب"
+        com.varzin.app.domain.science.AppLanguage.AR -> "معادن نادرة"
+        com.varzin.app.domain.science.AppLanguage.DE -> "Spurenelemente"
+        else -> cat.labelEn
     }
 }
 
