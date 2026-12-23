@@ -67,6 +67,7 @@ local.properties
 # Release signing
 *.jks
 *.apk
+!releases/*.apk
 *.keystore
 /android/key.properties
 
