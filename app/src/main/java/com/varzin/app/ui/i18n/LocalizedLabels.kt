@@ -1,11 +1,14 @@
 package com.varzin.app.ui.i18n
 
 import com.varzin.app.data.model.AccountRole
+import com.varzin.app.data.model.AssignmentStatus
 import com.varzin.app.data.model.BadgeDefinition
+import com.varzin.app.data.model.ClientStatus
 import com.varzin.app.data.model.Difficulty
 import com.varzin.app.data.model.Equipment
 import com.varzin.app.data.model.MuscleGroup
 import com.varzin.app.data.model.MuscleMapMode
+import com.varzin.app.data.model.SessionStatus
 import com.varzin.app.data.model.SetType
 import com.varzin.app.data.model.ThemeMode
 import com.varzin.app.domain.science.AppLanguage
@@ -76,6 +79,56 @@ fun SetType.localizedLabel(lang: AppLanguage): String = when (this) {
 fun AccountRole.localizedLabel(lang: AppLanguage): String = when (this) {
     AccountRole.USER -> pick(lang, "Athlete", "ورزشکار", "رياضي", "Athlet")
     AccountRole.COACH -> pick(lang, "Coach", "مربی", "مدرب", "Trainer")
+}
+
+fun ClientStatus.localizedLabel(lang: AppLanguage): String = when (this) {
+    ClientStatus.ACTIVE -> pick(lang, "Active", "فعال", "نشط", "Aktiv")
+    ClientStatus.PAUSED -> pick(lang, "Paused", "متوقف", "متوقف", "Pausiert")
+    ClientStatus.ARCHIVED -> pick(lang, "Archived", "بایگانی‌شده", "مؤرشف", "Archiviert")
+}
+
+fun AssignmentStatus.localizedLabel(lang: AppLanguage): String = when (this) {
+    AssignmentStatus.ACTIVE -> pick(lang, "Active", "فعال", "نشط", "Aktiv")
+    AssignmentStatus.COMPLETED -> pick(lang, "Completed", "تکمیل‌شده", "مكتمل", "Abgeschlossen")
+    AssignmentStatus.PAUSED -> pick(lang, "Paused", "متوقف", "متوقف", "Pausiert")
+}
+
+fun SessionStatus.localizedLabel(lang: AppLanguage): String = when (this) {
+    SessionStatus.SCHEDULED -> pick(lang, "Scheduled", "زمان‌بندی‌شده", "مجدول", "Geplant")
+    SessionStatus.IN_PROGRESS -> pick(lang, "In Progress", "در حال اجرا", "قيد التنفيذ", "Läuft")
+    SessionStatus.COMPLETED -> pick(lang, "Completed", "تکمیل‌شده", "مكتمل", "Abgeschlossen")
+}
+
+fun localizedGoalLabel(raw: String, lang: AppLanguage): String {
+    val norm = raw.trim().uppercase().replace('-', '_').replace(' ', '_')
+    return when {
+        norm.contains("HYPERTROPHY") || norm.contains("MUSCLE_GAIN") || norm == "GAIN" ->
+            pick(lang, "Hypertrophy", "عضله‌سازی", "بناء العضلات", "Muskelaufbau")
+        norm.contains("RECOMP") ->
+            pick(lang, "Body Recomposition", "فرم‌دهی و ریکامپ", "إعادة تشكيل الجسم", "Körperrekomposition")
+        norm.contains("FAT_LOSS") || norm.contains("CUT") || norm.contains("WEIGHT_LOSS") ->
+            pick(lang, "Fat Loss", "چربی‌سوزی", "حرق الدهون", "Fettabbau")
+        norm.contains("STRENGTH") ->
+            pick(lang, "Strength", "قدرتی", "القوة", "Kraft")
+        norm.contains("ENDURANCE") || norm.contains("CARDIO") ->
+            pick(lang, "Endurance", "استقامت و هوازی", "التحمل", "Ausdauer")
+        norm.contains("MOBILITY") || norm.contains("FLEXIBILITY") ->
+            pick(lang, "Mobility", "انعطاف و موبیلیتی", "المرونة", "Beweglichkeit")
+        norm.contains("MAINTENANCE") ->
+            pick(lang, "Maintenance", "تثبیت وزن", "الحفاظ على الوزن", "Erhaltung")
+        norm.contains("REHAB") || norm.contains("RECOVERY") ->
+            pick(lang, "Rehab & Recovery", "بازتوانی و ریکاوری", "التأهيل والاستشفاء", "Reha & Erholung")
+        norm.contains("FITNESS") ->
+            pick(lang, "General Fitness", "تناسب اندام عمومی", "اللياقة العامة", "Allgemeine Fitness")
+        else -> raw
+    }
+}
+
+fun localizedDateLocale(lang: AppLanguage): java.util.Locale = when (lang) {
+    AppLanguage.FA -> java.util.Locale.forLanguageTag("fa-IR")
+    AppLanguage.AR -> java.util.Locale.forLanguageTag("ar")
+    AppLanguage.DE -> java.util.Locale.GERMAN
+    AppLanguage.EN -> java.util.Locale.ENGLISH
 }
 
 fun BadgeDefinition.localizedTitle(lang: AppLanguage): String = when (id) {

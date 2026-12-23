@@ -68,12 +68,12 @@ fun SmartCoachScreen(
                     CircleBackBtn(onClick = onBack)
                     Column {
                         Text(
-                            tr("Smart Coach", "مربی هوشمند علمی"),
+                            tr4("Smart Coach", "مربی هوشمند علمی", "المدرب العلمي الذكي", "Smarter Coach"),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
-                            tr("Evidence-based training & nutrition", "سیستم علمی تمرین و تغذیه فردی"),
+                            tr4("Evidence-based training & nutrition", "سیستم علمی تمرین و تغذیه فردی", "تدريب وتغذية مبنية على الأدلة", "Evidenzbasiertes Training & Ernährung"),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -88,10 +88,10 @@ fun SmartCoachScreen(
 
             // 4-Tab Segmented Row
             val tabs = listOf(
-                tr("Plan & Why", "برنامه و منطق"),
-                tr("Assessments", "ارزیابی بدنی"),
-                tr("Diets", "رژیم‌ها"),
-                tr("Profile", "پروفایل")
+                tr4("Plan & Why", "برنامه و منطق", "الخطة والسبب", "Plan & Logik"),
+                tr4("Assessments", "ارزیابی بدنی", "التقييمات", "Tests"),
+                tr4("Diets", "رژیم‌ها", "الأنظمة", "Diäten"),
+                tr4("Profile", "پروفایل", "الملف", "Profil")
             )
             Row(
                 modifier = Modifier
@@ -196,9 +196,9 @@ private fun CoachPlanAndTraceTab(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(tr("DAILY ENERGY PRESCRIPTION", "تجویز انرژی روزانه"), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
+                            Text(tr4("DAILY ENERGY PRESCRIPTION", "تجویز انرژی روزانه", "توصية الطاقة اليومية", "TÄGLICHER ENERGIEBEDARF"), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
                             Text(
-                                "${energy.targetDailyKcal} kcal / ${tr("day", "روز")}",
+                                "${energy.targetDailyKcal} kcal / ${tr4("day", "روز", "يوم", "Tag")}",
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.ExtraBold
                             )
@@ -219,22 +219,24 @@ private fun CoachPlanAndTraceTab(
                     )
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CoachMiniStat(tr("Protein", "پروتئین"), "${macros.proteinG}g", PeachAccent, Modifier.weight(1f))
-                        CoachMiniStat(tr("Carbs", "کربوهیدرات"), "${macros.carbsG}g", AmberWarm, Modifier.weight(1f))
-                        CoachMiniStat(tr("Fat", "چربی"), "${macros.totalFatG}g", SageFresh, Modifier.weight(1f))
-                        CoachMiniStat(tr("Fiber", "فیبر"), "${macros.fiberG}g", WaterBlue, Modifier.weight(1f))
+                        CoachMiniStat(tr4("Protein", "پروتئین", "البروتين", "Protein"), "${macros.proteinG}g", PeachAccent, Modifier.weight(1f))
+                        CoachMiniStat(tr4("Carbs", "کربوهیدرات", "الكربوهيدرات", "Carbs"), "${macros.carbsG}g", AmberWarm, Modifier.weight(1f))
+                        CoachMiniStat(tr4("Fat", "چربی", "الدهون", "Fett"), "${macros.totalFatG}g", SageFresh, Modifier.weight(1f))
+                        CoachMiniStat(tr4("Fiber", "فیبر", "الألياف", "Ballastst."), "${macros.fiberG}g", WaterBlue, Modifier.weight(1f))
                     }
                     Text(
-                        tr(
+                        tr4(
                             "WHO Sat Fat Cap <= ${macros.maxSaturatedFatG}g · Unsat >= ${macros.minUnsaturatedFatG}g · Water ${macros.waterMl} ml",
-                            "سقف چربی اشباع <= ${macros.maxSaturatedFatG}گ · غیراشباع >= ${macros.minUnsaturatedFatG}گ · آب ${macros.waterMl} میلی‌لیتر"
+                            "سقف چربی اشباع <= ${macros.maxSaturatedFatG} g · غیراشباع >= ${macros.minUnsaturatedFatG} g · آب ${macros.waterMl} ml",
+                            "حد الدهون المشبعة <= ${macros.maxSaturatedFatG} g · غير المشبعة >= ${macros.minUnsaturatedFatG} g · ماء ${macros.waterMl} ml",
+                            "WHO Ges. Fett <= ${macros.maxSaturatedFatG} g · Unges. >= ${macros.minUnsaturatedFatG} g · Wasser ${macros.waterMl} ml"
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     GymPillButton(
-                        text = tr("Apply Targets to Nutrition Log", "اعمال این اهداف در صفحه تغذیه"),
+                        text = tr4("Apply Targets to Nutrition Log", "اعمال این اهداف در صفحه تغذیه", "تطبيق الأهداف في سجل التغذية", "Ziele auf Ernährung anwenden"),
                         icon = Icons.Rounded.Sync,
                         onClick = onApplyTargets,
                         height = 44.dp,
@@ -251,16 +253,18 @@ private fun CoachPlanAndTraceTab(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(tr("TRAINING PERIODIZATION", "برنامه دوره‌بندی تمرین"), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
+                                Text(tr4("TRAINING PERIODIZATION", "برنامه دوره‌بندی تمرین", "تخطيط التدريب الدوري", "TRAININGS-PERIODISIERUNG"), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
                                 Text(
                                     if (fa) plan.periodization.labelFa else plan.periodization.labelEn,
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    tr(
+                                    tr4(
                                         "${plan.daysPerWeek} days/wk · ${plan.weeklySetsPerMuscle.first}-${plan.weeklySetsPerMuscle.last} sets/muscle · ${plan.cardioMinutesPerWeek} min cardio/wk",
-                                        "${plan.daysPerWeek} روز/هفته · ${plan.weeklySetsPerMuscle.first} تا ${plan.weeklySetsPerMuscle.last} ست/عضله · ${plan.cardioMinutesPerWeek} دقیقه هوازی"
+                                        "${plan.daysPerWeek} روز/هفته · ${plan.weeklySetsPerMuscle.first} تا ${plan.weeklySetsPerMuscle.last} ست/عضله · ${plan.cardioMinutesPerWeek} دقیقه هوازی",
+                                        "${plan.daysPerWeek} أيام/أسبوع · ${plan.weeklySetsPerMuscle.first}-${plan.weeklySetsPerMuscle.last} مجموعات/عضلة · ${plan.cardioMinutesPerWeek} د كارديو",
+                                        "${plan.daysPerWeek} Tage/Wo · ${plan.weeklySetsPerMuscle.first}-${plan.weeklySetsPerMuscle.last} Sätze/Muskel · ${plan.cardioMinutesPerWeek} Min Cardio"
                                     ),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -304,7 +308,12 @@ private fun CoachPlanAndTraceTab(
                                     ) {
                                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text(
-                                                tr("Day ${day.dayNumber}: ${day.focusNameEn}", "روز ${day.dayNumber}: ${day.focusNameFa}"),
+                                                tr4(
+                                                    "Day ${day.dayNumber}: ${day.focusNameEn}",
+                                                    "روز ${day.dayNumber}: ${day.focusNameFa}",
+                                                    "اليوم ${day.dayNumber}: ${day.focusNameEn}",
+                                                    "Tag ${day.dayNumber}: ${day.focusNameEn}"
+                                                ),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -323,7 +332,7 @@ private fun CoachPlanAndTraceTab(
                                             )
                                         }
                                         IconButton(onClick = { onStartPlannedDay(day) }) {
-                                            Icon(Icons.Rounded.PlayCircleFilled, contentDescription = "Start day", tint = PeachAccent, modifier = Modifier.size(34.dp))
+                                            Icon(Icons.Rounded.PlayCircleFilled, contentDescription = tr4("Start day", "شروع روز تمرینی", "بدء اليوم", "Tag starten"), tint = PeachAccent, modifier = Modifier.size(34.dp))
                                         }
                                     }
                                     Row(
@@ -359,7 +368,7 @@ private fun CoachPlanAndTraceTab(
             item {
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(tr("AUTO-PROGRESSION & DELOAD", "اضافه‌بار خودکار و دیلود"), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
+                        Text(tr4("AUTO-PROGRESSION & DELOAD", "اضافه‌بار خودکار و دیلود", "التدرج التلقائي والتخفيف", "AUTO-PROGRESSION & DELOAD"), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
                         coach.overloadDecisions.forEach { d ->
                             val badgeColor = when (d.action) {
                                 OverloadAction.INCREASE_LOAD -> SageFresh
@@ -389,7 +398,7 @@ private fun CoachPlanAndTraceTab(
         // Decision Audit Trail ("Why this recommendation?")
         item {
             Text(
-                tr("DECISION AUDIT TRAIL (TRANSPARENCY)", "شفافیت علمی تصمیم‌گیری (چرا این برنامه؟)"),
+                tr4("DECISION AUDIT TRAIL (TRANSPARENCY)", "شفافیت علمی تصمیم‌گیری (چرا این برنامه؟)", "سجل الشفافية العلمية", "ENTSCHEIDUNGSLOG (TRANSPARENZ)"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -406,9 +415,9 @@ private fun CoachPlanAndTraceTab(
                     AnimatedVisibility(visible = open) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            Text("${tr("Collected Inputs", "داده‌های ورودی")}: ${if (fa) trace.inputsUsedFa else trace.inputsUsedEn}", style = MaterialTheme.typography.bodySmall)
-                            Text("${tr("Scientific Reference", "فرمول و منبع علمی")}: ${trace.formulaAndCitation}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("${tr("Auto-Adjustment Trigger", "قاعده تغییر خودکار")}: ${if (fa) trace.triggerRuleFa else trace.triggerRuleEn}", style = MaterialTheme.typography.bodySmall, color = SageFresh)
+                            Text("${tr4("Collected Inputs", "داده‌های ورودی", "البيانات المدخلة", "Eingaben")}: ${if (fa) trace.inputsUsedFa else trace.inputsUsedEn}", style = MaterialTheme.typography.bodySmall)
+                            Text("${tr4("Scientific Reference", "فرمول و منبع علمی", "المرجع العلمي", "Wiss. Referenz")}: ${trace.formulaAndCitation}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${tr4("Auto-Adjustment Trigger", "قاعده تغییر خودکار", "قاعدة التعديل التلقائي", "Anpassungsregel")}: ${if (fa) trace.triggerRuleFa else trace.triggerRuleEn}", style = MaterialTheme.typography.bodySmall, color = SageFresh)
                         }
                     }
                 }

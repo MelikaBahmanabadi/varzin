@@ -62,7 +62,7 @@ fun CoachAssessmentsTab(
                     FilterChip(
                         selected = selectedCategory == null,
                         onClick = { selectedCategory = null },
-                        label = { Text(tr("All Tests", "همه آزمون‌ها")) }
+                        label = { Text(tr4("All Tests", "همه آزمون‌ها", "جميع الاختبارات", "Alle Tests")) }
                     )
                 }
                 items(AssessmentCategory.entries) { cat ->
@@ -135,7 +135,7 @@ fun CoachAssessmentsTab(
                         onValueChange = { primaryInput = it },
                         label = {
                             val u = if (fa) selectedTest.unitFa else selectedTest.unitEn
-                            Text(tr("Result ($u)", "نتیجه ($u)"))
+                            Text(tr4("Result ($u)", "نتیجه ($u)", "النتيجة ($u)", "Ergebnis ($u)"))
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
@@ -145,7 +145,7 @@ fun CoachAssessmentsTab(
                         OutlinedTextField(
                             value = secondaryInput,
                             onValueChange = { secondaryInput = it },
-                            label = { Text(tr("Post-Walk Heart Rate (bpm)", "ضربان قلب پایان تست (bpm)")) },
+                            label = { Text(tr4("Post-Walk Heart Rate (bpm)", "ضربان قلب پایان تست (bpm)", "معدل النبض بعد المشي (bpm)", "Puls nach Gehen (bpm)")) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
@@ -154,7 +154,7 @@ fun CoachAssessmentsTab(
                     OutlinedTextField(
                         value = notesInput,
                         onValueChange = { notesInput = it },
-                        label = { Text(tr("Optional form / pain notes", "یادداشت فرم یا محدودیت (اختیاری)")) },
+                        label = { Text(tr4("Optional form / pain notes", "یادداشت فرم یا محدودیت (اختیاری)", "ملاحظات الأداء أو الألم (اختياري)", "Optionale Technik-/Schmerznotizen")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -178,7 +178,7 @@ fun CoachAssessmentsTab(
                     ) {
                         Icon(Icons.Rounded.FactCheck, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(tr("Score & Save Assessment", "محاسبه و ثبت آزمون"), fontWeight = FontWeight.Bold)
+                        Text(tr4("Score & Save Assessment", "محاسبه و ثبت آزمون", "تقييم وحفظ الاختبار", "Test bewerten & speichern"), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -188,7 +188,7 @@ fun CoachAssessmentsTab(
         if (coach.latestAssessments.isNotEmpty()) {
             item {
                 Text(
-                    tr("ACTIVE BASELINE SCORES", "امتیازهای پایه فعال"),
+                    tr4("ACTIVE BASELINE SCORES", "امتیازهای پایه فعال", "النتائج الأساسية النشطة", "AKTIVE BASISWERTE"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -230,13 +230,14 @@ fun CoachAssessmentsTab(
         if (coach.assessmentHistory.isNotEmpty()) {
             item {
                 Text(
-                    tr("LOGGED HISTORY", "تاریخچه ثبت‌شده"),
+                    tr4("LOGGED HISTORY", "تاریخچه ثبت‌شده", "السجل المحفوظ", "VERLAUF"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             items(coach.assessmentHistory.take(12), key = { it.id }) { item ->
                 val t = runCatching { FitnessTestType.valueOf(item.testTypeName) }.getOrNull()
+                val tierLbl = runCatching { FitnessTier.valueOf(item.tierName) }.getOrNull()?.let { if (fa) it.labelFa else it.labelEn } ?: item.tierName
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -250,13 +251,13 @@ fun CoachAssessmentsTab(
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                "${item.primaryValue} (${item.tierName})",
+                                "${item.primaryValue} ($tierLbl)",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         IconButton(onClick = { onDeleteAssessment(item.id) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete")
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = tr4("Delete", "حذف", "حذف", "Löschen"))
                         }
                     }
                 }
@@ -294,9 +295,11 @@ fun CoachProtocolsTab(
                     Row(modifier = Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = CoralFatigued)
                         Text(
-                            tr(
+                            tr4(
                                 "Rapid weight cycling detected in recent logs. A 2-week maintenance stabilization phase and Mediterranean/Balanced transition are recommended.",
-                                "نوسان سریع وزن در ماه‌های اخیر مشاهده شد. پیشنهاد می‌شود پیش از ادامه رژیم کاهش وزن، ۲ هفته در کالری تثبیت و الگوی مدیترانه‌ای بمانید."
+                                "نوسان سریع وزن در ماه‌های اخیر مشاهده شد. پیشنهاد می‌شود پیش از ادامه رژیم کاهش وزن، ۲ هفته در کالری تثبیت و الگوی مدیترانه‌ای بمانید.",
+                                "تم رصد تقلبات سريعة في الوزن. يُوصى بمرحلة تثبيت لمدة أسبوعين ونظام متوسطي متوازن.",
+                                "Schnelle Gewichtsschwankungen erkannt. 2 Wochen Erhaltungsphase und mediterrane Ernährung empfohlen."
                             ),
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -335,10 +338,10 @@ fun CoachProtocolsTab(
                     }
                     Text(
                         tr4(
-                            "Keto Max Carbs: ${ketoMax}g · Atkins Net Cap: ${atkinsCap}g",
-                            "سقف کربوهیدرات کتو: ${ketoMax}گ · اتکینز: ${atkinsCap}گ",
-                            "حد الكيتو: ${ketoMax}غ · أتكينز: ${atkinsCap}غ",
-                            "Keto Max: ${ketoMax}g · Atkins: ${atkinsCap}g"
+                            "Keto Max Carbs: ${ketoMax} g · Atkins Net Cap: ${atkinsCap} g",
+                            "سقف کربوهیدرات کتو: ${ketoMax} g · اتکینز: ${atkinsCap} g",
+                            "حد الكيتو: ${ketoMax} g · أتكينز: ${atkinsCap} g",
+                            "Keto Max: ${ketoMax} g · Atkins: ${atkinsCap} g"
                         ),
                         style = MaterialTheme.typography.labelMedium
                     )
@@ -348,10 +351,10 @@ fun CoachProtocolsTab(
                     }
                     Text(
                         tr4(
-                            "Carb Cycling: High ${ccHigh}g / Low ${ccLow}g",
-                            "سایکل کربوهیدرات: بالا ${ccHigh}گ / پایین ${ccLow}گ",
-                            "تدوير الكارب: عالي ${ccHigh}غ / منخفض ${ccLow}غ",
-                            "Carb Cycling: Hoch ${ccHigh}g / Niedrig ${ccLow}g"
+                            "Carb Cycling: High ${ccHigh} g / Low ${ccLow} g",
+                            "سایکل کربوهیدرات: بالا ${ccHigh} g / پایین ${ccLow} g",
+                            "تدوير الكارب: عالي ${ccHigh} g / منخفض ${ccLow} g",
+                            "Carb Cycling: Hoch ${ccHigh} g / Niedrig ${ccLow} g"
                         ),
                         style = MaterialTheme.typography.labelMedium
                     )
@@ -379,8 +382,8 @@ fun CoachProtocolsTab(
                     Text(
                         tr4(
                             "Protein Target: ${String.format(Locale.ROOT, "%.1f", proteinPerKg)} g/kg",
-                            "هدف پروتئین: ${String.format(Locale.ROOT, "%.1f", proteinPerKg)} گرم/کیلوگرم",
-                            "هدف البروتين: ${String.format(Locale.ROOT, "%.1f", proteinPerKg)} غ/كغ",
+                            "هدف پروتئین: ${String.format(Locale.ROOT, "%.1f", proteinPerKg)} g/kg",
+                            "هدف البروتين: ${String.format(Locale.ROOT, "%.1f", proteinPerKg)} g/kg",
                             "Proteinziel: ${String.format(Locale.ROOT, "%.1f", proteinPerKg)} g/kg"
                         ),
                         style = MaterialTheme.typography.labelMedium
@@ -426,7 +429,7 @@ fun CoachProtocolsTab(
                                 Text(if (fa) spec.id.titleFa else spec.id.titleEn, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 if (isActive) {
                                     Surface(color = PeachAccent.copy(alpha = 0.22f), shape = CircleShape) {
-                                        Text(tr("ACTIVE", "فعال"), color = PeachAccent, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+                                        Text(tr4("ACTIVE", "فعال", "نشط", "AKTIV"), color = PeachAccent, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
                                     }
                                 }
                             }
@@ -449,15 +452,15 @@ fun CoachProtocolsTab(
                     AnimatedVisibility(visible = expanded) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            ProtocolLine(tr("Objective", "هدف اصلی"), if (fa) spec.objectiveFa else spec.objectiveEn)
-                            ProtocolLine(tr("Target Population", "جمعیت هدف"), if (fa) spec.targetPopulationFa else spec.targetPopulationEn)
-                            ProtocolLine(tr("Calorie Distribution", "قانون کالری"), if (fa) spec.calorieRuleFa else spec.calorieRuleEn)
-                            ProtocolLine(tr("Macro Structure", "ساختار درشت‌مغذی"), if (fa) spec.macroRuleFa else spec.macroRuleEn)
-                            ProtocolLine(tr("Meal Timing", "زمان‌بندی وعده‌ها"), if (fa) spec.mealTimingFa else spec.mealTimingEn)
-                            ProtocolLine(tr("Expected Outcomes", "نتایج مورد انتظار"), if (fa) spec.expectedOutcomesFa else spec.expectedOutcomesEn)
-                            ProtocolLine(tr("Monitoring", "معیار پایش"), if (fa) spec.monitoringCriteriaFa else spec.monitoringCriteriaEn)
+                            ProtocolLine(tr4("Objective", "هدف اصلی", "الهدف الرئيسي", "Ziel"), if (fa) spec.objectiveFa else spec.objectiveEn)
+                            ProtocolLine(tr4("Target Population", "جمعیت هدف", "الفئة المستهدفة", "Zielgruppe"), if (fa) spec.targetPopulationFa else spec.targetPopulationEn)
+                            ProtocolLine(tr4("Calorie Distribution", "قانون کالری", "توزيع السعرات", "Kalorienregel"), if (fa) spec.calorieRuleFa else spec.calorieRuleEn)
+                            ProtocolLine(tr4("Macro Structure", "ساختار درشت‌مغذی", "هيكل المغذيات", "Makrostruktur"), if (fa) spec.macroRuleFa else spec.macroRuleEn)
+                            ProtocolLine(tr4("Meal Timing", "زمان‌بندی وعده‌ها", "توقيت الوجبات", "Mahlzeitentiming"), if (fa) spec.mealTimingFa else spec.mealTimingEn)
+                            ProtocolLine(tr4("Expected Outcomes", "نتایج مورد انتظار", "النتائج المتوقعة", "Erwartete Ergebnisse"), if (fa) spec.expectedOutcomesFa else spec.expectedOutcomesEn)
+                            ProtocolLine(tr4("Monitoring", "معیار پایش", "معايير المتابعة", "Überwachung"), if (fa) spec.monitoringCriteriaFa else spec.monitoringCriteriaEn)
                             ProtocolLine(
-                                tr("Contraindications & Safety", "موارد منع مصرف و ایمنی"),
+                                tr4("Contraindications & Safety", "موارد منع مصرف و ایمنی", "موانع الاستخدام والسلامة", "Gegenanzeigen & Sicherheit"),
                                 (if (fa) spec.contraindicationsFa else spec.contraindicationsEn).joinToString(" • ")
                             )
                             if (spec.id.isSelectableProtocol) {
@@ -467,9 +470,11 @@ fun CoachProtocolsTab(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        tr(
-                                            "Preview at ${coach.energyResult.targetDailyKcal} kcal: P ${eval.macroPreview.proteinG}g · C ${eval.macroPreview.carbsG}g · F ${eval.macroPreview.totalFatG}g",
-                                            "پیش‌نمایش در ${coach.energyResult.targetDailyKcal} کالری: پروتئین ${eval.macroPreview.proteinG}گ · کربو ${eval.macroPreview.carbsG}گ · چربی ${eval.macroPreview.totalFatG}گ"
+                                        tr4(
+                                            "Preview at ${coach.energyResult.targetDailyKcal} kcal: P ${eval.macroPreview.proteinG} g · C ${eval.macroPreview.carbsG} g · F ${eval.macroPreview.totalFatG} g",
+                                            "پیش‌نمایش در ${coach.energyResult.targetDailyKcal} kcal: پروتئین ${eval.macroPreview.proteinG} g · کربو ${eval.macroPreview.carbsG} g · چربی ${eval.macroPreview.totalFatG} g",
+                                            "معاينة عند ${coach.energyResult.targetDailyKcal} kcal: P ${eval.macroPreview.proteinG} g · C ${eval.macroPreview.carbsG} g · F ${eval.macroPreview.totalFatG} g",
+                                            "Vorschau bei ${coach.energyResult.targetDailyKcal} kcal: P ${eval.macroPreview.proteinG} g · C ${eval.macroPreview.carbsG} g · F ${eval.macroPreview.totalFatG} g"
                                         ),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = PeachAccent,
@@ -478,7 +483,7 @@ fun CoachProtocolsTab(
                                 }
                                 if (eval.status != EligibilityStatus.CONTRAINDICATED && !isActive) {
                                     GymPillButton(
-                                        text = tr("Activate Protocol", "فعال‌سازی این پروتکل"),
+                                        text = tr4("Activate Protocol", "فعال‌سازی این پروتکل", "تفعيل البروتوكول", "Protokoll aktivieren"),
                                         onClick = { onActivateProtocol(spec.id) },
                                         modifier = Modifier.fillMaxWidth().testTag("activate_protocol_${spec.id.name}"),
                                         height = 44.dp
@@ -534,7 +539,7 @@ fun CoachProfileScreeningTab(
         item {
             GymCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(tr("Biological & Body Metrics", "مشخصات زیستی و بدنی"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(tr4("Biological & Body Metrics", "مشخصات زیستی و بدنی", "القياسات الحيوية والجسدية", "Biologische & Körperdaten"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                         BiologicalSex.entries.forEachIndexed { idx, s ->
                             SegmentedButton(
@@ -545,12 +550,12 @@ fun CoachProfileScreeningTab(
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = ageStr, onValueChange = { ageStr = it }, label = { Text(tr("Age", "سن")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
-                        OutlinedTextField(value = weightStr, onValueChange = { weightStr = it }, label = { Text(tr("Weight kg", "وزن (ک‌گ)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = ageStr, onValueChange = { ageStr = it }, label = { Text(tr4("Age", "سن", "العمر", "Alter")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = weightStr, onValueChange = { weightStr = it }, label = { Text(tr4("Weight (kg)", "وزن (kg)", "الوزن (kg)", "Gewicht (kg)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = heightStr, onValueChange = { heightStr = it }, label = { Text(tr("Height cm", "قد (س‌م)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
-                        OutlinedTextField(value = bfStr, onValueChange = { bfStr = it }, label = { Text(tr("Body Fat % (opt)", "درصد چربی (اختیاری)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = heightStr, onValueChange = { heightStr = it }, label = { Text(tr4("Height (cm)", "قد (cm)", "الطول (cm)", "Größe (cm)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = bfStr, onValueChange = { bfStr = it }, label = { Text(tr4("Body Fat % (opt)", "درصد چربی (اختیاری)", "نسبة الدهون (اختياري)", "KFA % (opt.)")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
                     }
                 }
             }
@@ -559,29 +564,29 @@ fun CoachProfileScreeningTab(
         item {
             GymCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(tr("Goal, Experience & Formula", "هدف، سابقه تمرین و معادله"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(tr("Goal", "هدف"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr4("Goal, Experience & Formula", "هدف، سابقه تمرین و معادله", "الهدف والخبرة والمعادلة", "Ziel, Erfahrung & Formel"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(tr4("Goal", "هدف", "الهدف", "Ziel"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(FitnessGoal.entries) { g ->
                             FilterChip(selected = goal == g, onClick = { goal = g }, label = { Text(if (fa) g.labelFa else g.labelEn) })
                         }
                     }
-                    Text(tr("Training Experience", "سابقه تمرین"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr4("Training Experience", "سابقه تمرین", "الخبرة التدريبية", "Trainingserfahrung"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(TrainingExperience.entries) { exp ->
                             FilterChip(selected = experience == exp, onClick = { experience = exp }, label = { Text(if (fa) exp.labelFa else exp.labelEn) })
                         }
                     }
-                    Text(tr("Activity Level (PAL)", "سطح فعالیت روزانه"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr4("Activity Level (PAL)", "سطح فعالیت روزانه", "مستوى النشاط (PAL)", "Aktivitätslevel (PAL)"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(ActivityTier.entries) { act ->
                             FilterChip(selected = activity == act, onClick = { activity = act }, label = { Text("${if (fa) act.labelFa else act.labelEn} (${act.pal})") })
                         }
                     }
-                    Text(tr("Weekly Training Days: $daysPerWeek", "تعداد جلسات هفتگی: $daysPerWeek"), style = MaterialTheme.typography.labelLarge)
+                    Text(tr4("Weekly Training Days: $daysPerWeek", "تعداد جلسات هفتگی: $daysPerWeek", "أيام التدريب أسبوعياً: $daysPerWeek", "Trainingstage/Woche: $daysPerWeek"), style = MaterialTheme.typography.labelLarge)
                     Slider(value = daysPerWeek.toFloat(), onValueChange = { daysPerWeek = it.roundToInt() }, valueRange = 2f..6f, steps = 3)
 
-                    Text(tr("BMR Equation", "معادله متابولیسم پایه"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr4("BMR Equation", "معادله متابولیسم پایه", "معادلة الأيض الأساسي", "BMR-Formel"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(BmrFormulaMode.entries) { m ->
                             FilterChip(selected = formula == m, onClick = { formula = m }, label = { Text(if (fa) m.labelFa else m.labelEn) })
@@ -589,14 +594,16 @@ fun CoachProfileScreeningTab(
                     }
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(tr("Custom weekly weight-change rate", "تنظیم دستی نرخ تغییر وزن هفتگی"), style = MaterialTheme.typography.bodyMedium)
+                        Text(tr4("Custom weekly weight-change rate", "تنظیم دستی نرخ تغییر وزن هفتگی", "معدل تغير الوزن الأسبوعي المخصص", "Eigene wöchentliche Gewichtsrate"), style = MaterialTheme.typography.bodyMedium)
                         Switch(checked = customRateEnabled, onCheckedChange = { customRateEnabled = it })
                     }
                     if (customRateEnabled) {
                         Text(
-                            tr(
+                            tr4(
                                 "Rate: ${String.format(Locale.ROOT, "%+.2f", customRatePct)}% body weight / week",
-                                "نرخ هدف: ${String.format(Locale.ROOT, "%+.2f", customRatePct)}٪ وزن بدن در هفته"
+                                "نرخ هدف: ${String.format(Locale.ROOT, "%+.2f", customRatePct)}% وزن بدن در هفته",
+                                "المعدل: ${String.format(Locale.ROOT, "%+.2f", customRatePct)}% من وزن الجسم/أسبوع",
+                                "Rate: ${String.format(Locale.ROOT, "%+.2f", customRatePct)}% Körpergewicht / Woche"
                             ),
                             style = MaterialTheme.typography.labelLarge,
                             color = PeachAccent
@@ -610,9 +617,14 @@ fun CoachProfileScreeningTab(
         item {
             GymCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(tr("PAR-Q+ & Clinical Safety Screening", "غربالگری ایمنی پزشکی (PAR-Q+)"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(tr4("PAR-Q+ & Clinical Safety Screening", "غربالگری ایمنی پزشکی (PAR-Q+)", "فحص السلامة الطبية (PAR-Q+)", "PAR-Q+ & Gesundheitscheck"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        tr("Any checked conditions automatically protect calorie floors and block unsafe diets.", "تیک زدن هر مورد به‌صورت خودکار رژیم‌های پرخطر را مسدود و کف ایمنی انرژی را اعمال می‌کند."),
+                        tr4(
+                            "Any checked conditions automatically protect calorie floors and block unsafe diets.",
+                            "تیک زدن هر مورد به‌صورت خودکار رژیم‌های پرخطر را مسدود و کف ایمنی انرژی را اعمال می‌کند.",
+                            "تفعيل أي خيار يحمي الحد الأدنى للسعرات ويحظر الأنظمة غير الآمنة تلقائياً.",
+                            "Markierte Punkte schützen Kalorienuntergrenzen und sperren unsichere Diäten."
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -636,7 +648,7 @@ fun CoachProfileScreeningTab(
 
         item {
             GymPillButton(
-                text = tr("Recalculate & Save Science Profile", "ذخیره و بازمحاسبه علمی برنامه"),
+                text = tr4("Recalculate & Save Science Profile", "ذخیره و بازمحاسبه علمی برنامه", "حفظ وإعادة حساب الملف العلمي", "Wissenschaftsprofil speichern"),
                 icon = Icons.Rounded.Science,
                 onClick = {
                     onSaveProfile(

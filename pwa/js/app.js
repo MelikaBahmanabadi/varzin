@@ -258,6 +258,13 @@
 
   function isRtl() { return state.prefs.lang === 'FA' || state.prefs.lang === 'AR'; }
   function isFa() { return state.prefs.lang === 'FA'; }
+  function tr4(en, fa, ar, de) {
+    const l = state.prefs.lang || 'FA';
+    if (l === 'FA') return fa;
+    if (l === 'AR') return ar;
+    if (l === 'DE') return de;
+    return en;
+  }
   function nextLangCode(cur) {
     const order = ['EN', 'FA', 'AR', 'DE'];
     const i = order.indexOf(cur || 'EN');
@@ -505,9 +512,9 @@
     const isCoach = activeAccount.role === 'COACH';
     const tabs = isCoach
       ? [
-          { tab: 'coach-dashboard', ico: 'home', label: isFa() ? 'داشبورد' : 'Dashboard' },
-          { tab: 'coach-clients', ico: 'clients', label: isFa() ? 'شاگردان' : 'Clients' },
-          { tab: 'coach-programs', ico: 'programs', label: isFa() ? 'برنامه‌ها' : 'Programs' },
+          { tab: 'coach-dashboard', ico: 'home', label: tr4('Dashboard', 'داشبورد', 'لوحة التحكم', 'Dashboard') },
+          { tab: 'coach-clients', ico: 'clients', label: tr4('Clients', 'شاگردان', 'المتدربون', 'Klienten') },
+          { tab: 'coach-programs', ico: 'programs', label: tr4('Programs', 'برنامه‌ها', 'البرامج', 'Programme') },
           { tab: 'library', ico: 'dumbbell', label: t('nav_library') }
         ]
       : [
@@ -2036,29 +2043,30 @@
     const day = progDraft.days[progDraft.activeDayIdx] || progDraft.days[0];
     const list = filterExercisesByQuery(modalExQuery);
     openModal(`
-      <div class="row-between"><h2 class="h2">${isFa() ? 'ساخت برنامه تمرینی' : 'Create Program'}</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-      <input id="pr-title" class="input" placeholder="${isFa() ? 'عنوان برنامه (مثلاً ۴ روزه هایپرتروفی)' : 'Program title (e.g. 4-Day Hypertrophy)'}" value="${esc(progDraft.title)}"/>
+      <div class="row-between"><h2 class="h2">${tr4('Create Program', 'ساخت برنامه تمرینی', 'إنشاء برنامج', 'Programm erstellen')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+      <input id="pr-title" class="input" placeholder="${tr4('Program title (e.g. 4-Day Hypertrophy)', 'عنوان برنامه (مثلاً ۴ روزه هایپرتروفی)', 'عنوان البرنامج (مثال: 4 أيام)', 'Programmtitel (z.B. 4-Tage-Split)')}" value="${esc(progDraft.title)}"/>
       <div class="bento-2">
-        <input id="pr-goal" class="input" placeholder="${isFa() ? 'هدف' : 'Goal (Strength)'}" value="${esc(progDraft.goal)}"/>
-        <input id="pr-weeks" class="input" type="number" min="1" value="${progDraft.weeks}" placeholder="Weeks"/>
+        <input id="pr-goal" class="input" placeholder="${tr4('Goal (Strength)', 'هدف', 'الهدف', 'Ziel')}" value="${esc(progDraft.goal)}"/>
+        <input id="pr-weeks" class="input" type="number" min="1" value="${progDraft.weeks}" placeholder="${tr4('Weeks', 'هفته', 'أسابيع', 'Wochen')}"/>
       </div>
       <div class="chip-row">
-        ${progDraft.days.map((d, idx) => `<button type="button" class="chip ${idx === progDraft.activeDayIdx ? 'active' : ''}" data-action="pr-switch-day" data-i="${idx}">Day ${idx + 1} (${d.slugs.length})</button>`).join('')}
-        <button type="button" class="chip" data-action="pr-add-day">+ Day</button>
-        ${progDraft.days.length > 1 ? `<button type="button" class="chip" data-action="pr-del-day" style="color:var(--coral)">− Day</button>` : ''}
+        ${progDraft.days.map((d, idx) => `<button type="button" class="chip ${idx === progDraft.activeDayIdx ? 'active' : ''}" data-action="pr-switch-day" data-i="${idx}">${tr4(`Day ${idx + 1}`, `روز ${idx + 1}`, `اليوم ${idx + 1}`, `Tag ${idx + 1}`)} (${d.slugs.length})</button>`).join('')}
+        <button type="button" class="chip" data-action="pr-add-day">${tr4('+ Day', '+ روز', '+ يوم', '+ Tag')}</button>
+        ${progDraft.days.length > 1 ? `<button type="button" class="chip" data-action="pr-del-day" style="color:var(--coral)">${tr4('− Day', '− روز', '− يوم', '− Tag')}</button>` : ''}
       </div>
       <div class="prog-day-card">
-        <input id="pr-day-title" class="input" placeholder="Day title" value="${esc(day.title)}"/>
-        <input id="modal-ex-search" class="input" type="search" placeholder="${isFa() ? 'جستجو در ۴۷۳ حرکت...' : 'Search all 473 exercises...'}" value="${esc(modalExQuery)}"/>
-        <div class="muted" style="font-size:12px">${day.slugs.length} ${isFa() ? 'حرکت در این روز' : 'exercises in this day'}</div>
+        <input id="pr-day-title" class="input" placeholder="${tr4('Day title', 'عنوان روز', 'عنوان اليوم', 'Tagestitel')}" value="${esc(day.title)}"/>
+        <input id="modal-ex-search" class="input" type="search" placeholder="${tr4('Search all 473 exercises...', 'جستجو در ۴۷۳ حرکت...', 'ابحث في 473 تمرينًا...', 'Alle 473 Übungen suchen...')}" value="${esc(modalExQuery)}"/>
+        <div class="muted" style="font-size:12px">${tr4(`${day.slugs.length} exercises in this day`, `${day.slugs.length} حرکت در این روز`, `${day.slugs.length} تمارين في هذا اليوم`, `${day.slugs.length} Übungen an diesem Tag`)}</div>
         <div class="ex-pick-list" style="max-height:175px">
           ${list.map((ex) => {
             const sel = day.slugs.includes(ex.slug);
-            return `<button type="button" class="ex-pick-row ${sel ? 'selected' : ''}" data-action="pr-toggle-slug" data-slug="${esc(ex.slug)}"><span><strong>${sel ? '✓ ' : ''}${esc(ex.name)}</strong><div class="muted" style="font-size:11px">${esc(ex.equipment || '')}</div></span><span class="badge-pill ${sel ? 'warn' : ''}">${esc(ex.primaryMuscle)}</span></button>`;
-          }).join('') || `<div class="muted">${isFa() ? 'حرکتی یافت نشد.' : 'No matching exercises.'}</div>`}
+            const mLbl = ex.primaryMuscle === 'BACK' ? 'Back / Lats' : ex.primaryMuscle;
+            return `<button type="button" class="ex-pick-row ${sel ? 'selected' : ''}" data-action="pr-toggle-slug" data-slug="${esc(ex.slug)}"><span><strong>${sel ? '✓ ' : ''}${esc(ex.name)}</strong><div class="muted" style="font-size:11px">${esc(ex.equipment || '')}</div></span><span class="badge-pill ${sel ? 'warn' : ''}">${esc(mLbl)}</span></button>`;
+          }).join('') || `<div class="muted">${tr4('No matching exercises.', 'حرکتی یافت نشد.', 'لا توجد تمارين مطابقة.', 'Keine passenden Übungen.')}</div>`}
         </div>
       </div>
-      <button type="button" class="pill-btn peach-btn full" data-action="save-program">${isFa() ? 'ذخیره برنامه' : 'Save Program'} (${progDraft.days.length} ${progDraft.days.length === 1 ? 'Day' : 'Days'})</button>
+      <button type="button" class="pill-btn peach-btn full" data-action="save-program">${tr4(`Save Program (${progDraft.days.length} ${progDraft.days.length === 1 ? 'Day' : 'Days'})`, `ذخیره برنامه (${progDraft.days.length} روز)`, `حفظ البرنامج (${progDraft.days.length} أيام)`, `Programm speichern (${progDraft.days.length} Tage)`)}</button>
     `);
     bindModalEvents();
   }
@@ -2995,26 +3003,26 @@
             activeAccount.displayName = saved.displayName;
             Repo.saveEntity(Repo.STORES.ACCOUNTS, activeAccount).catch(() => {});
           }
-          closeModal(); render(); toast('Coach profile updated');
+          closeModal(); render(); toast(tr4('Coach profile updated', 'پروفایل مربی به‌روزرسانی شد', 'تم تحديث ملف المدرب', 'Trainerprofil aktualisiert'));
         });
         break;
       }
       case 'open-client-modal': case 'open-edit-client': {
         const cl = act === 'open-edit-client' ? clients.find((c) => c.id === el.dataset.id) : null;
         openModal(`
-          <div class="row-between"><h2 class="h2">${cl ? 'Edit Client' : 'New Client'}</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-          <label class="field-label">Full Name</label><input id="cl-name" class="input" value="${cl ? esc(cl.fullName) : ''}"/>
-          <label class="field-label">Goal</label><input id="cl-goal" class="input" value="${cl ? esc(cl.goal) : ''}" placeholder="Strength & Recomp"/>
+          <div class="row-between"><h2 class="h2">${cl ? tr4('Edit Client', 'ویرایش شاگرد', 'تعديل المتدرب', 'Klient bearbeiten') : tr4('New Client', 'شاگرد جدید', 'متدرب جديد', 'Neuer Klient')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+          <label class="field-label">${tr4('Full Name', 'نام و نام خانوادگی', 'الاسم الكامل', 'Vollständiger Name')}</label><input id="cl-name" class="input" value="${cl ? esc(cl.fullName) : ''}"/>
+          <label class="field-label">${tr4('Goal', 'هدف', 'الهدف', 'Ziel')}</label><input id="cl-goal" class="input" value="${cl ? esc(cl.goal) : ''}" placeholder="${tr4('Strength & Recomp', 'قدرتی و فرم‌دهی', 'القوة وإعادة التشكيل', 'Kraft & Rekomposition')}"/>
           <div class="bento-3">
-            <div><label class="field-label">Age</label><input id="cl-age" class="input" type="number" value="${cl ? cl.age : 28}"/></div>
-            <div><label class="field-label">Height cm</label><input id="cl-ht" class="input" type="number" value="${cl ? cl.heightCm : 175}"/></div>
-            <div><label class="field-label">Weight kg</label><input id="cl-wt" class="input" type="number" value="${cl ? cl.startingWeightKg : 75}"/></div>
+            <div><label class="field-label">${tr4('Age', 'سن', 'العمر', 'Alter')}</label><input id="cl-age" class="input" type="number" value="${cl ? cl.age : 28}"/></div>
+            <div><label class="field-label">${tr4('Height (cm)', 'قد (cm)', 'الطول (cm)', 'Größe (cm)')}</label><input id="cl-ht" class="input" type="number" value="${cl ? cl.heightCm : 175}"/></div>
+            <div><label class="field-label">${tr4('Weight (kg)', 'وزن (kg)', 'الوزن (kg)', 'Gewicht (kg)')}</label><input id="cl-wt" class="input" type="number" value="${cl ? cl.startingWeightKg : 75}"/></div>
           </div>
           <select id="cl-status">
-            <option value="ACTIVE" ${!cl || cl.status === 'ACTIVE' ? 'selected' : ''}>ACTIVE</option>
-            <option value="PAUSED" ${cl && cl.status === 'PAUSED' ? 'selected' : ''}>PAUSED</option>
+            <option value="ACTIVE" ${!cl || cl.status === 'ACTIVE' ? 'selected' : ''}>${tr4('ACTIVE', 'فعال', 'نشط', 'AKTIV')}</option>
+            <option value="PAUSED" ${cl && cl.status === 'PAUSED' ? 'selected' : ''}>${tr4('PAUSED', 'متوقف', 'متوقف', 'PAUSIERT')}</option>
           </select>
-          <button type="button" class="pill-btn peach-btn full" data-action="save-client" data-id="${cl ? esc(cl.id) : ''}">Save Client</button>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-client" data-id="${cl ? esc(cl.id) : ''}">${tr4('Save Client', 'ذخیره شاگرد', 'حفظ المتدرب', 'Klient speichern')}</button>
         `);
         bindModalEvents(); break;
       }
@@ -3022,7 +3030,7 @@
         const cid = el.dataset.id || Repo.makeId('client');
         const old = clients.find((c) => c.id === cid) || {};
         const name = (document.getElementById('cl-name').value || '').trim();
-        if (!name) { toast('Client name required'); break; }
+        if (!name) { toast(tr4('Client name required', 'نام شاگرد الزامی است', 'اسم المتدرب مطلوب', 'Klientenname erforderlich')); break; }
         const rec = Object.assign({}, old, {
           id: cid,
           coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
@@ -3036,7 +3044,7 @@
         });
         Repo.saveEntity(Repo.STORES.CLIENTS, rec).then((saved) => {
           clients = clients.filter((c) => c.id !== saved.id).concat([saved]);
-          closeModal(); render(); toast('Client saved');
+          closeModal(); render(); toast(tr4('Client saved', 'شاگرد ذخیره شد', 'تم حفظ المتدرب', 'Klient gespeichert'));
         });
         break;
       }
@@ -3044,7 +3052,7 @@
         e && e.stopPropagation();
         const cid = el.dataset.id;
         const cl = clients.find((c) => c.id === cid);
-        if (!window.confirm(isFa() ? `آیا از حذف شاگرد "${cl ? cl.fullName : ''}" مطمئن هستید؟` : `Delete client "${cl ? cl.fullName : ''}" and their linked assignments & notes?`)) break;
+        if (!window.confirm(tr4(`Delete client "${cl ? cl.fullName : ''}" and their linked assignments & notes?`, `آیا از حذف شاگرد «${cl ? cl.fullName : ''}» مطمئن هستید؟`, `هل تريد حذف المتدرب "${cl ? cl.fullName : ''}"؟`, `Klient "${cl ? cl.fullName : ''}" wirklich löschen?`))) break;
         const orphanAsgns = assignments.filter((a) => a.clientId === cid).map((a) => a.id);
         const orphanNotes = coachNotes.filter((n) => n.clientId === cid).map((n) => n.id);
         Promise.all([
@@ -3060,7 +3068,7 @@
           saveState();
           if (subRoute === `coach-client:${cid}`) goBack();
           else render();
-          toast('Client removed');
+          toast(tr4('Client removed', 'شاگرد حذف شد', 'تم حذف المتدرب', 'Klient entfernt'));
         });
         break;
       }
@@ -3072,7 +3080,7 @@
         Repo.saveMediaBlob('clients', cid, f).then((saved) => {
           cl.avatarMediaId = saved.mediaId;
           return Repo.saveEntity(Repo.STORES.CLIENTS, cl);
-        }).then(() => { refreshStorageInfo(); render(); toast('Client photo saved'); })
+        }).then(() => { refreshStorageInfo(); render(); toast(tr4('Client photo saved', 'عکس شاگرد ذخیره شد', 'تم حفظ صورة المتدرب', 'Klientenfoto gespeichert')); })
           .catch((err) => toast(err.message));
         break;
       }
@@ -3082,17 +3090,17 @@
         Repo.deleteMedia(cl.avatarMediaId).then(() => {
           cl.avatarMediaId = null;
           return Repo.saveEntity(Repo.STORES.CLIENTS, cl);
-        }).then(() => { refreshStorageInfo(); render(); toast('Client photo removed'); });
+        }).then(() => { refreshStorageInfo(); render(); toast(tr4('Client photo removed', 'عکس شاگرد حذف شد', 'تم حذف صورة المتدرب', 'Klientenfoto entfernt')); });
         break;
       }
       case 'open-program-modal': {
         modalExQuery = '';
         progDraft = {
           title: '',
-          goal: 'Hypertrophy',
+          goal: tr4('Hypertrophy', 'عضله‌سازی', 'بناء العضلات', 'Muskelaufbau'),
           weeks: 6,
           activeDayIdx: 0,
-          days: [{ title: 'Day 1 — Full Split', slugs: [] }]
+          days: [{ title: tr4('Day 1 — Full Split', 'روز ۱ — تمام بدن', 'اليوم 1 — تقسيم كامل', 'Tag 1 — Ganzkörper'), slugs: [] }]
         };
         renderCreateProgramModal();
         break;
@@ -3106,7 +3114,7 @@
       case 'pr-add-day': {
         syncDraftModalFields();
         const n = progDraft.days.length + 1;
-        progDraft.days.push({ title: `Day ${n} — Session`, slugs: [] });
+        progDraft.days.push({ title: tr4(`Day ${n} — Session`, `روز ${n} — جلسه تمرین`, `اليوم ${n} — جلسة`, `Tag ${n} — Einheit`), slugs: [] });
         progDraft.activeDayIdx = progDraft.days.length - 1;
         renderCreateProgramModal();
         break;
@@ -3161,14 +3169,14 @@
         };
         Repo.saveEntity(Repo.STORES.PROGRAMS, prog).then((saved) => {
           programs.push(saved);
-          closeModal(); render(); toast(`Program created (${days.length} days)`);
+          closeModal(); render(); toast(tr4(`Program created (${days.length} days)`, `برنامه ساخته شد (${days.length} روز)`, `تم إنشاء البرنامج (${days.length} أيام)`, `Programm erstellt (${days.length} Tage)`));
         });
         break;
       }
       case 'del-program': {
         const pid = el.dataset.id;
         const prog = programs.find((p) => p.id === pid);
-        if (!window.confirm(isFa() ? `آیا از حذف برنامه "${prog ? prog.title : ''}" مطمئن هستید؟` : `Delete program "${prog ? prog.title : ''}" and its active assignments?`)) break;
+        if (!window.confirm(tr4(`Delete program "${prog ? prog.title : ''}" and its active assignments?`, `آیا از حذف برنامه «${prog ? prog.title : ''}» مطمئن هستید؟`, `هل تريد حذف البرنامج "${prog ? prog.title : ''}"؟`, `Programm "${prog ? prog.title : ''}" wirklich löschen?`))) break;
         const orphanAsgns = assignments.filter((a) => a.programId === pid).map((a) => a.id);
         Promise.all([
           Repo.deleteEntity(Repo.STORES.PROGRAMS, pid),
@@ -3176,23 +3184,23 @@
         ]).then(() => {
           programs = programs.filter((p) => p.id !== pid);
           assignments = assignments.filter((a) => a.programId !== pid);
-          render(); toast('Program deleted');
+          render(); toast(tr4('Program deleted', 'برنامه حذف شد', 'تم حذف البرنامج', 'Programm gelöscht'));
         });
         break;
       }
       case 'open-assign-program': case 'open-assign-program-pick': {
         const fixedCid = el.dataset.cid || '';
         const fixedPid = el.dataset.pid || '';
-        if (!programs.length || !clients.length) { toast('Need at least 1 client & 1 program'); break; }
+        if (!programs.length || !clients.length) { toast(tr4('Need at least 1 client & 1 program', 'حداقل ۱ شاگرد و ۱ برنامه لازم است', 'يلزم متدرب واحد وبرنامج واحد على الأقل', 'Mind. 1 Klient & 1 Programm nötig')); break; }
         openModal(`
-          <div class="row-between"><h2 class="h2">Assign Program</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-          <label class="field-label">Client</label>
+          <div class="row-between"><h2 class="h2">${tr4('Assign Program', 'انتساب برنامه', 'تعيين برنامج', 'Programm zuweisen')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+          <label class="field-label">${tr4('Client', 'شاگرد', 'المتدرب', 'Klient')}</label>
           <select id="asg-cid">${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === fixedCid ? 'selected' : ''}>${esc(c.fullName)}</option>`).join('')}</select>
-          <label class="field-label">Program</label>
+          <label class="field-label">${tr4('Program', 'برنامه', 'البرنامج', 'Programm')}</label>
           <select id="asg-pid">${programs.map((p) => `<option value="${esc(p.id)}" ${p.id === fixedPid ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select>
-          <label class="field-label">Coach Notes</label>
-          <input id="asg-notes" class="input" placeholder="Tempo, RPE or focus cues..."/>
-          <button type="button" class="pill-btn peach-btn full" data-action="save-assignment">Assign</button>
+          <label class="field-label">${tr4('Coach Notes', 'یادداشت مربی', 'ملاحظات المدرب', 'Trainernotizen')}</label>
+          <input id="asg-notes" class="input" placeholder="${tr4('Tempo, RPE or focus cues...', 'تمپو، فشار یا نکات تمرکز...', 'الإيقاع أو RPE أو ملاحظات...', 'Tempo, RPE oder Hinweise...')}"/>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-assignment">${tr4('Assign', 'انتساب', 'تعيين', 'Zuweisen')}</button>
         `);
         bindModalEvents(); break;
       }
@@ -3208,7 +3216,7 @@
         };
         Repo.saveEntity(Repo.STORES.ASSIGNMENTS, asg).then((saved) => {
           assignments.push(saved);
-          closeModal(); render(); toast('Program assigned');
+          closeModal(); render(); toast(tr4('Program assigned', 'برنامه به شاگرد منتسب شد', 'تم تعيين البرنامج', 'Programm zugewiesen'));
         });
         break;
       }
@@ -3229,16 +3237,16 @@
       case 'open-schedule-session': {
         const cid = el.dataset.cid;
         openModal(`
-          <div class="row-between"><h2 class="h2">Schedule Session</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-          <label class="field-label">Title</label><input id="sch-title" class="input" value="Coached Strength Session"/>
-          <label class="field-label">Days from today</label><input id="sch-days" class="input" type="number" min="0" value="1"/>
-          <button type="button" class="pill-btn peach-btn full" data-action="save-scheduled" data-cid="${esc(cid)}">Schedule</button>
+          <div class="row-between"><h2 class="h2">${tr4('Schedule Session', 'زمان‌بندی جلسه', 'جدولة جلسة', 'Einheit planen')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+          <label class="field-label">${tr4('Title', 'عنوان جلسه', 'العنوان', 'Titel')}</label><input id="sch-title" class="input" value="${tr4('Coached Strength Session', 'جلسه تمرینی تحت نظر مربی', 'جلسة قوة بإشراف المدرب', 'Betreute Krafteinheit')}"/>
+          <label class="field-label">${tr4('Days from today', 'چند روز دیگر', 'أيام من اليوم', 'Tage ab heute')}</label><input id="sch-days" class="input" type="number" min="0" value="1"/>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-scheduled" data-cid="${esc(cid)}">${tr4('Schedule', 'زمان‌بندی', 'جدولة', 'Planen')}</button>
         `);
         bindModalEvents(); break;
       }
       case 'save-scheduled': {
         const days = Math.max(0, Number(document.getElementById('sch-days').value) || 0);
-        const title = (document.getElementById('sch-title').value || '').trim() || 'Coached Session';
+        const title = (document.getElementById('sch-title').value || '').trim() || tr4('Coached Session', 'جلسه تمرین', 'جلسة تدريب', 'Einheit');
         if (!state.scheduledSessions) state.scheduledSessions = [];
         state.scheduledSessions.push({
           id: Repo.makeId('sch'),
@@ -3248,7 +3256,7 @@
           slugs: ['squat', 'barbell-bench-press', 'barbell-bent-over-row'],
           status: 'SCHEDULED'
         });
-        saveState(); closeModal(); render(); toast('Session scheduled');
+        saveState(); closeModal(); render(); toast(tr4('Session scheduled', 'جلسه زمان‌بندی شد', 'تمت جدولة الجلسة', 'Einheit geplant'));
         break;
       }
       case 'start-scheduled': {
@@ -3267,15 +3275,15 @@
       case 'open-client-measure': {
         const cid = el.dataset.cid;
         openModal(`
-          <div class="row-between"><h2 class="h2">Client Measurements</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-          <label class="field-label">Weight (kg)</label><input id="cm-w" class="input" type="number" step="0.1" value="75"/>
+          <div class="row-between"><h2 class="h2">${tr4('Client Measurements', 'اندازه‌گیری شاگرد', 'قياسات المتدرب', 'Klientenmessungen')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+          <label class="field-label">${tr4('Weight (kg)', 'وزن (kg)', 'الوزن (kg)', 'Gewicht (kg)')}</label><input id="cm-w" class="input" type="number" step="0.1" value="75"/>
           <div class="bento-2">
-            <div><label class="field-label">Body Fat (%)</label><input id="cm-bf" class="input" type="number" step="0.1"/></div>
-            <div><label class="field-label">Waist (cm)</label><input id="cm-wst" class="input" type="number" step="0.1"/></div>
-            <div><label class="field-label">Chest (cm)</label><input id="cm-ch" class="input" type="number" step="0.1"/></div>
-            <div><label class="field-label">Arm (cm)</label><input id="cm-arm" class="input" type="number" step="0.1"/></div>
+            <div><label class="field-label">${tr4('Body Fat (%)', 'درصد چربی (%)', 'نسبة الدهون (%)', 'Körperfett (%)')}</label><input id="cm-bf" class="input" type="number" step="0.1"/></div>
+            <div><label class="field-label">${tr4('Waist (cm)', 'دور کمر (cm)', 'الخصر (cm)', 'Taille (cm)')}</label><input id="cm-wst" class="input" type="number" step="0.1"/></div>
+            <div><label class="field-label">${tr4('Chest (cm)', 'دور سینه (cm)', 'الصدر (cm)', 'Brust (cm)')}</label><input id="cm-ch" class="input" type="number" step="0.1"/></div>
+            <div><label class="field-label">${tr4('Arm (cm)', 'دور بازو (cm)', 'الذراع (cm)', 'Arm (cm)')}</label><input id="cm-arm" class="input" type="number" step="0.1"/></div>
           </div>
-          <button type="button" class="pill-btn peach-btn full" data-action="save-client-measure" data-cid="${esc(cid)}">Save</button>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-client-measure" data-cid="${esc(cid)}">${tr4('Save', 'ذخیره', 'حفظ', 'Speichern')}</button>
         `);
         bindModalEvents(); break;
       }
@@ -3291,7 +3299,7 @@
           chestCm: document.getElementById('cm-ch')?.value ? Number(document.getElementById('cm-ch').value) : null,
           armCm: document.getElementById('cm-arm')?.value ? Number(document.getElementById('cm-arm').value) : null
         });
-        saveState(); closeModal(); render(); toast('Measurement logged');
+        saveState(); closeModal(); render(); toast(tr4('Measurement logged', 'اندازه‌گیری ثبت شد', 'تم تسجيل القياس', 'Messwert gespeichert'));
         break;
       }
 
@@ -3299,9 +3307,9 @@
       case 'copy-invite-code': {
         const code = el.dataset.code || '';
         if (navigator.clipboard && code) {
-          navigator.clipboard.writeText(code).then(() => toast(`Copied ${code}`)).catch(() => toast(code));
+          navigator.clipboard.writeText(code).then(() => toast(tr4(`Copied ${code}`, `کپی شد: ${code}`, `تم النسخ: ${code}`, `Kopiert: ${code}`))).catch(() => toast(code));
         } else {
-          toast(`Invite Code: ${code}`);
+          toast(tr4(`Invite Code: ${code}`, `کد دعوت: ${code}`, `رمز الدعوة: ${code}`, `Einladungscode: ${code}`));
         }
         break;
       }
@@ -3313,8 +3321,8 @@
             activeAccount = res.account;
             accounts = accounts.map((a) => (a.id === activeAccount.id ? activeAccount : a));
             render();
-            toast(`Linked to ${res.coach.displayName}`);
-          }).catch((err) => toast(err.message || 'Invalid coach code'));
+            toast(tr4(`Linked to ${res.coach.displayName}`, `متصل به مربی ${res.coach.displayName}`, `تم الربط مع ${res.coach.displayName}`, `Verbunden mit ${res.coach.displayName}`));
+          }).catch((err) => toast(err.message || tr4('Invalid coach code', 'کد مربی نامعتبر است', 'رمز المدرب غير صالح', 'Ungültiger Trainercode')));
         break;
       }
       case 'unlink-coach': {
@@ -3324,26 +3332,26 @@
             activeAccount = acc;
             accounts = accounts.map((a) => (a.id === activeAccount.id ? activeAccount : a));
             render();
-            toast('Coach unlinked');
-          }).catch((err) => toast(err.message || 'Unlink failed'));
+            toast(tr4('Coach unlinked', 'اتصال با مربی قطع شد', 'تم إلغاء ربط المدرب', 'Trainer getrennt'));
+          }).catch((err) => toast(err.message || tr4('Unlink failed', 'خطا در قطع اتصال', 'فشل إلغاء الربط', 'Trennen fehlgeschlagen')));
         break;
       }
       case 'open-gym-class-modal': {
         openModal(`
-          <div class="row-between"><h2 class="h2">${isFa() ? 'کلاس گروهی جدید' : 'New Group Class'}</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-          <label class="field-label">${isFa() ? 'عنوان کلاس' : 'Class Title'}</label><input id="gc-title" class="input" placeholder="e.g. Kettlebell Conditioning"/>
-          <label class="field-label">${isFa() ? 'سالن / فضا' : 'Studio / Zone'}</label><input id="gc-zone" class="input" value="Studio A"/>
+          <div class="row-between"><h2 class="h2">${tr4('New Group Class', 'کلاس گروهی جدید', 'حصة جماعية جديدة', 'Neuer Gruppenkurs')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+          <label class="field-label">${tr4('Class Title', 'عنوان کلاس', 'اسم الحصة', 'Kurstitel')}</label><input id="gc-title" class="input" placeholder="${tr4('e.g. Kettlebell Conditioning', 'مثلاً استقامت با کتل‌بل', 'مثال: لياقة كيتل بيل', 'z.B. Kettlebell-Training')}"/>
+          <label class="field-label">${tr4('Studio / Zone', 'سالن / فضا', 'القاعة / المنطقة', 'Raum / Zone')}</label><input id="gc-zone" class="input" value="${tr4('Studio A', 'سالن A', 'قاعة A', 'Studio A')}"/>
           <div class="bento-2">
-            <div><label class="field-label">${isFa() ? 'زمان‌بندی' : 'Schedule'}</label><input id="gc-sched" class="input" value="Mon / Wed · 18:00"/></div>
-            <div><label class="field-label">${isFa() ? 'ظرفیت' : 'Capacity'}</label><input id="gc-cap" class="input" type="number" min="1" max="100" value="14"/></div>
+            <div><label class="field-label">${tr4('Schedule', 'زمان‌بندی', 'الموعد', 'Zeitplan')}</label><input id="gc-sched" class="input" value="${tr4('Mon / Wed · 18:00', 'دوشنبه و چهارشنبه · ۱۸:۰۰', 'الإثنين والأربعاء · 18:00', 'Mo / Mi · 18:00')}"/></div>
+            <div><label class="field-label">${tr4('Capacity', 'ظرفیت', 'السعة', 'Kapazität')}</label><input id="gc-cap" class="input" type="number" min="1" max="100" value="14"/></div>
           </div>
-          <button type="button" class="pill-btn peach-btn full" data-action="save-gym-class">${isFa() ? 'ذخیره کلاس' : 'Create Class'}</button>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-gym-class">${tr4('Create Class', 'ذخیره کلاس', 'إنشاء الحصة', 'Kurs erstellen')}</button>
         `);
         bindModalEvents(); break;
       }
       case 'save-gym-class': {
         const title = (document.getElementById('gc-title')?.value || '').trim();
-        if (!title) { toast('Class title required'); break; }
+        if (!title) { toast(tr4('Class title required', 'عنوان کلاس الزامی است', 'عنوان الحصة مطلوب', 'Kurstitel erforderlich')); break; }
         const now = Date.now();
         if (!Array.isArray(state.gymClasses)) state.gymClasses = [];
         state.gymClasses.unshift({
@@ -3359,7 +3367,7 @@
           createdAt: now,
           updatedAt: now
         });
-        saveState(); closeModal(); render(); toast('Class created');
+        saveState(); closeModal(); render(); toast(tr4('Class created', 'کلاس ساخته شد', 'تم إنشاء الحصة', 'Kurs erstellt'));
         break;
       }
       case 'toggle-gym-class-enroll': {
@@ -3368,8 +3376,8 @@
         if (gc) {
           if (!Array.isArray(gc.enrolledAccountIds)) gc.enrolledAccountIds = [];
           const idx = gc.enrolledAccountIds.indexOf(myId);
-          if (idx >= 0) { gc.enrolledAccountIds.splice(idx, 1); toast('Left class'); }
-          else if (gc.enrolledAccountIds.length < (Number(gc.capacity) || 12)) { gc.enrolledAccountIds.push(myId); toast('Enrolled in class'); }
+          if (idx >= 0) { gc.enrolledAccountIds.splice(idx, 1); toast(tr4('Left class', 'از کلاس خارج شدید', 'تم الانسحاب من الحصة', 'Kurs verlassen')); }
+          else if (gc.enrolledAccountIds.length < (Number(gc.capacity) || 12)) { gc.enrolledAccountIds.push(myId); toast(tr4('Enrolled in class', 'در کلاس ثبت‌نام شدید', 'تم التسجيل في الحصة', 'Im Kurs angemeldet')); }
           gc.updatedAt = Date.now();
           saveState(); render();
         }
@@ -3380,13 +3388,14 @@
         if (gc) {
           gc.status = el.dataset.status || 'SCHEDULED';
           gc.updatedAt = Date.now();
-          saveState(); render(); toast(`Status: ${gc.status}`);
+          const stLabel = (typeof C.trStatus === 'function') ? C.trStatus(gc.status, state.prefs.lang) : gc.status;
+          saveState(); render(); toast(tr4(`Status: ${stLabel}`, `وضعیت: ${stLabel}`, `الحالة: ${stLabel}`, `Status: ${stLabel}`));
         }
         break;
       }
       case 'del-gym-class': {
         state.gymClasses = (state.gymClasses || []).filter((c) => c.id !== el.dataset.id);
-        saveState(); render(); toast('Class removed');
+        saveState(); render(); toast(tr4('Class removed', 'کلاس حذف شد', 'تم حذف الحصة', 'Kurs entfernt'));
         break;
       }
       case 'log-curated-recipe': {
@@ -3484,17 +3493,22 @@
         state.prefs.carbCycleLowCarbsG = Math.max(40, Math.min(250, Number(document.getElementById('pt-cc-low')?.value) || 100));
         state.prefs.proteinPerKgTarget = Math.max(1.2, Math.min(2.8, Number(document.getElementById('pt-prot')?.value) || 1.8));
         state.prefs.alignCarbCycleWithTrainingDays = !!document.getElementById('pt-cc-align')?.checked;
-        saveState(); render(); toast('Protocol tuning saved');
+        saveState(); render(); toast(tr4('Protocol tuning saved', 'تنظیمات پروتکل ذخیره شد', 'تم حفظ إعدادات البروتوكول', 'Protokoll-Einstellungen gespeichert'));
         break;
       }
       case 'open-coach-note': {
         const cid = el.dataset.cid;
         openModal(`
-          <div class="row-between"><h2 class="h2">New Coach Note</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-          <select id="cn-cat"><option>Form Cue</option><option>Check-in</option><option>Nutrition</option><option>Recovery</option></select>
-          <input id="cn-title" class="input" placeholder="Note title"/>
-          <textarea id="cn-body" rows="3" placeholder="Coaching feedback or adjustment..."></textarea>
-          <button type="button" class="pill-btn peach-btn full" data-action="save-coach-note" data-cid="${esc(cid)}">Save Note</button>
+          <div class="row-between"><h2 class="h2">${tr4('New Coach Note', 'یادداشت جدید مربی', 'ملاحظة مدرب جديدة', 'Neue Trainernotiz')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+          <select id="cn-cat">
+            <option value="Form Cue">${tr4('Form Cue', 'نکته تکنیکی', 'ملاحظة الأداء', 'Technikhinweis')}</option>
+            <option value="Check-in">${tr4('Check-in', 'بررسی وضعیت', 'متابعة', 'Check-in')}</option>
+            <option value="Nutrition">${tr4('Nutrition', 'تغذیه', 'التغذية', 'Ernährung')}</option>
+            <option value="Recovery">${tr4('Recovery', 'ریکاوری', 'الاستشفاء', 'Erholung')}</option>
+          </select>
+          <input id="cn-title" class="input" placeholder="${tr4('Note title', 'عنوان یادداشت', 'عنوان الملاحظة', 'Notiztitel')}"/>
+          <textarea id="cn-body" rows="3" placeholder="${tr4('Coaching feedback or adjustment...', 'بازخورد تمرینی یا اصلاح برنامه...', 'ملاحظات أو تعديلات التدريب...', 'Feedback oder Anpassungen...')}"></textarea>
+          <button type="button" class="pill-btn peach-btn full" data-action="save-coach-note" data-cid="${esc(cid)}">${tr4('Save Note', 'ذخیره یادداشت', 'حفظ الملاحظة', 'Notiz speichern')}</button>
         `);
         bindModalEvents(); break;
       }
@@ -3507,13 +3521,13 @@
           coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
           clientId: el.dataset.cid,
           category: document.getElementById('cn-cat').value || 'Check-in',
-          title: title || 'Coaching Note',
+          title: title || tr4('Coaching Note', 'یادداشت مربی', 'ملاحظة المدرب', 'Trainernotiz'),
           body,
           pinned: true
         };
         Repo.saveEntity(Repo.STORES.NOTES, note).then((saved) => {
           coachNotes.unshift(saved);
-          closeModal(); render(); toast('Note saved');
+          closeModal(); render(); toast(tr4('Note saved', 'یادداشت ذخیره شد', 'تم حفظ الملاحظة', 'Notiz gespeichert'));
         });
         break;
       }
@@ -3732,10 +3746,10 @@
     document.getElementById('nav-start-btn').addEventListener('click', () => {
       if (activeAccount && activeAccount.role === 'COACH') {
         openModal(`
-          <div class="row-between"><h2 class="h2">Coach Studio</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
-          <div class="card card-interactive row-between" data-action="open-client-modal"><div><strong>+ New Client</strong><div class="muted">Create an athlete profile</div></div>${A.icon('chevron')}</div>
-          <div class="card card-interactive row-between" data-action="open-program-modal"><div><strong>+ New Program</strong><div class="muted">Build multi-day workout split</div></div>${A.icon('chevron')}</div>
-          <div class="card card-interactive row-between" data-action="export-zip"><div><strong>Export ZIP Backup</strong><div class="muted">Save all data &amp; media blobs offline</div></div>${A.icon('chevron')}</div>
+          <div class="row-between"><h2 class="h2">${tr4('Coach Studio', 'پنل مربیگری', 'استوديو المدرب', 'Trainer-Studio')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+          <div class="card card-interactive row-between" data-action="open-client-modal"><div><strong>${tr4('+ New Client', '+ شاگرد جدید', '+ متدرب جديد', '+ Neuer Klient')}</strong><div class="muted">${tr4('Create an athlete profile', 'ساخت پروفایل ورزشکار', 'إنشاء ملف متدرب', 'Athletenprofil anlegen')}</div></div>${A.icon('chevron')}</div>
+          <div class="card card-interactive row-between" data-action="open-program-modal"><div><strong>${tr4('+ New Program', '+ برنامه جدید', '+ برنامج جديد', '+ Neues Programm')}</strong><div class="muted">${tr4('Build multi-day workout split', 'طراحی برنامه چندروزه تمرینی', 'إنشاء برنامج متعدد الأيام', 'Mehrtägigen Plan erstellen')}</div></div>${A.icon('chevron')}</div>
+          <div class="card card-interactive row-between" data-action="export-zip"><div><strong>${tr4('Export ZIP Backup', 'خروجی بکاپ ZIP', 'تصدير نسخة ZIP', 'ZIP-Backup exportieren')}</strong><div class="muted">${tr4('Save all data & media blobs offline', 'ذخیره تمام داده‌ها و تصاویر به صورت آفلاین', 'حفظ جميع البيانات والوسائط محلياً', 'Alle Daten & Medien offline sichern')}</div></div>${A.icon('chevron')}</div>
         `);
         bindModalEvents();
       } else {

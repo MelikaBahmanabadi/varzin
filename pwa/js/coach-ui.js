@@ -66,7 +66,7 @@
 
         <div class="auth-brand-card card col-gap">
           <div class="row-gap">
-            <img src="./icons/icon-192.png?v=1.3.1" alt="Varzin" class="auth-logo"/>
+            <img src="./icons/icon-192.png?v=1.3.2" alt="Varzin" class="auth-logo"/>
             <div>
               <h1 class="h1" style="letter-spacing:${lang === 'FA' || lang === 'AR' ? '0' : '-0.02em'}">VARZIN</h1>
             </div>
@@ -204,7 +204,7 @@
           )}
         </div>
         <div class="row-gap" style="justify-content:center;font-size:11px">
-          <span class="muted">Varzin v1.3.1</span>
+          <span class="muted">Varzin v1.3.2</span>
           <button type="button" class="pill-btn small" data-action="force-refresh-app">${tr4(lang, 'Force Refresh', 'به‌روزرسانی نسخه', 'تحديث التطبيق', 'Neu laden')}</button>
         </div>
       </div>
@@ -220,88 +220,136 @@
     return `<div class="client-avatar-fallback" style="width:${size}px;height:${size}px">${esc(init)}</div>`;
   }
 
+  function trGoal(raw, lang) {
+    const s = String(raw || '').trim();
+    if (!s) return tr4(lang, 'Fitness', 'تناسب اندام عمومی', 'اللياقة العامة', 'Allgemeine Fitness');
+    const norm = s.toUpperCase().replace(/[\s-]+/g, '_');
+    if (norm.includes('HYPERTROPHY') || norm.includes('MUSCLE_GAIN')) return tr4(lang, 'Hypertrophy', 'عضله‌سازی', 'بناء العضلات', 'Muskelaufbau');
+    if (norm.includes('RECOMP')) return tr4(lang, 'Body Recomposition', 'فرم‌دهی و ریکامپ', 'إعادة تشكيل الجسم', 'Körperrekomposition');
+    if (norm.includes('FAT_LOSS') || norm.includes('CUT') || norm.includes('WEIGHT_LOSS')) return tr4(lang, 'Fat Loss', 'چربی‌سوزی', 'حرق الدهون', 'Fettabbau');
+    if (norm.includes('STRENGTH')) return tr4(lang, 'Strength', 'افزایش قدرت', 'زيادة القوة', 'Kraftaufbau');
+    if (norm.includes('ENDURANCE') || norm.includes('CARDIO')) return tr4(lang, 'Endurance', 'استقامت و هوازی', 'التحمل', 'Ausdauer');
+    if (norm.includes('MOBILITY') || norm.includes('FLEXIBILITY')) return tr4(lang, 'Mobility', 'انعطاف و موبیلیتی', 'المرونة', 'Beweglichkeit');
+    if (norm.includes('REHAB') || norm.includes('RECOVERY')) return tr4(lang, 'Rehab & Recovery', 'بازتوانی و ریکاوری', 'التأهيل والاستشفاء', 'Reha & Erholung');
+    if (norm.includes('MAINTENANCE')) return tr4(lang, 'Maintenance', 'تثبیت وزن', 'الحفاظ على الوزن', 'Erhaltung');
+    if (norm.includes('FITNESS')) return tr4(lang, 'Fitness', 'تناسب اندام عمومی', 'اللياقة العامة', 'Allgemeine Fitness');
+    return s;
+  }
+
+  function trStatus(st, lang) {
+    const v = String(st || '').toUpperCase();
+    if (v === 'ACTIVE') return tr4(lang, 'ACTIVE', 'فعال', 'نشط', 'AKTIV');
+    if (v === 'PAUSED') return tr4(lang, 'PAUSED', 'متوقف', 'متوقف', 'PAUSIERT');
+    if (v === 'ARCHIVED') return tr4(lang, 'ARCHIVED', 'بایگانی', 'مؤرشف', 'ARCHIVIERT');
+    if (v === 'SCHEDULED') return tr4(lang, 'SCHEDULED', 'زمان‌بندی‌شده', 'مجدول', 'GEPLANT');
+    if (v === 'IN_PROGRESS') return tr4(lang, 'IN PROGRESS', 'در حال اجرا', 'قيد التنفيذ', 'LÄUFT');
+    if (v === 'COMPLETED') return tr4(lang, 'COMPLETED', 'تکمیل‌شده', 'مكتمل', 'FERTIG');
+    return st || '';
+  }
+
+  function trNoteCategory(cat, lang) {
+    const v = String(cat || 'Note').trim();
+    if (v === 'Form Cue') return tr4(lang, 'Form Cue', 'نکته تکنیکی', 'ملاحظة الأداء', 'Technikhinweis');
+    if (v === 'Check-in') return tr4(lang, 'Check-in', 'بررسی وضعیت', 'متابعة', 'Check-in');
+    if (v === 'Nutrition') return tr4(lang, 'Nutrition', 'تغذیه', 'التغذية', 'Ernährung');
+    if (v === 'Recovery') return tr4(lang, 'Recovery', 'ریکاوری', 'الاستشفاء', 'Erholung');
+    if (v === 'Note') return tr4(lang, 'Note', 'یادداشت', 'ملاحظة', 'Notiz');
+    return v;
+  }
+
+  function dateLocale(lang) {
+    if (lang === 'FA') return 'fa-IR';
+    if (lang === 'AR') return 'ar';
+    if (lang === 'DE') return 'de-DE';
+    return 'en-US';
+  }
+
   function renderCoachDashboard(ctx) {
     const A = root.VarzinArt;
     const Repo = root.VarzinRepo;
     const { activeAccount, coachProfiles, clients, programs, assignments, notes, meta, storageInfo, appState } = ctx;
-    const fa = appState.prefs.lang === 'FA';
-    const profile = coachProfiles.find((c) => c.id === activeAccount.linkedProfileId) || coachProfiles[0] || { displayName: activeAccount.displayName, specialty: 'Coach' };
+    const lang = appState.prefs.lang || 'FA';
+    const tx = (en, fa, ar, de) => tr4(lang, en, fa, ar, de);
+    const profile = coachProfiles.find((c) => c.id === activeAccount.linkedProfileId) || coachProfiles[0] || { displayName: activeAccount.displayName, specialty: tx('Coach', 'مربی', 'مدرب', 'Trainer') };
     const activeClients = clients.filter((c) => c.status === 'ACTIVE');
     const activeAsgn = assignments.filter((a) => a.status === 'ACTIVE');
     const scheduledCount = (appState.scheduledSessions || []).filter((s) => s.status === 'SCHEDULED').length;
+    const backupStatusText = (!meta.lastBackupStatus || meta.lastBackupStatus === 'Not backed up yet' || meta.lastBackupStatus === 'Never')
+      ? tx('Not backed up yet', 'هنوز بکاپ گرفته نشده', 'لم يتم النسخ الاحتياطي بعد', 'Noch kein Backup')
+      : meta.lastBackupStatus;
 
     return `
       <div class="row-between">
         <div>
-          <span class="eyebrow" style="color:var(--peach)">${fa ? 'پنل مربیگری' : 'COACH STUDIO'}</span>
+          <span class="eyebrow" style="color:var(--peach)">${tx('COACH STUDIO', 'پنل مربیگری', 'استوديو المدرب', 'TRAINER-STUDIO')}</span>
           <h1 class="h1">${esc(profile.displayName || activeAccount.displayName)}</h1>
           <div class="muted">${esc(profile.specialty || '')}</div>
         </div>
         <div class="row-gap">
-          <button type="button" class="circle-icon-btn" data-action="auth-logout" title="Switch Account">${A.icon('logout')}</button>
-          <button type="button" class="circle-icon-btn" data-action="nav" data-route="settings" title="Settings">${A.icon('settings')}</button>
+          <button type="button" class="circle-icon-btn" data-action="auth-logout" title="${tx('Switch Account', 'تغییر حساب / خروج', 'تبديل الحساب', 'Konto wechseln')}" aria-label="${tx('Switch Account', 'تغییر حساب / خروج', 'تبديل الحساب', 'Konto wechseln')}">${A.icon('logout')}</button>
+          <button type="button" class="circle-icon-btn" data-action="nav" data-route="settings" title="${tx('Settings', 'تنظیمات', 'الإعدادات', 'Einstellungen')}" aria-label="${tx('Settings', 'تنظیمات', 'الإعدادات', 'Einstellungen')}">${A.icon('settings')}</button>
         </div>
       </div>
 
       <div class="bento-2">
         <div class="card card-interactive col-gap" data-action="jump-tab" data-tab="coach-clients">
-          <span class="eyebrow">${fa ? 'شاگردان فعال' : 'ACTIVE CLIENTS'}</span>
+          <span class="eyebrow">${tx('ACTIVE CLIENTS', 'شاگردان فعال', 'المتدربون النشطون', 'AKTIVE KLIENTEN')}</span>
           <div class="metric-val mono">${activeClients.length} <span class="muted" style="font-size:13px">/ ${clients.length}</span></div>
-          <div class="muted">${activeAsgn.length} ${fa ? 'برنامه فعال' : 'assigned plans'}</div>
+          <div class="muted">${tx(`${activeAsgn.length} assigned plans`, `${activeAsgn.length} برنامه فعال`, `${activeAsgn.length} خطة معينة`, `${activeAsgn.length} zugewiesene Pläne`)}</div>
         </div>
         <div class="card card-interactive col-gap" data-action="jump-tab" data-tab="coach-programs">
-          <span class="eyebrow">${fa ? 'برنامه‌های تمرینی' : 'PROGRAMS'}</span>
+          <span class="eyebrow">${tx('PROGRAMS', 'برنامه‌های تمرینی', 'البرامج التدريبية', 'PROGRAMME')}</span>
           <div class="metric-val mono">${programs.length}</div>
-          <div class="muted">${scheduledCount} ${fa ? 'جلسه زمان‌بندی شده' : 'scheduled sessions'}</div>
+          <div class="muted">${tx(`${scheduledCount} scheduled sessions`, `${scheduledCount} جلسه زمان‌بندی‌شده`, `${scheduledCount} جلسات مجدولة`, `${scheduledCount} geplante Einheiten`)}</div>
         </div>
       </div>
 
       <div class="card col-gap">
         <div class="row-between">
           <div>
-            <span class="eyebrow">${fa ? 'بکاپ و حافظه آفلاین' : 'OFFLINE BACKUP & STORAGE'}</span>
-            <div style="font-weight:800;margin-top:2px">${meta.lastBackupAt ? new Date(meta.lastBackupAt).toLocaleString() : (fa ? 'هنوز بکاپ گرفته نشده' : 'Not backed up yet')}</div>
-            <div class="muted">${esc(meta.lastBackupStatus || '')}${storageInfo ? ` · ${Repo.formatBytes(storageInfo.dataBytes + storageInfo.mediaBytes)} (${storageInfo.mediaCount} media)` : ''}</div>
+            <span class="eyebrow">${tx('OFFLINE BACKUP & STORAGE', 'بکاپ و حافظه آفلاین', 'النسخ الاحتياطي والتخزين المحلي', 'OFFLINE-BACKUP & SPEICHER')}</span>
+            <div style="font-weight:800;margin-top:2px">${meta.lastBackupAt ? new Date(meta.lastBackupAt).toLocaleString(dateLocale(lang)) : tx('Not backed up yet', 'هنوز بکاپ گرفته نشده', 'لم يتم النسخ الاحتياطي بعد', 'Noch kein Backup')}</div>
+            <div class="muted">${esc(backupStatusText)}${storageInfo ? ` · ${Repo.formatBytes(storageInfo.dataBytes + storageInfo.mediaBytes)} (${tx(`${storageInfo.mediaCount} media`, `${storageInfo.mediaCount} فایل رسانه`, `${storageInfo.mediaCount} وسائط`, `${storageInfo.mediaCount} Medien`)})` : ''}</div>
           </div>
-          <button type="button" class="pill-btn small peach-btn" data-action="export-zip">${fa ? 'خروجی ZIP' : 'Export ZIP'}</button>
+          <button type="button" class="pill-btn small peach-btn" data-action="export-zip">${tx('Export ZIP', 'خروجی ZIP', 'تصدير ZIP', 'ZIP-Export')}</button>
         </div>
       </div>
 
       <div class="bento-2">
-        <button type="button" class="pill-btn peach-btn full" data-action="open-client-modal">${fa ? '+ شاگرد جدید' : '+ New Client'}</button>
-        <button type="button" class="pill-btn full" data-action="open-program-modal">${fa ? '+ برنامه جدید' : '+ New Program'}</button>
+        <button type="button" class="pill-btn peach-btn full" data-action="open-client-modal">${tx('+ New Client', '+ شاگرد جدید', '+ متدرب جديد', '+ Neuer Klient')}</button>
+        <button type="button" class="pill-btn full" data-action="open-program-modal">${tx('+ New Program', '+ برنامه جدید', '+ برنامج جديد', '+ Neues Programm')}</button>
       </div>
 
       <div class="card col-gap" style="border-color:rgba(168,238,45,0.45)">
         <div class="row-between">
           <div>
-            <span class="eyebrow" style="color:var(--peach)">${fa ? 'کد دعوت مربی (محلی)' : 'COACH INVITE CODE'}</span>
-            <div class="h2 mono" style="margin-top:2px;letter-spacing:0.06em">${esc(profile.inviteCode || 'VRZ-4821')}</div>
-            <div class="muted">${fa ? 'ورزشکاران روی همین دستگاه با این کد به شما متصل می‌شوند.' : 'Share locally so athletes can link to your coaching profile.'}</div>
+            <span class="eyebrow" style="color:var(--peach)">${tx('COACH INVITE CODE', 'کد دعوت مربی (محلی)', 'رمز دعوة المدرب', 'TRAINER-EINLADUNGSCODE')}</span>
+            <div class="h2 mono" style="margin-top:2px;letter-spacing:0.06em" data-no-i18n>${esc(profile.inviteCode || 'VRZ-4821')}</div>
+            <div class="muted">${tx('Share locally so athletes can link to your coaching profile.', 'ورزشکاران روی همین دستگاه با این کد به شما متصل می‌شوند.', 'شارك الرمز محلياً ليرتبط المتدربون بحسابك.', 'Lokal teilen, damit Sportler sich verbinden können.')}</div>
           </div>
-          <button type="button" class="pill-btn small peach-btn" data-action="copy-invite-code" data-code="${esc(profile.inviteCode || 'VRZ-4821')}">${fa ? 'کپی کد' : 'Copy'}</button>
+          <button type="button" class="pill-btn small peach-btn" data-action="copy-invite-code" data-code="${esc(profile.inviteCode || 'VRZ-4821')}">${tx('Copy', 'کپی کد', 'نسخ', 'Kopieren')}</button>
         </div>
       </div>
 
       <div class="card card-interactive row-between" data-action="nav" data-route="gym-hub" style="border-color:rgba(139,224,46,0.45)">
         <div>
-          <div class="h3">${fa ? 'باشگاه و کلاس‌های گروهی (Gym Hub)' : 'Gym Hub · Group Classes'}</div>
-          <div class="muted">${(appState.gymClasses || []).length} ${fa ? 'کلاس فعال · مدیریت ظرفیت و حضور' : 'classes · manage schedule, capacity & roster'}</div>
+          <div class="h3">${tx('Gym Hub · Group Classes', 'باشگاه و کلاس‌های گروهی', 'النادي · الحصص الجماعية', 'Studio · Gruppenkurse')}</div>
+          <div class="muted">${tx(`${(appState.gymClasses || []).length} classes · manage schedule, capacity & roster`, `${(appState.gymClasses || []).length} کلاس فعال · مدیریت ظرفیت و حضور`, `${(appState.gymClasses || []).length} حصص · إدارة المواعيد والسعة`, `${(appState.gymClasses || []).length} Kurse · Zeitplan & Kapazität`)}</div>
         </div>
         ${A.icon('chevron')}
       </div>
 
       <div class="card card-interactive row-between" data-action="nav" data-route="coach" style="border-color:rgba(168,238,45,0.45)">
         <div>
-          <div class="h3">${fa ? 'موتور علمی انرژی و تغذیه' : 'Smart Science & DRI Engine'}</div>
-          <div class="muted">${fa ? 'محاسبه BMR، پروتکل غذایی و تست‌های آمادگی برای شاگردان' : 'BMR calculator, dietary protocols & 11 fitness tests'}</div>
+          <div class="h3">${tx('Smart Science & DRI Engine', 'موتور علمی انرژی و تغذیه', 'محرك الطاقة والتغذية العلمي', 'Wissenschafts- & DRI-Engine')}</div>
+          <div class="muted">${tx('BMR calculator, dietary protocols & 11 fitness tests', 'محاسبه BMR، پروتکل غذایی و تست‌های آمادگی برای شاگردان', 'حاسبة BMR والأنظمة الغذائية و11 اختبار لياقة', 'BMR-Rechner, Diätprotokolle & 11 Fitnesstests')}</div>
         </div>
         ${A.icon('chevron')}
       </div>
 
       <div class="row-between">
-        <h3 class="h2">${fa ? 'لیست شاگردان' : 'Client Roster'}</h3>
-        <button type="button" class="pill-btn small" data-action="jump-tab" data-tab="coach-clients">${fa ? 'مشاهده همه' : `All (${clients.length})`}</button>
+        <h3 class="h2">${tx('Client Roster', 'لیست شاگردان', 'قائمة المتدربين', 'Klientenliste')}</h3>
+        <button type="button" class="pill-btn small" data-action="jump-tab" data-tab="coach-clients">${tx(`All (${clients.length})`, `مشاهده همه (${clients.length})`, `الكل (${clients.length})`, `Alle (${clients.length})`)}</button>
       </div>
 
       ${clients.length ? clients.slice(0, 6).map((cl) => {
@@ -312,15 +360,15 @@
             ${clientAvatarHtml(cl, Repo, 48)}
             <div style="min-width:0">
               <div class="h3">${esc(cl.fullName)}</div>
-              <div class="muted">${esc(cl.goal || 'Fitness')} · ${cAsgn} plan · ${cNotes} notes</div>
+              <div class="muted">${esc(trGoal(cl.goal, lang))} · ${tx(`${cAsgn} plan · ${cNotes} notes`, `${cAsgn} برنامه · ${cNotes} یادداشت`, `${cAsgn} خطة · ${cNotes} ملاحظات`, `${cAsgn} Plan · ${cNotes} Notizen`)}</div>
             </div>
           </div>
           <div class="row-gap">
-            <span class="badge-pill ${cl.status === 'ACTIVE' ? 'good' : ''}">${esc(cl.status)}</span>
+            <span class="badge-pill ${cl.status === 'ACTIVE' ? 'good' : ''}">${esc(trStatus(cl.status, lang))}</span>
             ${A.icon('chevron')}
           </div>
         </div>`;
-      }).join('') : `<div class="card muted">${fa ? 'هنوز شاگردی ثبت نشده است. با دکمه + شاگرد جدید شروع کنید.' : 'No clients yet. Tap "+ New Client" to create your first athlete profile.'}</div>`}
+      }).join('') : `<div class="card muted">${tx('No clients yet. Tap "+ New Client" to create your first athlete profile.', 'هنوز شاگردی ثبت نشده است. با دکمه + شاگرد جدید شروع کنید.', 'لا يوجد متدربون بعد. اضغط "+ متدرب جديد" للبدء.', 'Noch keine Klienten. Tippe "+ Neuer Klient", um zu starten.')}</div>`}
     `;
   }
 
@@ -328,20 +376,21 @@
     const A = root.VarzinArt;
     const Repo = root.VarzinRepo;
     const { clients, assignments, appState, coachClientQuery } = ctx;
-    const fa = appState.prefs.lang === 'FA';
+    const lang = appState.prefs.lang || 'FA';
+    const tx = (en, fa, ar, de) => tr4(lang, en, fa, ar, de);
     const q = (coachClientQuery || '').trim().toLowerCase();
-    const filtered = clients.filter((c) => !q || c.fullName.toLowerCase().includes(q) || (c.goal || '').toLowerCase().includes(q));
+    const filtered = clients.filter((c) => !q || c.fullName.toLowerCase().includes(q) || (c.goal || '').toLowerCase().includes(q) || trGoal(c.goal, lang).toLowerCase().includes(q));
 
     return `
       <div class="row-between">
         <div>
-          <span class="eyebrow">${fa ? 'مدیریت شاگردان' : 'ROSTER'}</span>
-          <h1 class="h1">${fa ? 'شاگردان' : 'Clients'} (${clients.length})</h1>
+          <span class="eyebrow">${tx('ROSTER', 'مدیریت شاگردان', 'القائمة', 'KADER')}</span>
+          <h1 class="h1">${tx('Clients', 'شاگردان', 'المتدربون', 'Klienten')} (${clients.length})</h1>
         </div>
-        <button type="button" class="pill-btn small peach-btn" data-action="open-client-modal">${fa ? '+ شاگرد' : '+ Client'}</button>
+        <button type="button" class="pill-btn small peach-btn" data-action="open-client-modal">${tx('+ Client', '+ شاگرد', '+ متدرب', '+ Klient')}</button>
       </div>
 
-      <input id="coach-client-search" class="input" type="search" placeholder="${fa ? 'جستجوی نام یا هدف...' : 'Search client name or goal...'}" value="${esc(coachClientQuery || '')}"/>
+      <input id="coach-client-search" class="input" type="search" placeholder="${tx('Search client name or goal...', 'جستجوی نام یا هدف...', 'ابحث بالاسم أو الهدف...', 'Name oder Ziel suchen...')}" value="${esc(coachClientQuery || '')}"/>
 
       ${filtered.length ? filtered.map((cl) => {
         const activePlan = assignments.find((a) => a.clientId === cl.id && a.status === 'ACTIVE');
@@ -350,19 +399,19 @@
             ${clientAvatarHtml(cl, Repo, 50)}
             <div style="min-width:0">
               <div class="h3">${esc(cl.fullName)}</div>
-              <div class="muted">${esc(cl.goal || 'Fitness')} · ${cl.startingWeightKg} kg · ${cl.age}y</div>
+              <div class="muted">${esc(trGoal(cl.goal, lang))} · ${cl.startingWeightKg} kg · ${tx(`${cl.age}y`, `${cl.age} سال`, `${cl.age} سنة`, `${cl.age} J.`)}</div>
               <div class="chip-row" style="margin-top:4px">
-                <span class="badge-pill ${cl.status === 'ACTIVE' ? 'good' : ''}">${esc(cl.status)}</span>
-                ${activePlan ? `<span class="badge-pill warn">Assigned</span>` : ''}
+                <span class="badge-pill ${cl.status === 'ACTIVE' ? 'good' : ''}">${esc(trStatus(cl.status, lang))}</span>
+                ${activePlan ? `<span class="badge-pill warn">${tx('Assigned', 'دارای برنامه', 'مُعيّن', 'Zugewiesen')}</span>` : ''}
               </div>
             </div>
           </div>
           <div class="row-gap">
-            <button type="button" class="circle-icon-btn" data-action="del-client" data-id="${esc(cl.id)}" title="Delete">${A.icon('trash')}</button>
+            <button type="button" class="circle-icon-btn" data-action="del-client" data-id="${esc(cl.id)}" title="${tx('Delete', 'حذف', 'حذف', 'Löschen')}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
             ${A.icon('chevron')}
           </div>
         </div>`;
-      }).join('') : `<div class="card muted">${fa ? 'شاگردی یافت نشد.' : 'No matching clients found.'}</div>`}
+      }).join('') : `<div class="card muted">${tx('No matching clients found.', 'شاگردی یافت نشد.', 'لم يتم العثور على متدربين مطابقين.', 'Keine passenden Klienten gefunden.')}</div>`}
     `;
   }
 
@@ -370,10 +419,11 @@
     const A = root.VarzinArt;
     const Repo = root.VarzinRepo;
     const { clients, programs, assignments, notes, appState } = ctx;
-    const fa = appState.prefs.lang === 'FA';
+    const lang = appState.prefs.lang || 'FA';
+    const tx = (en, fa, ar, de) => tr4(lang, en, fa, ar, de);
     const cl = clients.find((c) => c.id === clientId);
     if (!cl) {
-      return `<div class="row-gap"><button type="button" class="circle-icon-btn" data-action="back">${A.icon('back')}</button><h1 class="h2">Client not found</h1></div>`;
+      return `<div class="row-gap"><button type="button" class="circle-icon-btn" data-action="back" aria-label="${tx('Back', 'بازگشت', 'رجوع', 'Zurück')}">${A.icon('back')}</button><h1 class="h2">${tx('Client not found', 'شاگرد یافت نشد', 'لم يتم العثور على المتدرب', 'Klient nicht gefunden')}</h1></div>`;
     }
     const clAssignments = assignments.filter((a) => a.clientId === cl.id);
     const clNotes = notes.filter((n) => n.clientId === cl.id).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updatedAt - a.updatedAt);
@@ -384,11 +434,11 @@
     return `
       <div class="row-between">
         <div class="row-gap">
-          <button type="button" class="circle-icon-btn" data-action="back">${A.icon('back')}</button>
+          <button type="button" class="circle-icon-btn" data-action="back" aria-label="${tx('Back', 'بازگشت', 'رجوع', 'Zurück')}">${A.icon('back')}</button>
           <h1 class="h2">${esc(cl.fullName)}</h1>
         </div>
         <div class="row-gap">
-          <button type="button" class="pill-btn small" data-action="open-edit-client" data-id="${esc(cl.id)}">${fa ? 'ویرایش' : 'Edit'}</button>
+          <button type="button" class="pill-btn small" data-action="open-edit-client" data-id="${esc(cl.id)}">${tx('Edit', 'ویرایش', 'تعديل', 'Bearbeiten')}</button>
         </div>
       </div>
 
@@ -398,25 +448,25 @@
             ${clientAvatarHtml(cl, Repo, 64)}
             <div>
               <div class="h3">${esc(cl.fullName)}</div>
-              <div class="muted">${esc(cl.goal || '')} · ${cl.age}y · ${cl.heightCm} cm · ${cl.startingWeightKg} kg</div>
-              <span class="badge-pill ${cl.status === 'ACTIVE' ? 'good' : ''}" style="margin-top:4px">${esc(cl.status)}</span>
+              <div class="muted">${esc(trGoal(cl.goal, lang))} · ${tx(`${cl.age}y`, `${cl.age} سال`, `${cl.age} سنة`, `${cl.age} J.`)} · ${cl.heightCm} cm · ${cl.startingWeightKg} kg</div>
+              <span class="badge-pill ${cl.status === 'ACTIVE' ? 'good' : ''}" style="margin-top:4px">${esc(trStatus(cl.status, lang))}</span>
             </div>
           </div>
         </div>
         <div class="row-gap">
           <label class="pill-btn small" style="cursor:pointer">
-            ${cl.avatarMediaId ? (fa ? 'تغییر عکس' : 'Replace Photo') : (fa ? '+ عکس پروفایل' : '+ Profile Photo')}
+            <span>${cl.avatarMediaId ? tx('Replace Photo', 'تغییر عکس', 'تغيير الصورة', 'Foto ersetzen') : tx('+ Profile Photo', '+ عکس پروفایل', '+ صورة شخصية', '+ Profilfoto')}</span>
             <input type="file" accept="image/*" style="display:none" data-action="upload-client-avatar" data-cid="${esc(cl.id)}"/>
           </label>
-          ${cl.avatarMediaId ? `<button type="button" class="pill-btn small danger-btn" data-action="del-client-avatar" data-cid="${esc(cl.id)}">${fa ? 'حذف عکس' : 'Remove'}</button>` : ''}
+          ${cl.avatarMediaId ? `<button type="button" class="pill-btn small danger-btn" data-action="del-client-avatar" data-cid="${esc(cl.id)}">${tx('Remove', 'حذف عکس', 'إزالة', 'Entfernen')}</button>` : ''}
         </div>
       </div>
 
       <!-- Programs Assigned -->
       <div class="card col-gap">
         <div class="row-between">
-          <span class="eyebrow">${fa ? 'برنامه‌های تخصیص‌یافته' : 'ASSIGNED PROGRAMS'}</span>
-          <button type="button" class="pill-btn small peach-btn" data-action="open-assign-program" data-cid="${esc(cl.id)}">${fa ? '+ تخصیص برنامه' : '+ Assign'}</button>
+          <span class="eyebrow">${tx('ASSIGNED PROGRAMS', 'برنامه‌های تخصیص‌یافته', 'البرامج المعينة', 'ZUGEWIESENE PROGRAMME')}</span>
+          <button type="button" class="pill-btn small peach-btn" data-action="open-assign-program" data-cid="${esc(cl.id)}">${tx('+ Assign', '+ تخصیص برنامه', '+ تعيين', '+ Zuweisen')}</button>
         </div>
         ${clAssignments.length ? clAssignments.map((a) => {
           const prog = programs.find((p) => p.id === a.programId);
@@ -424,57 +474,57 @@
             <div class="row-between">
               <div>
                 <strong>${esc(prog ? prog.title : a.programId)}</strong>
-                <div class="muted">${esc(a.notes || (prog ? prog.goal : ''))}</div>
+                <div class="muted">${esc(a.notes || (prog ? trGoal(prog.goal, lang) : ''))}</div>
               </div>
-              <button type="button" class="circle-icon-btn" data-action="del-assignment" data-id="${esc(a.id)}">${A.icon('trash')}</button>
+              <button type="button" class="circle-icon-btn" data-action="del-assignment" data-id="${esc(a.id)}" aria-label="${tx('Unassign', 'لغو انتساب', 'إلغاء التعيين', 'Entfernen')}">${A.icon('trash')}</button>
             </div>
             ${prog && prog.days ? `<div class="chip-row">${prog.days.map((d) => `
               <button type="button" class="chip" data-action="start-program-day" data-pid="${esc(prog.id)}" data-did="${esc(d.id)}" data-cid="${esc(cl.id)}">▶ ${esc(d.title)}</button>
             `).join('')}</div>` : ''}
           </div>`;
-        }).join('') : `<div class="muted">${fa ? 'هنوز برنامه‌ای اختصاص داده نشده.' : 'No program assigned yet.'}</div>`}
+        }).join('') : `<div class="muted">${tx('No program assigned yet.', 'هنوز برنامه‌ای اختصاص داده نشده.', 'لم يتم تعيين برنامج بعد.', 'Noch kein Programm zugewiesen.')}</div>`}
       </div>
 
       <!-- Scheduled Sessions -->
       <div class="card col-gap">
         <div class="row-between">
-          <span class="eyebrow">${fa ? 'جلسات زمان‌بندی‌شده' : 'SCHEDULED SESSIONS'}</span>
-          <button type="button" class="pill-btn small" data-action="open-schedule-session" data-cid="${esc(cl.id)}">${fa ? '+ زمان‌بندی جلسه' : '+ Schedule'}</button>
+          <span class="eyebrow">${tx('SCHEDULED SESSIONS', 'جلسات زمان‌بندی‌شده', 'الجلسات المجدولة', 'GEPLANTE EINHEITEN')}</span>
+          <button type="button" class="pill-btn small" data-action="open-schedule-session" data-cid="${esc(cl.id)}">${tx('+ Schedule', '+ زمان‌بندی جلسه', '+ جدولة', '+ Planen')}</button>
         </div>
         ${clSched.length ? clSched.map((s) => `
           <div class="sub-box row-between">
             <div>
               <strong>${esc(s.title)}</strong>
-              <div class="muted">${new Date(s.scheduledForMs).toLocaleDateString()} · ${s.slugs.length} exercises · ${esc(s.status)}</div>
+              <div class="muted">${new Date(s.scheduledForMs).toLocaleDateString(dateLocale(lang))} · ${tx(`${s.slugs.length} exercises`, `${s.slugs.length} حرکت`, `${s.slugs.length} تمارين`, `${s.slugs.length} Übungen`)} · ${esc(trStatus(s.status, lang))}</div>
             </div>
             <div class="row-gap">
-              ${s.status === 'SCHEDULED' ? `<button type="button" class="pill-btn small peach-btn" data-action="start-scheduled" data-id="${esc(s.id)}">Start</button>` : ''}
-              <button type="button" class="circle-icon-btn" data-action="del-scheduled" data-id="${esc(s.id)}">${A.icon('trash')}</button>
+              ${s.status === 'SCHEDULED' ? `<button type="button" class="pill-btn small peach-btn" data-action="start-scheduled" data-id="${esc(s.id)}">${tx('Start', 'شروع', 'بدء', 'Start')}</button>` : ''}
+              <button type="button" class="circle-icon-btn" data-action="del-scheduled" data-id="${esc(s.id)}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
             </div>
           </div>
-        `).join('') : `<div class="muted">${fa ? 'جلسه‌ای ثبت نشده.' : 'No scheduled sessions.'}</div>`}
+        `).join('') : `<div class="muted">${tx('No scheduled sessions.', 'جلسه‌ای ثبت نشده.', 'لا توجد جلسات مجدولة.', 'Keine geplanten Einheiten.')}</div>`}
       </div>
 
       <!-- Measurements -->
       <div class="card col-gap">
         <div class="row-between">
-          <span class="eyebrow">${fa ? 'اندازه‌گیری‌های بدنی' : 'BODY MEASUREMENTS'}</span>
-          <button type="button" class="pill-btn small" data-action="open-client-measure" data-cid="${esc(cl.id)}">${fa ? '+ ثبت اندازه‌گیری' : '+ Measure'}</button>
+          <span class="eyebrow">${tx('BODY MEASUREMENTS', 'اندازه‌گیری‌های بدنی', 'قياسات الجسم', 'KÖRPERMESSUNGEN')}</span>
+          <button type="button" class="pill-btn small" data-action="open-client-measure" data-cid="${esc(cl.id)}">${tx('+ Measure', '+ ثبت اندازه‌گیری', '+ قياس', '+ Messwert')}</button>
         </div>
         ${clMetrics.length ? clMetrics.slice(0, 6).map((m) => `
           <div class="sub-box row-between">
-            <span>${new Date(m.timestampMs || Date.now()).toLocaleDateString()}</span>
+            <span>${new Date(m.timestampMs || Date.now()).toLocaleDateString(dateLocale(lang))}</span>
             <strong class="mono">${m.weightKg ? `${m.weightKg} kg` : ''}${m.bodyFatPct ? ` · ${m.bodyFatPct}% BF` : ''}${m.waistCm ? ` · ${m.waistCm} cm W` : ''}${m.chestCm ? ` · ${m.chestCm} cm Ch` : ''}${m.armCm ? ` · ${m.armCm} cm Arm` : ''}</strong>
           </div>
-        `).join('') : `<div class="muted">${fa ? 'اندازه‌گیری ثبت نشده.' : 'No client measurements recorded yet.'}</div>`}
+        `).join('') : `<div class="muted">${tx('No client measurements recorded yet.', 'اندازه‌گیری ثبت نشده.', 'لا توجد قياسات مسجلة بعد.', 'Noch keine Messwerte erfasst.')}</div>`}
       </div>
 
       <!-- Client Progress Photos -->
       <div class="card col-gap">
         <div class="row-between">
-          <span class="eyebrow">${fa ? 'تصاویر پیشرفت شاگرد' : 'PROGRESS PHOTOS'} (${clPhotos.length})</span>
+          <span class="eyebrow">${tx('PROGRESS PHOTOS', 'تصاویر پیشرفت شاگرد', 'صور التقدم', 'FORTSCHRITTSFOTOS')} (${clPhotos.length})</span>
           <label class="pill-btn small" style="cursor:pointer">
-            + Photo
+            <span>${tx('+ Photo', '+ عکس', '+ صورة', '+ Foto')}</span>
             <input type="file" accept="image/*" style="display:none" data-action="upload-client-photo" data-cid="${esc(cl.id)}"/>
           </label>
         </div>
@@ -482,33 +532,33 @@
           ${clPhotos.map((ph) => {
             const url = Repo.getMediaUrl(ph.mediaId) || ph.dataUrl;
             if (!url) return '';
-            return `<div class="photo-slot" data-action="inspect-photo-id" data-id="${esc(ph.id)}"><img src="${url}" alt="Client progress"/></div>`;
+            return `<div class="photo-slot" data-action="inspect-photo-id" data-id="${esc(ph.id)}"><img src="${url}" alt="${tx('Client progress', 'پیشرفت شاگرد', 'تقدم المتدرب', 'Fortschritt')}"/></div>`;
           }).join('')}
-          ${Array.from({ length: Math.max(1, 4 - clPhotos.length) }).map(() => `<label class="photo-slot" style="cursor:pointer">${A.icon('camera')}<span>${fa ? 'عکس' : 'Photo'}</span><input type="file" accept="image/*" style="display:none" data-action="upload-client-photo" data-cid="${esc(cl.id)}"/></label>`).join('')}
+          ${Array.from({ length: Math.max(1, 4 - clPhotos.length) }).map(() => `<label class="photo-slot" style="cursor:pointer">${A.icon('camera')}<span>${tx('Photo', 'عکس', 'صورة', 'Foto')}</span><input type="file" accept="image/*" style="display:none" data-action="upload-client-photo" data-cid="${esc(cl.id)}"/></label>`).join('')}
         </div>
       </div>
 
       <!-- Coach Notes -->
       <div class="card col-gap">
         <div class="row-between">
-          <span class="eyebrow">${fa ? 'یادداشت‌های مربی' : 'COACH NOTES'} (${clNotes.length})</span>
-          <button type="button" class="pill-btn small peach-btn" data-action="open-coach-note" data-cid="${esc(cl.id)}">${fa ? '+ یادداشت' : '+ Note'}</button>
+          <span class="eyebrow">${tx('COACH NOTES', 'یادداشت‌های مربی', 'ملاحظات المدرب', 'TRAINERNOTIZEN')} (${clNotes.length})</span>
+          <button type="button" class="pill-btn small peach-btn" data-action="open-coach-note" data-cid="${esc(cl.id)}">${tx('+ Note', '+ یادداشت', '+ ملاحظة', '+ Notiz')}</button>
         </div>
         ${clNotes.length ? clNotes.map((n) => `
           <div class="sub-box col-gap" style="${n.pinned ? 'border-color:var(--peach)' : ''}">
             <div class="row-between">
               <div class="row-gap">
-                <span class="badge-pill ${n.pinned ? 'warn' : ''}">${esc(n.category || 'Note')}</span>
+                <span class="badge-pill ${n.pinned ? 'warn' : ''}">${esc(trNoteCategory(n.category, lang))}</span>
                 <strong>${esc(n.title)}</strong>
               </div>
               <div class="row-gap">
-                <button type="button" class="pill-btn small" data-action="toggle-note-pin" data-id="${esc(n.id)}">${n.pinned ? 'Unpin' : 'Pin'}</button>
-                <button type="button" class="circle-icon-btn" data-action="del-coach-note" data-id="${esc(n.id)}">${A.icon('trash')}</button>
+                <button type="button" class="pill-btn small" data-action="toggle-note-pin" data-id="${esc(n.id)}">${n.pinned ? tx('Unpin', 'برداشتن سنجاق', 'إلغاء التثبيت', 'Lösen') : tx('Pin', 'سنجاق', 'تثبيت', 'Anheften')}</button>
+                <button type="button" class="circle-icon-btn" data-action="del-coach-note" data-id="${esc(n.id)}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
               </div>
             </div>
             <div class="muted">${esc(n.body)}</div>
           </div>
-        `).join('') : `<div class="muted">${fa ? 'یادداشتی ثبت نشده.' : 'No coaching notes yet.'}</div>`}
+        `).join('') : `<div class="muted">${tx('No coaching notes yet.', 'یادداشتی ثبت نشده.', 'لا توجد ملاحظات بعد.', 'Noch keine Notizen.')}</div>`}
       </div>
     `;
   }
@@ -516,15 +566,16 @@
   function renderCoachPrograms(ctx) {
     const A = root.VarzinArt;
     const { programs, assignments, clients, appState } = ctx;
-    const fa = appState.prefs.lang === 'FA';
+    const lang = appState.prefs.lang || 'FA';
+    const tx = (en, fa, ar, de) => tr4(lang, en, fa, ar, de);
 
     return `
       <div class="row-between">
         <div>
-          <span class="eyebrow">${fa ? 'طراحی تمرین' : 'COACH PROGRAMS'}</span>
-          <h1 class="h1">${fa ? 'برنامه‌های تمرینی' : 'Programs'} (${programs.length})</h1>
+          <span class="eyebrow">${tx('COACH PROGRAMS', 'طراحی تمرین', 'برامج المدرب', 'TRAININGSPROGRAMME')}</span>
+          <h1 class="h1">${tx('Programs', 'برنامه‌های تمرینی', 'البرامج', 'Programme')} (${programs.length})</h1>
         </div>
-        <button type="button" class="pill-btn small peach-btn" data-action="open-program-modal">${fa ? '+ برنامه جدید' : '+ New'}</button>
+        <button type="button" class="pill-btn small peach-btn" data-action="open-program-modal">${tx('+ New', '+ برنامه جدید', '+ برنامج جديد', '+ Neu')}</button>
       </div>
 
       ${programs.length ? programs.map((prog) => {
@@ -534,9 +585,9 @@
           <div class="row-between">
             <div>
               <div class="h3">${esc(prog.title)}</div>
-              <div class="muted">${esc(prog.goal || '')} · ${prog.durationWeeks || 4}w · ${(prog.days || []).length} days · ${exTotal} exercises</div>
+              <div class="muted">${esc(trGoal(prog.goal, lang))} · ${tx(`${prog.durationWeeks || 4}w · ${(prog.days || []).length} days · ${exTotal} exercises`, `${prog.durationWeeks || 4} هفته · ${(prog.days || []).length} روز · ${exTotal} حرکت`, `${prog.durationWeeks || 4} أ · ${(prog.days || []).length} أيام · ${exTotal} تمرين`, `${prog.durationWeeks || 4}W · ${(prog.days || []).length} Tage · ${exTotal} Übungen`)}</div>
             </div>
-            <button type="button" class="circle-icon-btn" data-action="del-program" data-id="${esc(prog.id)}">${A.icon('trash')}</button>
+            <button type="button" class="circle-icon-btn" data-action="del-program" data-id="${esc(prog.id)}" aria-label="${tx('Delete program', 'حذف برنامه', 'حذف البرنامج', 'Programm löschen')}">${A.icon('trash')}</button>
           </div>
           ${prog.description ? `<div class="muted">${esc(prog.description)}</div>` : ''}
           ${(prog.days || []).map((d) => `
@@ -548,11 +599,11 @@
             </div>
           `).join('')}
           <div class="row-between">
-            <span class="badge-pill good">${asgnCount} assigned</span>
-            ${clients.length ? `<button type="button" class="pill-btn small peach-btn" data-action="open-assign-program-pick" data-pid="${esc(prog.id)}">Assign to Client</button>` : ''}
+            <span class="badge-pill good">${tx(`${asgnCount} assigned`, `${asgnCount} انتساب فعال`, `${asgnCount} مُعيّن`, `${asgnCount} zugewiesen`)}</span>
+            ${clients.length ? `<button type="button" class="pill-btn small peach-btn" data-action="open-assign-program-pick" data-pid="${esc(prog.id)}">${tx('Assign to Client', 'انتساب به شاگرد', 'تعيين لمتدرب', 'Klienten zuweisen')}</button>` : ''}
           </div>
         </div>`;
-      }).join('') : `<div class="card muted">${fa ? 'برنامه‌ای وجود ندارد. دکمه + برنامه جدید را بزنید.' : 'No training programs yet. Tap "+ New" to create a multi-day split.'}</div>`}
+      }).join('') : `<div class="card muted">${tx('No training programs yet. Tap "+ New" to create a multi-day split.', 'برنامه‌ای وجود ندارد. دکمه + برنامه جدید را بزنید.', 'لا توجد برامج تدريب بعد. اضغط "+ برنامج جديد" للبدء.', 'Noch keine Programme. Tippe "+ Neu", um einen Plan zu erstellen.')}</div>`}
     `;
   }
 

@@ -27,6 +27,10 @@ import androidx.compose.ui.unit.sp
 import com.varzin.app.data.model.*
 import com.varzin.app.domain.science.AppLanguage
 import com.varzin.app.ui.components.tr4
+import com.varzin.app.ui.components.isRtlLanguage
+import com.varzin.app.ui.i18n.localizedDateLocale
+import com.varzin.app.ui.i18n.localizedGoalLabel
+import com.varzin.app.ui.i18n.localizedLabel
 import com.varzin.app.ui.components.ExerciseArtView
 import com.varzin.app.ui.components.GymCard
 import com.varzin.app.ui.components.LocalMediaImage
@@ -38,7 +42,6 @@ import com.varzin.app.ui.viewmodel.GymUiState
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import java.util.UUID
 
 @Composable
@@ -56,7 +59,9 @@ fun CoachDashboardScreen(
     onSaveProgram: (WorkoutProgram) -> Unit,
     onExportZip: () -> Unit
 ) {
-    val fa = state.prefs.appLanguage == AppLanguage.FA
+    val lang = state.prefs.appLanguage
+    val rtl = isRtlLanguage()
+    val dateLocale = localizedDateLocale(lang)
     val clipboard = LocalClipboardManager.current
     var codeCopied by remember { mutableStateOf(false) }
     val coach = state.currentCoachProfile
@@ -79,14 +84,14 @@ fun CoachDashboardScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (fa) "داشبورد مربی" else "COACH WORKSPACE",
+                        text = tr4("COACH WORKSPACE", "داشبورد مربی", "لوحة المدرب", "TRAINER-BEREICH"),
                         style = MaterialTheme.typography.labelSmall,
                         color = PeachAccent,
-                        letterSpacing = if (fa) 0.sp else 1.4.sp,
+                        letterSpacing = if (rtl) 0.sp else 1.4.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = coach?.displayName ?: state.currentAccount?.displayName ?: "Coach",
+                        text = coach?.displayName ?: state.currentAccount?.displayName ?: tr4("Coach", "مربی", "مدرب", "Trainer"),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -96,10 +101,10 @@ fun CoachDashboardScreen(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     IconButton(onClick = onOpenSettings, modifier = Modifier.testTag("coach_settings_btn")) {
-                        Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                        Icon(Icons.Rounded.Settings, contentDescription = lt("Settings"))
                     }
                     IconButton(onClick = onLogout, modifier = Modifier.testTag("coach_logout_btn")) {
-                        Icon(Icons.Rounded.Logout, contentDescription = "Logout")
+                        Icon(Icons.Rounded.Logout, contentDescription = tr4("Logout", "خروج", "تسجيل الخروج", "Abmelden"))
                     }
                 }
             }
@@ -110,19 +115,19 @@ fun CoachDashboardScreen(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 CoachStatTile(
                     value = "${activeClients.size}",
-                    label = if (fa) "شاگرد فعال" else "Active Clients",
+                    label = tr4("Active Clients", "شاگرد فعال", "متدرب نشط", "Aktive Klienten"),
                     tint = PeachAccent,
                     modifier = Modifier.weight(1f).clickable { onOpenClients() }
                 )
                 CoachStatTile(
                     value = "${state.programs.size}",
-                    label = if (fa) "برنامه تمرینی" else "Programs",
+                    label = tr4("Programs", "برنامه تمرینی", "البرامج", "Programme"),
                     tint = SageFresh,
                     modifier = Modifier.weight(1f).clickable { onOpenPrograms() }
                 )
                 CoachStatTile(
                     value = "${activeAssignments.size}",
-                    label = if (fa) "انتساب فعال" else "Assigned",
+                    label = tr4("Assigned", "انتساب فعال", "مُعيّن", "Zugewiesen"),
                     tint = WaterBlue,
                     modifier = Modifier.weight(1f)
                 )
@@ -139,7 +144,7 @@ fun CoachDashboardScreen(
                     ) {
                         Icon(Icons.Rounded.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(if (fa) "شاگرد جدید" else "Add Client")
+                        Text(tr4("Add Client", "شاگرد جدید", "إضافة متدرب", "Klient hinzufügen"))
                     }
                 }
                 item {
@@ -149,7 +154,7 @@ fun CoachDashboardScreen(
                     ) {
                         Icon(Icons.Rounded.PlaylistAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(if (fa) "برنامه جدید" else "New Program")
+                        Text(tr4("New Program", "برنامه جدید", "برنامج جديد", "Neues Programm"))
                     }
                 }
                 item {
@@ -189,7 +194,7 @@ fun CoachDashboardScreen(
                                 text = tr4("COACH INVITE CODE", "کد دعوت مربی", "رمز دعوة المدرب", "TRAINER-EINLADUNGSCODE"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = PeachAccent,
-                                letterSpacing = 1.sp,
+                                letterSpacing = if (rtl) 0.sp else 1.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
@@ -240,7 +245,7 @@ fun CoachDashboardScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.FolderZip, contentDescription = null, tint = PeachAccent)
-                            Text(if (fa) "وضعیت ذخیره محلی و بکاپ" else "Local Vault & Backup Status", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(tr4("Local Vault & Backup Status", "وضعیت ذخیره محلی و بکاپ", "حالة التخزين والنسخ الاحتياطي", "Lokaler Speicher & Backup"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
                         Text(
                             formatStorageSize(state.storageUsage.totalBytes),
@@ -248,21 +253,26 @@ fun CoachDashboardScreen(
                             color = PeachAccent
                         )
                     }
+                    val localizedStatus = when (state.appMeta.lastBackupStatus.trim()) {
+                        "Not backed up yet", "Never", "" -> tr4("Not backed up yet", "هنوز بکاپ گرفته نشده است", "لم يتم النسخ الاحتياطي بعد", "Noch kein Backup")
+                        else -> lt(state.appMeta.lastBackupStatus)
+                    }
                     val lastText = state.appMeta.lastBackupAt?.let {
-                        val fmt = SimpleDateFormat("MMM d, HH:mm", Locale.ENGLISH).format(Date(it))
-                        "${state.appMeta.lastBackupStatus} · $fmt"
-                    } ?: state.appMeta.lastBackupStatus
+                        val fmt = SimpleDateFormat("MMM d, HH:mm", dateLocale).format(Date(it))
+                        "$localizedStatus · $fmt"
+                    } ?: localizedStatus
                     Text(
                         text = lastText,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = if (fa) {
-                            "داده‌ها: ${formatStorageSize(state.storageUsage.dataBytes)} · رسانه‌ها: ${formatStorageSize(state.storageUsage.mediaBytes)} (${state.storageUsage.mediaFileCount} فایل)"
-                        } else {
-                            "JSON Data: ${formatStorageSize(state.storageUsage.dataBytes)} · Media: ${formatStorageSize(state.storageUsage.mediaBytes)} (${state.storageUsage.mediaFileCount} files)"
-                        },
+                        text = tr4(
+                            "JSON Data: ${formatStorageSize(state.storageUsage.dataBytes)} · Media: ${formatStorageSize(state.storageUsage.mediaBytes)} (${state.storageUsage.mediaFileCount} files)",
+                            "داده‌ها: ${formatStorageSize(state.storageUsage.dataBytes)} · رسانه‌ها: ${formatStorageSize(state.storageUsage.mediaBytes)} (${state.storageUsage.mediaFileCount} فایل)",
+                            "البيانات: ${formatStorageSize(state.storageUsage.dataBytes)} · الوسائط: ${formatStorageSize(state.storageUsage.mediaBytes)} (${state.storageUsage.mediaFileCount} ملف)",
+                            "Daten: ${formatStorageSize(state.storageUsage.dataBytes)} · Medien: ${formatStorageSize(state.storageUsage.mediaBytes)} (${state.storageUsage.mediaFileCount} Dateien)"
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -274,13 +284,13 @@ fun CoachDashboardScreen(
                         ) {
                             Icon(Icons.Rounded.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (fa) "بکاپ ZIP" else "Backup ZIP")
+                            Text(tr4("Backup ZIP", "بکاپ ZIP", "نسخ ZIP", "ZIP-Backup"))
                         }
                         OutlinedButton(
                             onClick = onOpenSettings,
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
                         ) {
-                            Text(if (fa) "مدیریت و بازیابی" else "Restore / Manage")
+                            Text(tr4("Restore / Manage", "مدیریت و بازیابی", "إدارة واستعادة", "Verwalten"))
                         }
                     }
                 }
@@ -291,15 +301,15 @@ fun CoachDashboardScreen(
         if (scheduledSessions.isNotEmpty()) {
             item {
                 Text(
-                    text = if (fa) "جلسات زمان‌بندی‌شده" else "Scheduled Sessions",
+                    text = tr4("Scheduled Sessions", "جلسات زمان‌بندی‌شده", "الجلسات المجدولة", "Geplante Einheiten"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
             }
             items(scheduledSessions.take(4)) { full ->
-                val clientName = state.clients.firstOrNull { it.id == full.session.clientId }?.displayName ?: "Client"
+                val clientName = state.clients.firstOrNull { it.id == full.session.clientId }?.displayName ?: tr4("Client", "شاگرد", "متدرب", "Klient")
                 val dateTxt = full.session.scheduledFor?.let {
-                    SimpleDateFormat("EEE, MMM d · HH:mm", Locale.ENGLISH).format(Date(it))
+                    SimpleDateFormat("EEE, MMM d · HH:mm", dateLocale).format(Date(it))
                 } ?: ""
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Row(
@@ -313,7 +323,7 @@ fun CoachDashboardScreen(
                         }
                         Surface(color = WaterBlue.copy(alpha = 0.18f), shape = CircleShape) {
                             Text(
-                                "${full.exercises.size} ex",
+                                tr4("${full.exercises.size} ex", "${full.exercises.size} حرکت", "${full.exercises.size} تم.", "${full.exercises.size} Üb."),
                                 color = WaterBlue,
                                 style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -327,8 +337,8 @@ fun CoachDashboardScreen(
         // Clients Preview
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(if (fa) "شاگردان" else "Recent Clients", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                TextButton(onClick = onOpenClients) { Text(if (fa) "مشاهده همه" else "See all") }
+                Text(tr4("Recent Clients", "شاگردان", "أحدث المتدربين", "Aktuelle Klienten"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                TextButton(onClick = onOpenClients) { Text(tr4("See all", "مشاهده همه", "عرض الكل", "Alle")) }
             }
         }
 
@@ -337,8 +347,8 @@ fun CoachDashboardScreen(
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.Groups, contentDescription = null, modifier = Modifier.size(36.dp), tint = PeachAccent)
-                        Text(if (fa) "هنوز شاگردی ثبت نشده است" else "No clients yet", fontWeight = FontWeight.Bold)
-                        Button(onClick = { showAddClient = true }) { Text(if (fa) "افزودن اولین شاگرد" else "Add First Client") }
+                        Text(tr4("No clients yet", "هنوز شاگردی ثبت نشده است", "لا يوجد متدربون بعد", "Noch keine Klienten"), fontWeight = FontWeight.Bold)
+                        Button(onClick = { showAddClient = true }) { Text(tr4("Add First Client", "افزودن اولین شاگرد", "إضافة أول متدرب", "Ersten Klienten anlegen")) }
                     }
                 }
             }
@@ -362,7 +372,12 @@ fun CoachDashboardScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(client.displayName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             Text(
-                                "${client.goal} · $activeProgCount active plan(s)",
+                                "${localizedGoalLabel(client.goal, lang)} · " + tr4(
+                                    "$activeProgCount active plan(s)",
+                                    "$activeProgCount برنامه فعال",
+                                    "$activeProgCount خطة نشطة",
+                                    "$activeProgCount aktive Pläne"
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -406,7 +421,8 @@ fun CoachProgramsScreen(
     onDeleteProgram: (String) -> Unit,
     onAssignProgram: (programId: String, clientId: String, notes: String) -> Unit
 ) {
-    val fa = state.prefs.appLanguage == AppLanguage.FA
+    val lang = state.prefs.appLanguage
+    val rtl = isRtlLanguage()
     val coach = state.currentCoachProfile
     var showBuilder by remember { mutableStateOf(false) }
     var assignTargetProgram by remember { mutableStateOf<WorkoutProgram?>(null) }
@@ -419,8 +435,8 @@ fun CoachProgramsScreen(
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text(if (fa) "برنامه‌های تمرینی" else "PROGRAMS", style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = if (fa) 0.sp else 1.2.sp)
-                    Text(if (fa) "طراحی و انتساب برنامه" else "Workout Programs", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(tr4("PROGRAMS", "برنامه‌های تمرینی", "البرامج", "PROGRAMME"), style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = if (rtl) 0.sp else 1.2.sp)
+                    Text(tr4("Workout Programs", "طراحی و انتساب برنامه", "برامج التدريب", "Trainingsprogramme"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 }
                 Button(
                     onClick = { showBuilder = true },
@@ -429,7 +445,7 @@ fun CoachProgramsScreen(
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(if (fa) "جدید" else "New")
+                    Text(tr4("New", "جدید", "جديد", "Neu"))
                 }
             }
         }
@@ -439,8 +455,8 @@ fun CoachProgramsScreen(
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.FitnessCenter, contentDescription = null, modifier = Modifier.size(36.dp), tint = PeachAccent)
-                        Text(if (fa) "هنوز برنامه‌ای نساخته‌اید" else "No workout programs created yet", fontWeight = FontWeight.Bold)
-                        Button(onClick = { showBuilder = true }) { Text(if (fa) "ساخت برنامه" else "Build First Program") }
+                        Text(tr4("No workout programs created yet", "هنوز برنامه‌ای نساخته‌اید", "لم يتم إنشاء برامج بعد", "Noch keine Programme erstellt"), fontWeight = FontWeight.Bold)
+                        Button(onClick = { showBuilder = true }) { Text(tr4("Build First Program", "ساخت برنامه", "إنشاء أول برنامج", "Erstes Programm erstellen")) }
                     }
                 }
             }
@@ -453,7 +469,12 @@ fun CoachProgramsScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(prog.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text(
-                                    "${prog.goal} · ${prog.weeksCount}w · ${prog.days.size} days · $assignedCount assigned",
+                                    "${localizedGoalLabel(prog.goal, lang)} · " + tr4(
+                                        "${prog.weeksCount}w · ${prog.days.size} days · $assignedCount assigned",
+                                        "${prog.weeksCount} هفته · ${prog.days.size} روز · $assignedCount منتسب",
+                                        "${prog.weeksCount} أ · ${prog.days.size} أيام · $assignedCount مُعيّن",
+                                        "${prog.weeksCount}W · ${prog.days.size} Tage · $assignedCount zugewiesen"
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = PeachAccent
                                 )
@@ -462,7 +483,7 @@ fun CoachProgramsScreen(
                                 }
                             }
                             IconButton(onClick = { onDeleteProgram(prog.id) }) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete program", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = tr4("Delete program", "حذف برنامه", "حذف البرنامج", "Programm löschen"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
 
@@ -473,7 +494,7 @@ fun CoachProgramsScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("Day ${day.dayNumber}: ${day.title}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                    Text(tr4("Day ${day.dayNumber}: ${day.title}", "روز ${day.dayNumber}: ${day.title}", "اليوم ${day.dayNumber}: ${day.title}", "Tag ${day.dayNumber}: ${day.title}"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                     day.exercises.take(4).forEach { ex ->
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             ExerciseArtView(slug = ex.exerciseSlug, animate = false, modifier = Modifier.size(28.dp))
@@ -494,7 +515,7 @@ fun CoachProgramsScreen(
                         ) {
                             Icon(Icons.Rounded.PersonAddAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (fa) "انتساب به شاگرد" else "Assign to Client")
+                            Text(tr4("Assign to Client", "انتساب به شاگرد", "تعيين لمتدرب", "Klienten zuweisen"))
                         }
                     }
                 }
@@ -519,7 +540,7 @@ fun CoachProgramsScreen(
         var notes by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { assignTargetProgram = null },
-            title = { Text("Assign ${prog.name}") },
+            title = { Text(tr4("Assign ${prog.name}", "انتساب ${prog.name}", "تعيين ${prog.name}", "${prog.name} zuweisen")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (state.clients.isEmpty()) {
@@ -532,7 +553,7 @@ fun CoachProgramsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 RadioButton(selected = selectedClientId == cli.id, onClick = { selectedClientId = cli.id })
-                                Text("${cli.displayName} (${cli.goal})")
+                                Text("${cli.displayName} (${localizedGoalLabel(cli.goal, lang)})")
                             }
                         }
                         OutlinedTextField(
@@ -551,7 +572,7 @@ fun CoachProgramsScreen(
                         onAssignProgram(prog.id, selectedClientId, notes)
                         assignTargetProgram = null
                     }
-                ) { Text(lt("Assign")) }
+                ) { Text(tr4("Assign", "انتساب", "تعيين", "Zuweisen")) }
             },
             dismissButton = {
                 TextButton(onClick = { assignTargetProgram = null }) { Text(lt("Cancel")) }
@@ -577,17 +598,22 @@ fun ProgramBuilderDialog(
     onDismiss: () -> Unit,
     onSave: (WorkoutProgram) -> Unit
 ) {
+    val lang = com.varzin.app.ui.components.LocalAppLanguage.current
+    val defaultDayTitle = tr4("Day 1 — Full Body", "روز ۱ — تمام بدن", "اليوم 1 — كامل الجسم", "Tag 1 — Ganzkörper")
     var name by remember { mutableStateOf("") }
     var desc by remember { mutableStateOf("") }
     var goal by remember { mutableStateOf("HYPERTROPHY") }
     var weeks by remember { mutableStateOf("4") }
-    var dayTitle by remember { mutableStateOf("Day 1 — Full Body") }
+    var dayTitle by remember { mutableStateOf(defaultDayTitle) }
     var query by remember { mutableStateOf("") }
     val pickedSlugs = remember { mutableStateListOf<String>() }
 
-    val filtered = remember(allExercises, query) {
+    val filtered = remember(allExercises, query, lang) {
         allExercises.filter {
-            query.isBlank() || it.name.contains(query, ignoreCase = true) || it.primaryMuscle.label.contains(query, ignoreCase = true)
+            query.isBlank() ||
+                it.name.contains(query, ignoreCase = true) ||
+                it.primaryMuscle.label.contains(query, ignoreCase = true) ||
+                it.primaryMuscle.localizedLabel(lang).contains(query, ignoreCase = true)
         }.take(25)
     }
 
@@ -603,7 +629,22 @@ fun ProgramBuilderDialog(
                     OutlinedTextField(value = weeks, onValueChange = { weeks = it.filter(Char::isDigit) }, label = { Text(lt("Weeks")) }, singleLine = true, modifier = Modifier.width(90.dp))
                 }
                 OutlinedTextField(value = dayTitle, onValueChange = { dayTitle = it }, label = { Text(lt("Day 1 Title")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Pick Exercises (${pickedSlugs.size} selected)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = {
+                        Text(
+                            tr4(
+                                "Pick Exercises (${pickedSlugs.size} selected)",
+                                "انتخاب حرکات (${pickedSlugs.size} انتخاب شده)",
+                                "اختر التمارين (${pickedSlugs.size} مختار)",
+                                "Übungen wählen (${pickedSlugs.size} ausgewählt)"
+                            )
+                        )
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 LazyColumn(modifier = Modifier.height(160.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     items(filtered, key = { it.slug }) { ex ->
                         val selected = pickedSlugs.contains(ex.slug)

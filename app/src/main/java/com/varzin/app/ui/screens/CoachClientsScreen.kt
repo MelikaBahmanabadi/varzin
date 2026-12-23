@@ -32,6 +32,11 @@ import com.varzin.app.domain.science.AppLanguage
 import com.varzin.app.ui.components.CircleBackBtn
 import com.varzin.app.ui.components.GymCard
 import com.varzin.app.ui.components.LocalMediaImage
+import com.varzin.app.ui.components.isRtlLanguage
+import com.varzin.app.ui.components.tr4
+import com.varzin.app.ui.i18n.localizedDateLocale
+import com.varzin.app.ui.i18n.localizedGoalLabel
+import com.varzin.app.ui.i18n.localizedLabel
 import com.varzin.app.ui.theme.PeachAccent
 import com.varzin.app.ui.theme.SageFresh
 import com.varzin.app.ui.theme.WaterBlue
@@ -39,7 +44,6 @@ import com.varzin.app.ui.viewmodel.GymUiState
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun CoachClientsScreen(
@@ -49,17 +53,21 @@ fun CoachClientsScreen(
     onSaveClient: (ClientRecord) -> Unit,
     onDeleteClient: (String) -> Unit
 ) {
-    val fa = state.prefs.appLanguage == AppLanguage.FA
+    val lang = state.prefs.appLanguage
+    val rtl = isRtlLanguage()
     val coach = state.currentCoachProfile
     var query by remember { mutableStateOf("") }
     var statusFilter by remember { mutableStateOf<ClientStatus?>(null) }
     var editingClient by remember { mutableStateOf<ClientRecord?>(null) }
     var showCreate by remember { mutableStateOf(false) }
 
-    val filtered = remember(state.clients, query, statusFilter) {
+    val filtered = remember(state.clients, query, statusFilter, lang) {
         state.clients.filter { cli ->
             (statusFilter == null || cli.status == statusFilter) &&
-                (query.isBlank() || cli.displayName.contains(query, ignoreCase = true) || cli.goal.contains(query, ignoreCase = true))
+                (query.isBlank() ||
+                    cli.displayName.contains(query, ignoreCase = true) ||
+                    cli.goal.contains(query, ignoreCase = true) ||
+                    localizedGoalLabel(cli.goal, lang).contains(query, ignoreCase = true))
         }
     }
 
@@ -71,8 +79,8 @@ fun CoachClientsScreen(
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text(if (fa) "مدیریت شاگردان" else "COACH ROSTER", style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = if (fa) 0.sp else 1.2.sp)
-                    Text(if (fa) "شاگردان" else "Clients", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(tr4("COACH ROSTER", "مدیریت شاگردان", "قائمة المتدربين", "TRAINER-KADER"), style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = if (rtl) 0.sp else 1.2.sp)
+                    Text(tr4("Clients", "شاگردان", "المتدربون", "Klienten"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 }
                 Button(
                     onClick = { showCreate = true },
@@ -81,7 +89,7 @@ fun CoachClientsScreen(
                 ) {
                     Icon(Icons.Rounded.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(if (fa) "افزودن" else "Add")
+                    Text(tr4("Add", "افزودن", "إضافة", "Neu"))
                 }
             }
         }
@@ -90,7 +98,7 @@ fun CoachClientsScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text(if (fa) "جستجوی نام یا هدف..." else "Search clients...") },
+                placeholder = { Text(tr4("Search clients...", "جستجوی نام یا هدف...", "ابحث عن متدرب...", "Klienten suchen...")) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 singleLine = true,
                 shape = CircleShape,
@@ -101,13 +109,17 @@ fun CoachClientsScreen(
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
-                    FilterChip(selected = statusFilter == null, onClick = { statusFilter = null }, label = { Text("All (${state.clients.size})") })
+                    FilterChip(
+                        selected = statusFilter == null,
+                        onClick = { statusFilter = null },
+                        label = { Text(tr4("All (${state.clients.size})", "همه (${state.clients.size})", "الكل (${state.clients.size})", "Alle (${state.clients.size})")) }
+                    )
                 }
                 items(ClientStatus.entries) { st ->
                     FilterChip(
                         selected = statusFilter == st,
                         onClick = { statusFilter = if (statusFilter == st) null else st },
-                        label = { Text(st.name) }
+                        label = { Text(st.localizedLabel(lang)) }
                     )
                 }
             }
@@ -130,16 +142,21 @@ fun CoachClientsScreen(
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(client.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(
-                            "${client.goal} · ${client.weightKg}kg · $asgnCount plan(s) · $notesCount notes",
+                            "${localizedGoalLabel(client.goal, lang)} · ${client.weightKg} kg · " + tr4(
+                                "$asgnCount plan(s) · $notesCount notes",
+                                "$asgnCount برنامه · $notesCount یادداشت",
+                                "$asgnCount خطة · $notesCount ملاحظات",
+                                "$asgnCount Pläne · $notesCount Notizen"
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     IconButton(onClick = { editingClient = client }) {
-                        Icon(Icons.Rounded.Edit, contentDescription = "Edit client")
+                        Icon(Icons.Rounded.Edit, contentDescription = tr4("Edit client", "ویرایش شاگرد", "تعديل المتدرب", "Klient bearbeiten"))
                     }
                     IconButton(onClick = { onDeleteClient(client.id) }) {
-                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete client")
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = tr4("Delete client", "حذف شاگرد", "حذف المتدرب", "Klient löschen"))
                     }
                 }
             }
@@ -180,6 +197,8 @@ fun CoachClientDetailScreen(
     onDeleteNote: (String) -> Unit
 ) {
     BackHandler(onBack = onBack)
+    val lang = state.prefs.appLanguage
+    val dateLocale = localizedDateLocale(lang)
     val client = state.clients.firstOrNull { it.id == clientId } ?: return
     val coachId = state.currentCoachProfile?.id ?: ""
     val clientAssignments = state.assignments.filter { it.clientId == clientId }
@@ -197,8 +216,9 @@ fun CoachClientDetailScreen(
     val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         uri?.let { onUpdateAvatar(clientId, it.toString()) }
     }
+    val checkInLabel = tr4("Client check-in", "ثبت پیشرفت شاگرد", "متابعة المتدرب", "Klienten-Check-in")
     val progressPhotoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-        uri?.let { onAddClientPhoto(it.toString(), "Client check-in", clientId) }
+        uri?.let { onAddClientPhoto(it.toString(), checkInLabel, clientId) }
     }
 
     LazyColumn(
@@ -229,8 +249,8 @@ fun CoachClientDetailScreen(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(client.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                            Text("${client.goal} · ${client.experienceLevel}", style = MaterialTheme.typography.bodySmall, color = PeachAccent)
-                            Text("${client.weightKg} kg · ${client.heightCm.toInt()} cm · ${client.status.name}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${localizedGoalLabel(client.goal, lang)} · ${localizedGoalLabel(client.experienceLevel, lang)}", style = MaterialTheme.typography.bodySmall, color = PeachAccent)
+                            Text("${client.weightKg} kg · ${client.heightCm.toInt()} cm · ${client.status.localizedLabel(lang)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -240,7 +260,7 @@ fun CoachClientDetailScreen(
                         ) {
                             Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (client.avatarMediaId == null) "Set Photo" else "Replace Photo")
+                            Text(if (client.avatarMediaId == null) tr4("Set Photo", "انتخاب عکس", "تعيين صورة", "Foto wählen") else tr4("Replace Photo", "تغییر عکس", "تغيير الصورة", "Foto ersetzen"))
                         }
                         if (client.avatarMediaId != null) {
                             OutlinedButton(
@@ -260,10 +280,10 @@ fun CoachClientDetailScreen(
             GymCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Assigned Programs (${clientAssignments.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(tr4("Assigned Programs (${clientAssignments.size})", "برنامه‌های منتسب (${clientAssignments.size})", "البرامج المعينة (${clientAssignments.size})", "Zugewiesene Programme (${clientAssignments.size})"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            TextButton(onClick = { showAssignDialog = true }) { Text(lt("+ Assign")) }
-                            TextButton(onClick = { showScheduleDialog = true }) { Text(lt("+ Schedule")) }
+                            TextButton(onClick = { showAssignDialog = true }) { Text(tr4("+ Assign", "+ انتساب", "+ تعيين", "+ Zuweisen")) }
+                            TextButton(onClick = { showScheduleDialog = true }) { Text(tr4("+ Schedule", "+ زمان‌بندی", "+ جدولة", "+ Planen")) }
                         }
                     }
                     if (clientAssignments.isEmpty()) {
@@ -278,19 +298,19 @@ fun CoachClientDetailScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(prog?.name ?: asgn.programId, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                                    Text("${asgn.status.name}${if (asgn.notes.isNotBlank()) " · ${asgn.notes}" else ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("${asgn.status.localizedLabel(lang)}${if (asgn.notes.isNotBlank()) " · ${asgn.notes}" else ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 IconButton(onClick = { onDeleteAssignment(asgn.id) }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Unassign")
+                                    Icon(Icons.Rounded.Close, contentDescription = tr4("Unassign", "لغو انتساب", "إلغاء التعيين", "Entfernen"))
                                 }
                             }
                         }
                     }
                     if (clientSessions.isNotEmpty()) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Text("Sessions (${clientSessions.size})", style = MaterialTheme.typography.labelLarge, color = WaterBlue)
+                        Text(tr4("Sessions (${clientSessions.size})", "جلسات (${clientSessions.size})", "الجلسات (${clientSessions.size})", "Einheiten (${clientSessions.size})"), style = MaterialTheme.typography.labelLarge, color = WaterBlue)
                         clientSessions.take(4).forEach { s ->
-                            Text("• ${s.session.title} (${s.session.status.name})", style = MaterialTheme.typography.bodySmall)
+                            Text("• ${s.session.title} (${s.session.status.localizedLabel(lang)})", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -304,14 +324,19 @@ fun CoachClientDetailScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(lt("Measurements & Progress"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Row {
-                            TextButton(onClick = { showMeasureDialog = true }) { Text(lt("+ Metric")) }
-                            TextButton(onClick = { progressPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(lt("+ Photo")) }
+                            TextButton(onClick = { showMeasureDialog = true }) { Text(tr4("+ Metric", "+ اندازه‌گیری", "+ قياس", "+ Messwert")) }
+                            TextButton(onClick = { progressPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(tr4("+ Photo", "+ عکس", "+ صورة", "+ Foto")) }
                         }
                     }
                     clientMetrics.take(5).forEach { m ->
-                        val date = SimpleDateFormat("MMM d", Locale.ENGLISH).format(Date(m.timestamp))
+                        val date = SimpleDateFormat("MMM d", dateLocale).format(Date(m.timestamp))
                         Text(
-                            "$date · Weight: ${m.weightKg ?: "-"}kg · BF: ${m.bodyFatPct ?: "-"}% · Waist: ${m.waistCm ?: "-"}cm",
+                            tr4(
+                                "$date · Weight: ${m.weightKg ?: "-"}kg · BF: ${m.bodyFatPct ?: "-"}% · Waist: ${m.waistCm ?: "-"}cm",
+                                "$date · وزن: ${m.weightKg ?: "-"} kg · چربی: ${m.bodyFatPct ?: "-"}% · کمر: ${m.waistCm ?: "-"} cm",
+                                "$date · الوزن: ${m.weightKg ?: "-"} kg · الدهون: ${m.bodyFatPct ?: "-"}% · الخصر: ${m.waistCm ?: "-"} cm",
+                                "$date · Gewicht: ${m.weightKg ?: "-"} kg · KFA: ${m.bodyFatPct ?: "-"}% · Taille: ${m.waistCm ?: "-"} cm"
+                            ),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -329,7 +354,7 @@ fun CoachClientDetailScreen(
                                         onClick = { onDeletePhoto(ph.id) },
                                         modifier = Modifier.align(Alignment.TopEnd)
                                     ) {
-                                        Icon(Icons.Rounded.Close, contentDescription = "Delete photo", tint = Color.White)
+                                        Icon(Icons.Rounded.Close, contentDescription = tr4("Delete photo", "حذف عکس", "حذف الصورة", "Foto löschen"), tint = Color.White)
                                     }
                                 }
                             }
@@ -344,8 +369,8 @@ fun CoachClientDetailScreen(
             GymCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Coach Notes (${clientNotes.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        TextButton(onClick = { showNoteDialog = true }) { Text(lt("+ Add Note")) }
+                        Text(tr4("Coach Notes (${clientNotes.size})", "یادداشت‌های مربی (${clientNotes.size})", "ملاحظات المدرب (${clientNotes.size})", "Trainernotizen (${clientNotes.size})"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        TextButton(onClick = { showNoteDialog = true }) { Text(tr4("+ Add Note", "+ یادداشت", "+ ملاحظة", "+ Notiz")) }
                     }
                     if (clientNotes.isEmpty()) {
                         Text(lt("Record technique cues, feedback, or check-in notes offline."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -356,12 +381,12 @@ fun CoachClientDetailScreen(
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             if (n.pinned) Icon(Icons.Rounded.PushPin, contentDescription = null, tint = PeachAccent, modifier = Modifier.size(14.dp))
-                                            Text(n.title.ifBlank { "Coaching Note" }, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                            Text(n.title.ifBlank { tr4("Coaching Note", "یادداشت مربی", "ملاحظة المدرب", "Trainernotiz") }, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                         }
                                         Text(n.content, style = MaterialTheme.typography.bodySmall)
                                     }
                                     IconButton(onClick = { onDeleteNote(n.id) }) {
-                                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete note")
+                                        Icon(Icons.Rounded.DeleteOutline, contentDescription = tr4("Delete note", "حذف یادداشت", "حذف الملاحظة", "Notiz löschen"))
                                     }
                                 }
                             }
@@ -465,7 +490,8 @@ fun CoachClientDetailScreen(
     }
 
     if (showScheduleDialog) {
-        var title by remember { mutableStateOf("${client.displayName} Check-In Session") }
+        val defaultSessionTitle = tr4("${client.displayName} Check-In Session", "جلسه بررسی ${client.displayName}", "جلسة متابعة ${client.displayName}", "${client.displayName} Check-in")
+        var title by remember { mutableStateOf(defaultSessionTitle) }
         AlertDialog(
             onDismissRequest = { showScheduleDialog = false },
             title = { Text(lt("Schedule Session")) },
@@ -490,6 +516,7 @@ fun ClientEditorDialog(
     onDismiss: () -> Unit,
     onSave: (ClientRecord) -> Unit
 ) {
+    val lang = com.varzin.app.ui.components.LocalAppLanguage.current
     var name by remember { mutableStateOf(initial?.displayName ?: "") }
     var email by remember { mutableStateOf(initial?.email ?: "") }
     var goal by remember { mutableStateOf(initial?.goal ?: "RECOMPOSITION") }
@@ -499,7 +526,7 @@ fun ClientEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Add Client" else "Edit Client") },
+        title = { Text(if (initial == null) tr4("Add Client", "افزودن شاگرد", "إضافة متدرب", "Klient hinzufügen") else tr4("Edit Client", "ویرایش شاگرد", "تعديل المتدرب", "Klient bearbeiten")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(lt("Full Name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -511,7 +538,7 @@ fun ClientEditorDialog(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ClientStatus.entries.forEach { st ->
-                        FilterChip(selected = status == st, onClick = { status = st }, label = { Text(st.name) })
+                        FilterChip(selected = status == st, onClick = { status = st }, label = { Text(st.localizedLabel(lang)) })
                     }
                 }
             }

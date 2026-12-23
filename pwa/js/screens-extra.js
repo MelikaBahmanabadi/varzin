@@ -659,36 +659,37 @@
   // ===================== SMART COACH SCREEN (EXACT 4 TABS) =====================
   function renderCoachScreen(ctx) {
     const { state, coachTab, coachSnap, foodsCatalog, exercisesCatalog } = ctx;
-    const lang = state.prefs.lang || 'EN';
+    const lang = state.prefs.lang || 'FA';
+    const tx = (en, fa, ar, de) => xtr4(lang, en, fa, ar, de);
     const fa = lang === 'FA' || lang === 'AR';
     const tabs = [
-      ['plan', fa ? 'برنامه و تحلیل' : 'Plan & Why'],
-      ['assess', fa ? 'ارزیابی‌ها' : 'Assessments'],
-      ['diets', fa ? 'رژیم‌ها' : 'Diets'],
-      ['profile', fa ? 'پروفایل علمی' : 'Profile']
+      ['plan', tx('Plan & Why', 'برنامه و تحلیل', 'الخطة والسبب', 'Plan & Logik')],
+      ['assess', tx('Assessments', 'ارزیابی‌ها', 'التقييمات', 'Tests')],
+      ['diets', tx('Diets', 'رژیم‌ها', 'الأنظمة', 'Diäten')],
+      ['profile', tx('Profile', 'پروفایل علمی', 'الملف العلمي', 'Profil')]
     ];
 
     let tabBody = '';
     if (coachTab === 'plan') {
-      tabBody = renderCoachPlanTab(state, coachSnap, exercisesCatalog, fa);
+      tabBody = renderCoachPlanTab(state, coachSnap, exercisesCatalog, fa, lang);
     } else if (coachTab === 'assess') {
-      tabBody = renderCoachAssessTab(state, ctx.assessState, fa);
+      tabBody = renderCoachAssessTab(state, ctx.assessState, fa, lang);
     } else if (coachTab === 'diets') {
-      tabBody = renderCoachDietsTab(state, coachSnap, fa);
+      tabBody = renderCoachDietsTab(state, coachSnap, fa, lang);
     } else {
-      tabBody = renderCoachProfileTab(state, fa);
+      tabBody = renderCoachProfileTab(state, fa, lang);
     }
 
     return `
       <div class="row-between">
         <div class="row-gap">
-          <button type="button" class="circle-icon-btn" data-action="back" aria-label="Back">${A.icon('back')}</button>
+          <button type="button" class="circle-icon-btn" data-action="back" aria-label="${tx('Back', 'بازگشت', 'رجوع', 'Zurück')}">${A.icon('back')}</button>
           <div>
-            <h1 class="h2">${fa ? 'مربی هوشمند علمی' : 'Smart Science Coach'}</h1>
-            <div class="muted">${fa ? 'تحلیل تمرینی و تغذیه مبتنی بر شواهد' : 'Personalized training & nutrition engine'}</div>
+            <h1 class="h2">${tx('Smart Science Coach', 'مربی هوشمند علمی', 'المدرب العلمي الذكي', 'Smarter Wissenschafts-Coach')}</h1>
+            <div class="muted">${tx('Personalized training & nutrition engine', 'تحلیل تمرینی و تغذیه مبتنی بر شواهد', 'محرك التدريب والتغذية الشخصي', 'Personalisierte Trainings- & Ernährungs-Engine')}</div>
           </div>
         </div>
-        <button type="button" class="circle-icon-btn lang-icon-btn" data-action="open-lang-menu" aria-label="${fa ? 'انتخاب زبان' : 'Select language'}" title="${esc(lang)}">${A.icon('globe')}</button>
+        <button type="button" class="circle-icon-btn lang-icon-btn" data-action="open-lang-menu" aria-label="${tx('Select language', 'انتخاب زبان', 'اختر اللغة', 'Sprache wählen')}" title="${esc(lang)}">${A.icon('globe')}</button>
       </div>
       <div class="chip-row">
         ${tabs.map(([id, lbl]) => `<button type="button" class="chip ${coachTab === id ? 'active' : ''}" data-action="coach-tab" data-tab="${id}">${esc(lbl)}</button>`).join('')}
@@ -697,7 +698,8 @@
     `;
   }
 
-  function renderCoachPlanTab(state, snap, exercisesCatalog, fa) {
+  function renderCoachPlanTab(state, snap, exercisesCatalog, fa, lang) {
+    const tx = (en, faT, ar, de) => xtr4(lang || state.prefs.lang || 'FA', en, faT, ar, de);
     const { energy, macros, activeProtoEval, plan, progression, auditTrail } = snap;
     const flags = state.prefs.medicalFlags || [];
     const showClinical = flags.some((f) => ['PREGNANCY_OR_LACTATION', 'DIABETES_MEDICATION', 'HYPERTENSION_OR_CVD', 'RENAL_OR_HEPATIC_DISEASE', 'EATING_DISORDER_HISTORY', 'UNDER_18'].includes(f));
@@ -705,36 +707,36 @@
 
     return `
       ${showClinical ? `<div class="card col-gap" style="border-color:var(--coral);background:rgba(217,92,74,0.12)">
-        <strong style="color:var(--coral)">⚠ ${fa ? 'هشدار ایمنی و مشورت پزشکی' : 'Clinical Supervision Notice'}</strong>
-        <div class="muted">${fa ? 'بر اساس سوابق ثبت‌شده، پیش از تغییرات تغذیه یا تمرین پرفشار با پزشک مشورت کنید.' : 'Medical/clinical flags active. Caloric floor protections & diet contraindication screening applied.'}</div>
+        <strong style="color:var(--coral)">⚠ ${tx('Clinical Supervision Notice', 'هشدار ایمنی و مشورت پزشکی', 'تنبيه الإشراف الطبي', 'Medizinischer Sicherheitshinweis')}</strong>
+        <div class="muted">${tx('Medical/clinical flags active. Caloric floor protections & diet contraindication screening applied.', 'بر اساس سوابق ثبت‌شده، پیش از تغییرات تغذیه یا تمرین پرفشار با پزشک مشورت کنید.', 'تم تفعيل قيود السلامة والحد الأدنى للسعرات بناءً على السجل الطبي.', 'Medizinische Hinweise aktiv. Kalorienuntergrenzen & Kontraindikationen aktiviert.')}</div>
       </div>` : ''}
 
       <div class="card col-gap">
         <div class="row-between">
           <div>
-            <span class="eyebrow">${fa ? 'انرژی و هدف روزانه' : 'DAILY ENERGY TARGET'}</span>
+            <span class="eyebrow">${tx('DAILY ENERGY TARGET', 'انرژی و هدف روزانه', 'هدف الطاقة اليومي', 'TÄGLICHES ENERGIEZIEL')}</span>
             <div class="h1 mono">${energy.targetDailyKcal} kcal</div>
           </div>
           <span class="badge-pill ${energy.safetyFloorApplied ? 'warn' : 'good'}">${esc(energy.formulaUsed)}</span>
         </div>
-        <div class="muted">BMR ${energy.bmrKcal} kcal · TDEE ${energy.effectiveTdeeKcal} kcal · BMI ${energy.bmi} · Target ${energy.targetWeeklyChangeKg.toFixed(2)} kg/wk</div>
+        <div class="muted">BMR ${energy.bmrKcal} kcal · TDEE ${energy.effectiveTdeeKcal} kcal · BMI ${energy.bmi} · ${tx('Target', 'هدف هفتگی', 'الهدف', 'Ziel')} ${energy.targetWeeklyChangeKg.toFixed(2)} kg/wk</div>
         <div class="bento-3">
-          <div class="stat-mini"><strong>${macros.proteinG}g</strong><span>Protein</span></div>
-          <div class="stat-mini"><strong>${macros.carbsG}g</strong><span>Carbs</span></div>
-          <div class="stat-mini"><strong>${macros.totalFatG}g</strong><span>Fat</span></div>
+          <div class="stat-mini"><strong>${macros.proteinG}g</strong><span>${tx('Protein', 'پروتئین', 'البروتين', 'Protein')}</span></div>
+          <div class="stat-mini"><strong>${macros.carbsG}g</strong><span>${tx('Carbs', 'کربوهیدرات', 'الكربوهيدرات', 'Carbs')}</span></div>
+          <div class="stat-mini"><strong>${macros.totalFatG}g</strong><span>${tx('Fat', 'چربی', 'الدهون', 'Fett')}</span></div>
         </div>
-        <div class="muted">Fiber >=${macros.fiberG}g · Sat Fat <=${macros.maxSaturatedFatG}g · Water ${(macros.waterMl / 1000).toFixed(1)} L</div>
+        <div class="muted">${tx('Fiber', 'فیبر', 'الألياف', 'Ballastst.')} >=${macros.fiberG} g · ${tx('Sat Fat', 'چربی اشباع', 'دهون مشبعة', 'Ges. Fett')} <=${macros.maxSaturatedFatG} g · ${tx('Water', 'آب', 'الماء', 'Wasser')} ${(macros.waterMl / 1000).toFixed(1)} L</div>
         <div class="muted" style="line-height:1.45">${esc(fa ? energy.explanationFa : energy.explanationEn)}</div>
-        <button type="button" class="pill-btn peach-btn full" data-action="apply-coach-targets">${fa ? 'اعمال خودکار به بخش تغذیه' : 'Apply Targets to Nutrition Log'}</button>
+        <button type="button" class="pill-btn peach-btn full" data-action="apply-coach-targets">${tx('Apply Targets to Nutrition Log', 'اعمال خودکار به بخش تغذیه', 'تطبيق الأهداف في سجل التغذية', 'Ziele auf Ernährung anwenden')}</button>
       </div>
 
       <div class="card col-gap">
         <div class="row-between">
-          <span class="eyebrow">${fa ? 'دوره‌بندی تمرین' : 'TRAINING PERIODIZATION'}</span>
-          <span class="badge-pill ${plan.reassessmentRecommended ? 'warn' : 'good'}">${plan.reassessmentRecommended ? 'TEST DUE' : 'CURRENT'}</span>
+          <span class="eyebrow">${tx('TRAINING PERIODIZATION', 'دوره‌بندی تمرین', 'تخطيط التدريب الدوري', 'TRAININGS-PERIODISIERUNG')}</span>
+          <span class="badge-pill ${plan.reassessmentRecommended ? 'warn' : 'good'}">${plan.reassessmentRecommended ? tx('TEST DUE', 'نیاز به ارزیابی', 'يلزم تقييم', 'TEST FÄLLIG') : tx('CURRENT', 'به‌روز', 'محدّث', 'AKTUELL')}</span>
         </div>
-        <div class="h3">${esc(fa ? plan.periodization.fa : plan.periodization.en)} · ${plan.daysPerWeek} days/wk</div>
-        <div class="muted">${plan.weeklySets} sets/muscle/wk · ${plan.cardioMinutesPerWeek} min/wk Zone 2 cardio</div>
+        <div class="h3">${esc(fa ? plan.periodization.fa : plan.periodization.en)} · ${tx(`${plan.daysPerWeek} days/wk`, `${plan.daysPerWeek} روز در هفته`, `${plan.daysPerWeek} أيام/أسبوع`, `${plan.daysPerWeek} Tage/Woche`)}</div>
+        <div class="muted">${tx(`${plan.weeklySets} sets/muscle/wk · ${plan.cardioMinutesPerWeek} min/wk Zone 2 cardio`, `${plan.weeklySets} ست/عضله در هفته · ${plan.cardioMinutesPerWeek} دقیقه هوازی`, `${plan.weeklySets} مجموعات/عضلة/أسبوع · ${plan.cardioMinutesPerWeek} د كارديو`, `${plan.weeklySets} Sätze/Muskel/Wo · ${plan.cardioMinutesPerWeek} Min Cardio`)}</div>
         <div class="muted">${esc(fa ? plan.reassessmentReasonFa : plan.reassessmentReasonEn)}</div>
         <ul class="bullet-list">
           ${(fa ? plan.adaptationsFa : plan.adaptationsEn).map((x) => `<li>${esc(x)}</li>`).join('')}
@@ -745,19 +747,19 @@
             const dayKey = `day_${d.dayNumber}`;
             const curStatus = (state.weeklyDayStatuses && state.weeklyDayStatuses[dayKey]) || 'PLANNED';
             const statusOpts = [
-              ['PLANNED', fa ? 'برنامه‌ریزی' : 'Planned'],
-              ['COMPLETED', fa ? 'انجام شد' : 'Done'],
-              ['SKIPPED', fa ? 'رد شد' : 'Skip'],
-              ['REST', fa ? 'استراحت' : 'Rest']
+              ['PLANNED', tx('Planned', 'برنامه‌ریزی', 'مخطط', 'Geplant')],
+              ['COMPLETED', tx('Done', 'انجام شد', 'تم', 'Fertig')],
+              ['SKIPPED', tx('Skip', 'رد شد', 'تخطي', 'Skip')],
+              ['REST', tx('Rest', 'استراحت', 'راحة', 'Ruhe')]
             ];
             return `<div class="sub-box col-gap" style="gap:8px">
               <div class="row-between">
                 <div style="flex:1">
-                  <strong>Day ${d.dayNumber}: ${esc(fa ? d.focusFa : d.focusEn)}</strong>
-                  <div class="muted">${d.setsPerExercise} sets · ${d.repRange} reps · ${d.rpe} · Rest ${d.restSeconds}s</div>
+                  <strong>${tx(`Day ${d.dayNumber}`, `روز ${d.dayNumber}`, `اليوم ${d.dayNumber}`, `Tag ${d.dayNumber}`)}: ${esc(fa ? d.focusFa : d.focusEn)}</strong>
+                  <div class="muted">${tx(`${d.setsPerExercise} sets · ${d.repRange} reps · ${d.rpe} · Rest ${d.restSeconds}s`, `${d.setsPerExercise} ست · ${d.repRange} تکرار · ${d.rpe} · استراحت ${d.restSeconds}s`, `${d.setsPerExercise} مجموعات · ${d.repRange} تكرار · ${d.rpe} · راحة ${d.restSeconds}s`, `${d.setsPerExercise} Sätze · ${d.repRange} Wdh. · ${d.rpe} · Pause ${d.restSeconds}s`)}</div>
                   <div class="muted" style="font-size:11px">${esc(names)}</div>
                 </div>
-                <button type="button" class="pill-btn small peach-btn" data-action="start-coach-day" data-dayidx="${d.dayNumber - 1}">▶ Start</button>
+                <button type="button" class="pill-btn small peach-btn" data-action="start-coach-day" data-dayidx="${d.dayNumber - 1}">${tx('▶ Start', '▶ شروع', '▶ بدء', '▶ Start')}</button>
               </div>
               <div class="chip-row" style="gap:6px">
                 ${statusOpts.map(([st, lbl]) => `<button type="button" class="chip ${curStatus === st ? 'active' : ''}" style="padding:4px 10px;font-size:11px" data-action="set-weekly-day-status" data-key="${dayKey}" data-status="${st}">${esc(lbl)}</button>`).join('')}
@@ -769,7 +771,7 @@
 
       ${overload.length ? `
         <div class="card col-gap">
-          <span class="eyebrow">AUTO-PROGRESSION &amp; DELOAD (ACSM 2-FOR-2)</span>
+          <span class="eyebrow">${tx('AUTO-PROGRESSION & DELOAD (ACSM 2-FOR-2)', 'اضافه‌بار خودکار و دیلود (ACSM)', 'التدرج التلقائي والتخفيف (ACSM)', 'AUTO-PROGRESSION & DELOAD (ACSM)')}</span>
           ${overload.map((o) => `
             <div class="sub-box col-gap" style="gap:4px">
               <div class="row-between">
@@ -783,15 +785,15 @@
       ` : ''}
 
       <div class="card col-gap">
-        <span class="eyebrow">DECISION AUDIT TRAIL (${auditTrail.length} TRACEABLE RULES)</span>
+        <span class="eyebrow">${tx(`DECISION AUDIT TRAIL (${auditTrail.length} TRACEABLE RULES)`, `شفافیت علمی تصمیم‌گیری (${auditTrail.length} قاعده)`, `سجل الشفافية العلمية (${auditTrail.length} قواعد)`, `ENTSCHEIDUNGSLOG (${auditTrail.length} REGELN)`)}</span>
         ${auditTrail.map((e) => `
           <details class="audit-details">
             <summary><strong>${esc(fa ? e.titleFa : e.titleEn)}</strong></summary>
             <div class="col-gap" style="margin-top:8px;font-size:12px">
-              <div><strong>Inputs:</strong> ${esc(fa ? e.inputsUsedFa : e.inputsUsedEn)}</div>
-              <div><strong>Indicators:</strong> ${esc(fa ? e.indicatorsFa : e.indicatorsEn)}</div>
-              <div class="muted"><strong>Formula / Ref:</strong> ${esc(e.formulaAndCitation)}</div>
-              <div><strong>Adjustment Trigger:</strong> ${esc(fa ? e.triggerRuleFa : e.triggerRuleEn)}</div>
+              <div><strong>${tx('Inputs:', 'داده‌های ورودی:', 'المدخلات:', 'Eingaben:')}</strong> ${esc(fa ? e.inputsUsedFa : e.inputsUsedEn)}</div>
+              <div><strong>${tx('Indicators:', 'شاخص‌ها:', 'المؤشرات:', 'Indikatoren:')}</strong> ${esc(fa ? e.indicatorsFa : e.indicatorsEn)}</div>
+              <div class="muted"><strong>${tx('Formula / Ref:', 'فرمول و منبع:', 'الصيغة / المرجع:', 'Formel / Quelle:')}</strong> ${esc(e.formulaAndCitation)}</div>
+              <div><strong>${tx('Adjustment Trigger:', 'قاعده تغییر خودکار:', 'قاعدة التعديل:', 'Anpassungsregel:')}</strong> ${esc(fa ? e.triggerRuleFa : e.triggerRuleEn)}</div>
             </div>
           </details>
         `).join('')}
@@ -799,14 +801,21 @@
     `;
   }
 
-  function renderCoachAssessTab(state, assessState, fa) {
-    const cats = ['ALL', 'STATIC', 'ENDURANCE', 'MOBILITY', 'STRENGTH', 'CARDIO'];
+  function renderCoachAssessTab(state, assessState, fa, lang) {
+    const tx = (en, faT, ar, de) => xtr4(lang || state.prefs.lang || 'FA', en, faT, ar, de);
+    const cats = [
+      ['ALL', tx('ALL', 'همه', 'الكل', 'ALLE')],
+      ['STATIC', tx('STATIC', 'پوسچر', 'الثابت', 'STATISCH')],
+      ['ENDURANCE', tx('ENDURANCE', 'استقامت', 'التحمل', 'AUSDAUER')],
+      ['MOBILITY', tx('MOBILITY', 'موبیلیتی', 'المرونة', 'MOBILITÄT')],
+      ['STRENGTH', tx('STRENGTH', 'قدرتی', 'القوة', 'KRAFT')],
+      ['CARDIO', tx('CARDIO', 'هوازی', 'الكارديو', 'CARDIO')]
+    ];
     const selCat = assessState.cat || 'ALL';
     const tests = selCat === 'ALL' ? S.FITNESS_TESTS : S.FITNESS_TESTS.filter((t) => t.cat === selCat);
     const activeTest = S.FITNESS_TESTS.find((t) => t.type === assessState.testType) || tests[0] || S.FITNESS_TESTS[0];
     const logged = (state.assessments || []).slice().reverse();
 
-    // Latest evaluated baselines
     const latestByType = {};
     (state.assessments || []).forEach((a) => {
       latestByType[a.type] = Object.assign({}, S.evaluateFitnessTest(a.type, a.primaryVal, a.secondaryVal, state.prefs), { saved: a });
@@ -814,11 +823,11 @@
 
     return `
       <div class="chip-row">
-        ${cats.map((c) => `<button type="button" class="chip ${selCat === c ? 'active' : ''}" data-action="assess-cat" data-cat="${c}">${c}</button>`).join('')}
+        ${cats.map(([c, lbl]) => `<button type="button" class="chip ${selCat === c ? 'active' : ''}" data-action="assess-cat" data-cat="${c}">${esc(lbl)}</button>`).join('')}
       </div>
 
       <div class="card col-gap">
-        <span class="eyebrow">${fa ? 'ثبت آزمون جدید (۱۱ پروتکل)' : 'LOG ASSESSMENT (11 PROTOCOLS)'}</span>
+        <span class="eyebrow">${tx('LOG ASSESSMENT (11 PROTOCOLS)', 'ثبت آزمون جدید (۱۱ پروتکل)', 'تسجيل اختبار (11 بروتوكولاً)', 'TEST ERFASSEN (11 PROTOKOLLE)')}</span>
         <select id="assess-type-select" data-action="assess-select">
           ${tests.map((t) => `<option value="${t.type}" ${t.type === activeTest.type ? 'selected' : ''}>${esc(fa ? t.titleFa : t.titleEn)} (${esc(t.unit)})</option>`).join('')}
         </select>
@@ -826,7 +835,7 @@
         <div class="row-gap">
           <div style="flex:1">
             <label class="field-label">${esc(activeTest.unit)}</label>
-            <input id="assess-primary-input" class="input" type="number" step="0.1" value="${esc(assessState.primaryVal || '')}" placeholder="e.g. 60"/>
+            <input id="assess-primary-input" class="input" type="number" step="0.1" value="${esc(assessState.primaryVal || '')}" placeholder="60"/>
           </div>
           ${activeTest.hasSecondary ? `
             <div style="flex:1">
@@ -835,13 +844,13 @@
             </div>
           ` : ''}
         </div>
-        <input id="assess-notes-input" class="input" type="text" placeholder="${fa ? 'یادداشت اختیاری...' : 'Optional notes (conditions, fatigue)...'}"/>
-        <button type="button" class="pill-btn peach-btn full" data-action="save-assessment">${fa ? 'ثبت و بروزرسانی برنامه تمرین' : 'Save Score & Update Plan'}</button>
+        <input id="assess-notes-input" class="input" type="text" placeholder="${tx('Optional notes (conditions, fatigue)...', 'یادداشت اختیاری...', 'ملاحظات اختيارية...', 'Optionale Notizen...')}"/>
+        <button type="button" class="pill-btn peach-btn full" data-action="save-assessment">${tx('Save Score & Update Plan', 'ثبت و بروزرسانی برنامه تمرین', 'حفظ النتيجة وتحديث الخطة', 'Speichern & Plan aktualisieren')}</button>
       </div>
 
       ${Object.keys(latestByType).length ? `
         <div class="col-gap">
-          <span class="eyebrow">ACTIVE BASELINE SCORES</span>
+          <span class="eyebrow">${tx('ACTIVE BASELINE SCORES', 'امتیازهای پایه فعال', 'النتائج الأساسية النشطة', 'AKTIVE BASISWERTE')}</span>
           ${Object.values(latestByType).map((r) => {
             const def = S.FITNESS_TESTS.find((t) => t.type === r.type) || {};
             const pillCls = r.tier === 'SUPERIOR' || r.tier === 'EXCELLENT' || r.tier === 'GOOD' ? 'good' : r.tier === 'FAIR' ? 'warn' : 'bad';
@@ -852,75 +861,85 @@
               </div>
               <div class="h3 mono" style="color:var(--peach)">${esc(fa ? r.derivedLabelFa : r.derivedLabelEn)}</div>
               <div class="muted">${esc(fa ? r.implicationFa : r.implicationEn)}</div>
-              <div class="muted" style="font-size:11px">Ref: ${esc(r.citation)}</div>
+              <div class="muted" style="font-size:11px">${tx('Ref:', 'منبع:', 'المرجع:', 'Quelle:')} ${esc(r.citation)}</div>
             </div>`;
           }).join('')}
         </div>
-      ` : `<div class="card muted">${fa ? 'هنوز آزمونی ثبت نشده است.' : 'No assessments logged yet. Log a test above to personalize exercise selection and rest periods.'}</div>`}
+      ` : `<div class="card muted">${tx('No assessments logged yet. Log a test above to personalize exercise selection and rest periods.', 'هنوز آزمونی ثبت نشده است.', 'لا توجد اختبارات مسجلة بعد.', 'Noch keine Tests erfasst.')}</div>`}
 
       ${logged.length ? `
         <div class="col-gap">
-          <span class="eyebrow">HISTORY (${logged.length})</span>
-          ${logged.map((a) => `
-            <div class="card row-between">
+          <span class="eyebrow">${tx('HISTORY', 'تاریخچه', 'السجل', 'VERLAUF')} (${logged.length})</span>
+          ${logged.map((a) => {
+            const def = S.FITNESS_TESTS.find((t) => t.type === a.type);
+            const title = def ? (fa ? def.titleFa : def.titleEn) : a.type;
+            return `<div class="card row-between">
               <div>
-                <strong>${esc(a.type)}</strong>
-                <div class="muted">${a.primaryVal}${a.secondaryVal != null ? ` / HR ${a.secondaryVal}` : ''} · ${new Date(a.ts).toLocaleDateString()}</div>
+                <strong>${esc(title)}</strong>
+                <div class="muted">${a.primaryVal}${a.secondaryVal != null ? ` / HR ${a.secondaryVal}` : ''} · ${new Date(a.ts).toLocaleDateString(lang === 'FA' ? 'fa-IR' : lang === 'AR' ? 'ar' : lang === 'DE' ? 'de-DE' : 'en-US')}</div>
               </div>
-              <button type="button" class="circle-icon-btn" data-action="del-assessment" data-id="${a.id}">${A.icon('trash')}</button>
-            </div>
-          `).join('')}
+              <button type="button" class="circle-icon-btn" data-action="del-assessment" data-id="${a.id}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
+            </div>`;
+          }).join('')}
         </div>
       ` : ''}
     `;
   }
 
-  function renderCoachDietsTab(state, snap, fa) {
+  function renderCoachDietsTab(state, snap, fa, lang) {
+    const tx = (en, faT, ar, de) => xtr4(lang || state.prefs.lang || 'FA', en, faT, ar, de);
     const cycling = S.detectWeightCycling(state.bodyMetrics);
     const p = state.prefs;
+    const statusLabel = (st) => {
+      if (st === 'RECOMMENDED') return tx('RECOMMENDED', 'توصیه‌شده', 'موصى به', 'EMPFOHLEN');
+      if (st === 'ELIGIBLE_WITH_CAUTION') return tx('CAUTION', 'با احتیاط', 'بحذر', 'VORSICHT');
+      if (st === 'CONTRAINDICATED') return tx('CONTRAINDICATED', 'منع مصرف', 'غير مناسب', 'GESPERRT');
+      if (st === 'EDUCATIONAL_WARNING') return tx('WARNING', 'هشدار آموزشی', 'تحذير تعليمي', 'WARNUNG');
+      return String(st || '').replace(/_/g, ' ');
+    };
     return `
       ${cycling ? `<div class="card col-gap" style="border-color:var(--amber);background:rgba(224,177,90,0.12)">
-        <strong style="color:var(--amber)">⚠ Weight Cycling Detected</strong>
-        <div class="muted">Repeated >=2.5% weight swings observed in 90 days. Mediterranean + 2-week maintenance break prioritized.</div>
+        <strong style="color:var(--amber)">⚠ ${tx('Weight Cycling Detected', 'نوسان سریع وزن شناسایی شد', 'تم رصد تقلب سريع في الوزن', 'Gewichtsschwankungen erkannt')}</strong>
+        <div class="muted">${tx('Repeated >=2.5% weight swings observed in 90 days. Mediterranean + 2-week maintenance break prioritized.', 'نوسانات مکرر وزن در ۹۰ روز اخیر ثبت شده است. الگوی مدیترانه‌ای و ۲ هفته تثبیت پیشنهاد می‌شود.', 'لوحظت تقلبات متكررة في الوزن خلال 90 يومًا. يُوصى بالنظام المتوسطي وأسبوعين للتثبيت.', 'Wiederholte Schwankungen >=2,5% erkannt. Mediterrane Kost & 2 Wochen Erhaltung empfohlen.')}</div>
       </div>` : ''}
 
       <div class="card col-gap">
-        <span class="eyebrow" style="color:var(--peach)">${fa ? 'تنظیم دقیق پروتکل تغذیه' : 'PROTOCOL TUNING CONTROLS'}</span>
+        <span class="eyebrow" style="color:var(--peach)">${tx('PROTOCOL TUNING CONTROLS', 'تنظیم دقیق پروتکل تغذیه', 'إعدادات ضبط البروتوكول', 'PROTOKOLL-FEINEINSTELLUNG')}</span>
         <div class="bento-2">
           <div>
-            <label class="field-label">${fa ? 'شروع پنجره تغذیه IF' : 'IF Start Hour'}</label>
+            <label class="field-label">${tx('IF Start Hour', 'شروع پنجره تغذیه IF', 'بداية نافذة الصيام', 'IF Startstunde')}</label>
             <input id="pt-if-start" class="input mono" type="number" min="0" max="23" value="${p.fastingWindowStartHour != null ? p.fastingWindowStartHour : 12}"/>
           </div>
           <div>
-            <label class="field-label">${fa ? 'پایان پنجره تغذیه IF' : 'IF End Hour'}</label>
+            <label class="field-label">${tx('IF End Hour', 'پایان پنجره تغذیه IF', 'نهاية نافذة الصيام', 'IF Endstunde')}</label>
             <input id="pt-if-end" class="input mono" type="number" min="0" max="23" value="${p.fastingWindowEndHour != null ? p.fastingWindowEndHour : 20}"/>
           </div>
           <div>
-            <label class="field-label">${fa ? 'سقف کربوهیدرات کتو (g)' : 'Keto Max Carbs (g)'}</label>
+            <label class="field-label">${tx('Keto Max Carbs (g)', 'سقف کربوهیدرات کتو (g)', 'حد الكيتو (g)', 'Keto Max Carbs (g)')}</label>
             <input id="pt-keto" class="input mono" type="number" min="15" max="80" value="${p.ketoMaxCarbsG != null ? p.ketoMaxCarbsG : 35}"/>
           </div>
           <div>
-            <label class="field-label">${fa ? 'سقف کربو خالص اتکینز (g)' : 'Atkins Net Cap (g)'}</label>
+            <label class="field-label">${tx('Atkins Net Cap (g)', 'سقف کربو خالص اتکینز (g)', 'حد أتكينز (g)', 'Atkins Netto-Limit (g)')}</label>
             <input id="pt-atkins" class="input mono" type="number" min="15" max="100" value="${p.atkinsPhaseNetCarbCapG != null ? p.atkinsPhaseNetCarbCapG : 25}"/>
           </div>
           <div>
-            <label class="field-label">${fa ? 'روز پرکربوهیدرات (g)' : 'Carb Cycle High (g)'}</label>
+            <label class="field-label">${tx('Carb Cycle High (g)', 'روز پرکربوهیدرات (g)', 'يوم كارب عالي (g)', 'Carb Cycle Hoch (g)')}</label>
             <input id="pt-cc-high" class="input mono" type="number" min="120" max="550" value="${p.carbCycleHighCarbsG != null ? p.carbCycleHighCarbsG : 260}"/>
           </div>
           <div>
-            <label class="field-label">${fa ? 'روز کم‌کربوهیدرات (g)' : 'Carb Cycle Low (g)'}</label>
+            <label class="field-label">${tx('Carb Cycle Low (g)', 'روز کم‌کربوهیدرات (g)', 'يوم كارب منخفض (g)', 'Carb Cycle Niedrig (g)')}</label>
             <input id="pt-cc-low" class="input mono" type="number" min="40" max="250" value="${p.carbCycleLowCarbsG != null ? p.carbCycleLowCarbsG : 100}"/>
           </div>
         </div>
         <div>
-          <label class="field-label">${fa ? 'هدف پروتئین (گرم به ازای هر کیلوگرم وزن)' : 'Protein Target (g / kg bodyweight)'}</label>
+          <label class="field-label">${tx('Protein Target (g / kg bodyweight)', 'هدف پروتئین (g/kg وزن بدن)', 'هدف البروتين (g/kg)', 'Proteinziel (g/kg)')}</label>
           <input id="pt-prot" class="input mono" type="number" step="0.1" min="1.2" max="2.8" value="${p.proteinPerKgTarget != null ? p.proteinPerKgTarget : 1.8}"/>
         </div>
         <label class="row-gap" style="cursor:pointer">
           <input id="pt-cc-align" type="checkbox" ${p.alignCarbCycleWithTrainingDays !== false ? 'checked' : ''} style="width:18px;height:18px"/>
-          <span>${fa ? 'هم‌راستاسازی روزهای پرکربو با روزهای تمرین' : 'Align high-carb days with training days'}</span>
+          <span>${tx('Align high-carb days with training days', 'هم‌راستاسازی روزهای پرکربو با روزهای تمرین', 'مواءمة أيام الكارب العالي مع التمرين', 'Hohe Carbs an Trainingstagen')}</span>
         </label>
-        <button type="button" class="pill-btn peach-btn full" data-action="save-protocol-tuning">${fa ? 'ذخیره تنظیمات پروتکل' : 'Save Protocol Tuning'}</button>
+        <button type="button" class="pill-btn peach-btn full" data-action="save-protocol-tuning">${tx('Save Protocol Tuning', 'ذخیره تنظیمات پروتکل', 'حفظ إعدادات البروتوكول', 'Einstellungen speichern')}</button>
       </div>
 
       <div class="col-gap">
@@ -932,108 +951,109 @@
             <div class="row-between">
               <div>
                 <strong>${esc(fa ? sp.titleFa : sp.titleEn)}</strong>
-                <div class="muted">Fit Score: ${ev.fitScore}/100</div>
+                <div class="muted">${tx('Fit Score:', 'امتیاز تناسب:', 'درجة التوافق:', 'Passung:')} ${ev.fitScore}/100</div>
               </div>
-              <span class="badge-pill ${badgeCls}">${esc(ev.status.replace(/_/g, ' '))}</span>
+              <span class="badge-pill ${badgeCls}">${esc(statusLabel(ev.status))}</span>
             </div>
             <div class="muted">${esc(fa ? ev.reasonsFa[0] : ev.reasonsEn[0])}</div>
             <details>
-              <summary class="muted" style="cursor:pointer;font-weight:700">${fa ? 'جزئیات کامل، منع مصرف و توزیع ماکرو' : 'Full protocol specs, contraindications & macro preview'}</summary>
+              <summary class="muted" style="cursor:pointer;font-weight:700">${tx('Full protocol specs, contraindications & macro preview', 'جزئیات کامل، منع مصرف و توزیع ماکرو', 'التفاصيل الكاملة وموانع الاستخدام والماكرو', 'Details, Kontraindikationen & Makro-Vorschau')}</summary>
               <div class="col-gap" style="margin-top:8px;font-size:12px">
-                <div><strong>Objective:</strong> ${esc(fa ? sp.objectiveFa : sp.objectiveEn)}</div>
-                <div><strong>Population:</strong> ${esc(fa ? sp.targetPopulationFa : sp.targetPopulationEn)}</div>
-                <div><strong>Calorie rule:</strong> ${esc(fa ? sp.calorieRuleFa : sp.calorieRuleEn)}</div>
-                <div><strong>Macros:</strong> ${esc(fa ? sp.macroRuleFa : sp.macroRuleEn)}</div>
-                <div><strong>Timing:</strong> ${esc(fa ? sp.mealTimingFa : sp.mealTimingEn)}</div>
-                <div><strong>Expected outcomes:</strong> ${esc(fa ? sp.expectedOutcomesFa : sp.expectedOutcomesEn)}</div>
-                <div><strong>Monitoring:</strong> ${esc(fa ? sp.monitoringCriteriaFa : sp.monitoringCriteriaEn)}</div>
-                <div style="color:var(--coral)"><strong>Contraindications:</strong> ${(fa ? sp.contraindicationsFa : sp.contraindicationsEn).join(' · ')}</div>
-                <div class="badge-pill">Preview: P ${ev.macroPreview.proteinG}g · C ${ev.macroPreview.carbsG}g · F ${ev.macroPreview.totalFatG}g</div>
+                <div><strong>${tx('Objective:', 'هدف اصلی:', 'الهدف:', 'Ziel:')}</strong> ${esc(fa ? sp.objectiveFa : sp.objectiveEn)}</div>
+                <div><strong>${tx('Population:', 'جمعیت هدف:', 'الفئة المستهدفة:', 'Zielgruppe:')}</strong> ${esc(fa ? sp.targetPopulationFa : sp.targetPopulationEn)}</div>
+                <div><strong>${tx('Calorie rule:', 'قانون کالری:', 'قاعدة السعرات:', 'Kalorienregel:')}</strong> ${esc(fa ? sp.calorieRuleFa : sp.calorieRuleEn)}</div>
+                <div><strong>${tx('Macros:', 'درشت‌مغذی‌ها:', 'المغذيات:', 'Makros:')}</strong> ${esc(fa ? sp.macroRuleFa : sp.macroRuleEn)}</div>
+                <div><strong>${tx('Timing:', 'زمان‌بندی:', 'التوقيت:', 'Timing:')}</strong> ${esc(fa ? sp.mealTimingFa : sp.mealTimingEn)}</div>
+                <div><strong>${tx('Expected outcomes:', 'نتایج مورد انتظار:', 'النتائج المتوقعة:', 'Erwartete Ergebnisse:')}</strong> ${esc(fa ? sp.expectedOutcomesFa : sp.expectedOutcomesEn)}</div>
+                <div><strong>${tx('Monitoring:', 'معیار پایش:', 'المتابعة:', 'Überwachung:')}</strong> ${esc(fa ? sp.monitoringCriteriaFa : sp.monitoringCriteriaEn)}</div>
+                <div style="color:var(--coral)"><strong>${tx('Contraindications:', 'موارد منع مصرف:', 'موانع الاستخدام:', 'Gegenanzeigen:')}</strong> ${(fa ? sp.contraindicationsFa : sp.contraindicationsEn).join(' · ')}</div>
+                <div class="badge-pill">${tx('Preview:', 'پیش‌نمایش:', 'معاينة:', 'Vorschau:')} P ${ev.macroPreview.proteinG}g · C ${ev.macroPreview.carbsG}g · F ${ev.macroPreview.totalFatG}g</div>
               </div>
             </details>
             ${sp.selectable && ev.status !== 'CONTRAINDICATED'
-              ? `<button type="button" class="pill-btn small ${active ? 'peach-btn' : ''}" data-action="select-protocol" data-id="${sp.id}">${active ? '✓ Active Protocol' : 'Activate Protocol'}</button>`
-              : `<div class="badge-pill bad">${sp.selectable ? 'Blocked for safety flags' : 'Educational Warning — Non-Selectable'}</div>`}
+              ? `<button type="button" class="pill-btn small ${active ? 'peach-btn' : ''}" data-action="select-protocol" data-id="${sp.id}">${active ? tx('✓ Active Protocol', '✓ پروتکل فعال', '✓ البروتوكول النشط', '✓ Aktives Protokoll') : tx('Activate Protocol', 'فعال‌سازی پروتکل', 'تفعيل البروتوكول', 'Protokoll aktivieren')}</button>`
+              : `<div class="badge-pill bad">${sp.selectable ? tx('Blocked for safety flags', 'به دلیل محدودیت پزشکی مسدود شد', 'محظور لدواعي السلامة', 'Aus Sicherheitsgründen gesperrt') : tx('Educational Warning — Non-Selectable', 'هشدار آموزشی — غیرقابل انتخاب', 'تحذير تعليمي — غير قابل للاختيار', 'Warnhinweis — nicht wählbar')}</div>`}
           </div>`;
         }).join('')}
       </div>
     `;
   }
 
-  function renderCoachProfileTab(state, fa) {
+  function renderCoachProfileTab(state, fa, lang) {
+    const tx = (en, faT, ar, de) => xtr4(lang || state.prefs.lang || 'FA', en, faT, ar, de);
     const p = state.prefs;
     const rate = p.targetWeeklyChangePct != null ? Number(p.targetWeeklyChangePct) : 0;
     return `
       <div class="card col-gap">
-        <span class="eyebrow">ATHLETE BIOMETRICS &amp; SCIENCE CONTROLS</span>
+        <span class="eyebrow">${tx('ATHLETE BIOMETRICS & SCIENCE CONTROLS', 'مشخصات زیستی و تنظیمات علمی', 'القياسات الحيوية والإعدادات العلمية', 'BIOMETRIE & WISSENSCHAFT')}</span>
         <div class="bento-2">
           <div>
-            <label class="field-label">Sex</label>
+            <label class="field-label">${tx('Sex', 'جنسیت', 'الجنس', 'Geschlecht')}</label>
             <select id="cp-sex" data-action="cp-change">
-              <option value="MALE" ${p.sex === 'MALE' ? 'selected' : ''}>Male</option>
-              <option value="FEMALE" ${p.sex === 'FEMALE' ? 'selected' : ''}>Female</option>
+              <option value="MALE" ${p.sex === 'MALE' ? 'selected' : ''}>${tx('Male', 'مرد', 'ذكر', 'Männlich')}</option>
+              <option value="FEMALE" ${p.sex === 'FEMALE' ? 'selected' : ''}>${tx('Female', 'زن', 'أنثى', 'Weiblich')}</option>
             </select>
           </div>
           <div>
-            <label class="field-label">Age (yr)</label>
+            <label class="field-label">${tx('Age (yr)', 'سن (سال)', 'العمر', 'Alter (J.)')}</label>
             <input id="cp-age" class="input" type="number" value="${p.ageYears}" data-action="cp-change"/>
           </div>
           <div>
-            <label class="field-label">Weight (kg)</label>
+            <label class="field-label">${tx('Weight (kg)', 'وزن (kg)', 'الوزن (kg)', 'Gewicht (kg)')}</label>
             <input id="cp-weight" class="input" type="number" step="0.5" value="${p.weightKg}" data-action="cp-change"/>
           </div>
           <div>
-            <label class="field-label">Height (cm)</label>
+            <label class="field-label">${tx('Height (cm)', 'قد (cm)', 'الطول (cm)', 'Größe (cm)')}</label>
             <input id="cp-height" class="input" type="number" value="${p.heightCm}" data-action="cp-change"/>
           </div>
         </div>
         <div>
-          <label class="field-label">Body Fat % (optional — enables Katch/Cunningham)</label>
-          <input id="cp-bf" class="input" type="number" step="0.5" value="${p.bodyFatPct != null ? p.bodyFatPct : ''}" placeholder="Leave empty for Mifflin-St Jeor" data-action="cp-change"/>
+          <label class="field-label">${tx('Body Fat % (optional — enables Katch/Cunningham)', 'درصد چربی بدن (اختیاری)', 'نسبة الدهون % (اختياري)', 'Körperfett % (optional)')}</label>
+          <input id="cp-bf" class="input" type="number" step="0.5" value="${p.bodyFatPct != null ? p.bodyFatPct : ''}" placeholder="${tx('Leave empty for Mifflin-St Jeor', 'خالی بگذارید (میفلین-سنت جئور)', 'اتركه فارغًا (Mifflin-St Jeor)', 'Leer für Mifflin-St Jeor')}" data-action="cp-change"/>
         </div>
         <div>
-          <label class="field-label">Goal</label>
+          <label class="field-label">${tx('Goal', 'هدف', 'الهدف', 'Ziel')}</label>
           <select id="cp-goal" data-action="cp-change">
             ${Object.entries(S.GOALS).map(([k, v]) => `<option value="${k}" ${p.goal === k ? 'selected' : ''}>${esc(fa ? v.labelFa : v.labelEn)}</option>`).join('')}
           </select>
         </div>
         <div class="bento-2">
           <div>
-            <label class="field-label">Experience</label>
+            <label class="field-label">${tx('Experience', 'سابقه تمرین', 'الخبرة', 'Erfahrung')}</label>
             <select id="cp-exp" data-action="cp-change">
               ${Object.entries(S.EXPERIENCES).map(([k, v]) => `<option value="${k}" ${p.experience === k ? 'selected' : ''}>${esc(fa ? v.labelFa : v.labelEn)}</option>`).join('')}
             </select>
           </div>
           <div>
-            <label class="field-label">Activity (PAL)</label>
+            <label class="field-label">${tx('Activity (PAL)', 'سطح فعالیت (PAL)', 'مستوى النشاط (PAL)', 'Aktivität (PAL)')}</label>
             <select id="cp-pal" data-action="cp-change">
-              ${Object.entries(S.ACTIVITY_TIERS).map(([k, v]) => `<option value="${k}" ${p.activityTier === k ? 'selected' : ''}>${esc(v.labelEn)}</option>`).join('')}
+              ${Object.entries(S.ACTIVITY_TIERS).map(([k, v]) => `<option value="${k}" ${p.activityTier === k ? 'selected' : ''}>${esc(fa ? v.labelFa : v.labelEn)}</option>`).join('')}
             </select>
           </div>
         </div>
         <div>
-          <div class="row-between"><label class="field-label">Training days/week</label><strong class="mono">${p.targetDaysPerWeek || 4} d/wk</strong></div>
+          <div class="row-between"><label class="field-label">${tx('Training days/week', 'روزهای تمرین در هفته', 'أيام التدريب/أسبوع', 'Trainingstage/Woche')}</label><strong class="mono">${tx(`${p.targetDaysPerWeek || 4} d/wk`, `${p.targetDaysPerWeek || 4} روز`, `${p.targetDaysPerWeek || 4} أيام`, `${p.targetDaysPerWeek || 4} T/Wo`)}</strong></div>
           <input id="cp-days" type="range" min="2" max="6" step="1" value="${p.targetDaysPerWeek || 4}" data-action="cp-change"/>
         </div>
         <div>
-          <label class="field-label">BMR Formula Mode</label>
+          <label class="field-label">${tx('BMR Formula Mode', 'معادله متابولیسم پایه (BMR)', 'معادلة الأيض الأساسي', 'BMR-Formel')}</label>
           <select id="cp-formula" data-action="cp-change">
-            <option value="AUTO" ${p.preferredFormula === 'AUTO' ? 'selected' : ''}>Auto-select (Recommended)</option>
-            ${Object.entries(S.BMR_FORMULAS).map(([k, v]) => `<option value="${k}" ${p.preferredFormula === k ? 'selected' : ''}>${esc(v.labelEn)}</option>`).join('')}
+            <option value="AUTO" ${p.preferredFormula === 'AUTO' ? 'selected' : ''}>${tx('Auto-select (Recommended)', 'انتخاب خودکار (پیشنهادی)', 'اختيار تلقائي (موصى به)', 'Automatisch (Empfohlen)')}</option>
+            ${Object.entries(S.BMR_FORMULAS).map(([k, v]) => `<option value="${k}" ${p.preferredFormula === k ? 'selected' : ''}>${esc(fa ? v.labelFa : v.labelEn)}</option>`).join('')}
           </select>
         </div>
         <div>
           <div class="row-between">
-            <label class="field-label">Weekly weight rate (% BW/wk)</label>
-            <strong class="mono">${p.targetWeeklyChangePct == null ? 'Auto' : `${rate.toFixed(2)}%/wk`}</strong>
+            <label class="field-label">${tx('Weekly weight rate (% BW/wk)', 'نرخ تغییر وزن هفتگی (%)', 'معدل تغير الوزن الأسبوعي (%)', 'Wöchentliche Rate (% KG/Wo)')}</label>
+            <strong class="mono">${p.targetWeeklyChangePct == null ? tx('Auto', 'خودکار', 'تلقائي', 'Auto') : `${rate.toFixed(2)}%/wk`}</strong>
           </div>
           <input id="cp-rate" type="range" min="-1.0" max="0.5" step="0.05" value="${rate}" data-action="cp-rate"/>
-          <button type="button" class="pill-btn small" style="margin-top:6px" data-action="cp-rate-auto">Reset Rate to Auto</button>
+          <button type="button" class="pill-btn small" style="margin-top:6px" data-action="cp-rate-auto">${tx('Reset Rate to Auto', 'بازگشت به نرخ خودکار', 'إعادة التعيين تلقائيًا', 'Auf Auto zurücksetzen')}</button>
         </div>
       </div>
 
       <div class="card col-gap">
-        <span class="eyebrow">CLINICAL / PAR-Q+ SAFETY FLAGS</span>
+        <span class="eyebrow">${tx('CLINICAL / PAR-Q+ SAFETY FLAGS', 'غربالگری ایمنی پزشکی (PAR-Q+)', 'فحص السلامة الطبية (PAR-Q+)', 'MEDIZINISCHE SICHERHEITSCHECK (PAR-Q+)')}</span>
         ${S.MEDICAL_FLAGS.map((fl) => {
           const checked = (p.medicalFlags || []).includes(fl.id);
           return `<label class="row-gap" style="cursor:pointer">
