@@ -1,5 +1,9 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.localizedDescription
+import com.varzin.app.ui.i18n.localizedMonthInitials
+import com.varzin.app.ui.i18n.localizedProgress
+import com.varzin.app.ui.i18n.localizedTitle
 import com.varzin.app.ui.i18n.lt
 
 import android.net.Uri
@@ -65,6 +69,15 @@ fun ProfileScreen(
     onDeleteProgressPhoto: (Long) -> Unit = {},
     onLogout: () -> Unit = {}
 ) {
+    val lang = LocalAppLanguage.current
+    val isRtl = isRtlLanguage()
+    val switchAccountDesc = lt("Switch Account")
+    val settingsDesc = lt("Settings")
+    val avatarDesc = lt("Avatar")
+    val progressPhotoDesc = lt("Progress photo")
+    val addPhotoDesc = lt("Add progress photo")
+    val previewPhotoDesc = lt("Progress photo preview")
+    val deleteDesc = lt("Delete")
     var showEditProfile by remember { mutableStateOf(false) }
     var showAllMedals by remember { mutableStateOf(false) }
     var showPassDialog by remember { mutableStateOf(false) }
@@ -141,13 +154,13 @@ fun ProfileScreen(
                     ) {
                         CircleIconBtn(
                             icon = Icons.Rounded.Logout,
-                            contentDescription = "Switch Account",
+                            contentDescription = switchAccountDesc,
                             onClick = onLogout,
                             modifier = Modifier.testTag("profile_logout_button")
                         )
                         CircleIconBtn(
                             icon = Icons.Rounded.Settings,
-                            contentDescription = "Settings",
+                            contentDescription = settingsDesc,
                             onClick = onOpenSettings,
                             modifier = Modifier.testTag("settings_button")
                         )
@@ -170,7 +183,7 @@ fun ProfileScreen(
                                     .border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Rounded.Person, contentDescription = "Avatar", modifier = Modifier.size(42.dp), tint = PeachAccent)
+                                    Icon(Icons.Rounded.Person, contentDescription = avatarDesc, modifier = Modifier.size(42.dp), tint = PeachAccent)
                                 }
                             }
                             if (state.prefs.christmasMode) {
@@ -195,7 +208,7 @@ fun ProfileScreen(
                         }
 
                         SmallPillButton(
-                            text = "Edit profile",
+                            text = lt("Edit profile"),
                             icon = Icons.Rounded.Edit,
                             onClick = { showEditProfile = true }
                         )
@@ -217,10 +230,10 @@ fun ProfileScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    item { ProfileStatPill(Icons.Rounded.FitnessCenter, "${completed.size} Workouts") }
-                    item { ProfileStatPill(Icons.Rounded.Schedule, "$totalHours h") }
+                    item { ProfileStatPill(Icons.Rounded.FitnessCenter, tr4("${completed.size} Workouts", "${completed.size} تمرین", "${completed.size} تمارين", "${completed.size} Workouts")) }
+                    item { ProfileStatPill(Icons.Rounded.Schedule, "$totalHours ${lt("h")}") }
                     item { ProfileStatPill(Icons.Rounded.TrendingUp, "$totalKg kg") }
-                    item { ProfileStatPill(Icons.Rounded.WorkspacePremium, "Level $level") }
+                    item { ProfileStatPill(Icons.Rounded.WorkspacePremium, tr4("Level $level", "سطح $level", "المستوى $level", "Level $level")) }
                 }
             }
         }
@@ -238,7 +251,7 @@ fun ProfileScreen(
                                 BadgeArtwork(
                                     assetKey = badge.assetKey,
                                     unlocked = badge.isUnlocked,
-                                    contentDescription = badge.title,
+                                    contentDescription = badge.localizedTitle(lang),
                                     modifier = Modifier
                                         .size(64.dp)
                                         .clickable { selectedBadge = badge }
@@ -262,7 +275,7 @@ fun ProfileScreen(
                     }
 
                     Text(
-                        text = selectedBadge?.title ?: "First step",
+                        text = selectedBadge?.localizedTitle(lang) ?: lt("First step"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -276,7 +289,7 @@ fun ProfileScreen(
                             Text(lt("Medals"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text("${unlockedMedals.size}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        SmallPillButton(text = "See all", onClick = { showAllMedals = true })
+                        SmallPillButton(text = lt("See all"), onClick = { showAllMedals = true })
                     }
                 }
             }
@@ -290,9 +303,19 @@ fun ProfileScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("PHOTOS (${state.progressPhotos.size})", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                    Text(
+                        tr4(
+                            "PHOTOS (${state.progressPhotos.size})",
+                            "عکس‌ها (${state.progressPhotos.size})",
+                            "الصور (${state.progressPhotos.size})",
+                            "FOTOS (${state.progressPhotos.size})"
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        letterSpacing = if (isRtl) 0.sp else 1.sp
+                    )
                     SmallPillButton(
-                        text = if (state.progressPhotos.isEmpty()) "Add photo" else "+ Add",
+                        text = if (state.progressPhotos.isEmpty()) lt("Add photo") else lt("+ Add"),
                         icon = Icons.Rounded.PhotoCamera,
                         onClick = {
                             replacePhotoId = null
@@ -336,14 +359,14 @@ fun ProfileScreen(
                                 if (photo != null) {
                                     LocalMediaImage(
                                         file = photoFile,
-                                        contentDescription = "Progress photo",
+                                        contentDescription = progressPhotoDesc,
                                         modifier = Modifier.fillMaxSize(),
                                         fallbackIcon = Icons.Rounded.PhotoCamera
                                     )
                                 } else {
                                     Icon(
                                         Icons.Rounded.AddAPhoto,
-                                        contentDescription = "Add progress photo",
+                                        contentDescription = addPhotoDesc,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
                                         modifier = Modifier.size(22.dp)
                                     )
@@ -353,7 +376,7 @@ fun ProfileScreen(
                     }
                     if (state.progressPhotos.isEmpty()) {
                         GymPillButton(
-                            text = "Add a photo",
+                            text = lt("Add a photo"),
                             icon = Icons.Rounded.PhotoCamera,
                             height = 46.dp,
                             onClick = {
@@ -430,7 +453,7 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(lt("Gym pass"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        SmallPillButton(text = "See all", onClick = { showPassDialog = true })
+                        SmallPillButton(text = lt("See all"), onClick = { showPassDialog = true })
                     }
                 }
             }
@@ -461,7 +484,7 @@ fun ProfileScreen(
                         }
                     }
 
-                    val monthChars = listOf("J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D")
+                    val monthChars = localizedMonthInitials(lang)
                     val maxMonthCount = (monthlyCounts.maxOrNull() ?: 1).coerceAtLeast(1)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -536,7 +559,16 @@ fun ProfileScreen(
     if (showAllMedals) {
         AlertDialog(
             onDismissRequest = { showAllMedals = false },
-            title = { Text("Medals (${unlockedMedals.size}/${state.badges.size})") },
+            title = {
+                Text(
+                    tr4(
+                        "Medals (${unlockedMedals.size}/${state.badges.size})",
+                        "مدال‌ها (${unlockedMedals.size}/${state.badges.size})",
+                        "الميداليات (${unlockedMedals.size}/${state.badges.size})",
+                        "Medaillen (${unlockedMedals.size}/${state.badges.size})"
+                    )
+                )
+            },
             text = {
                 Box(modifier = Modifier.height(380.dp)) {
                     LazyVerticalGrid(
@@ -545,6 +577,8 @@ fun ProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(state.badges, key = { it.id }) { b ->
+                            val bTitle = b.localizedTitle(lang)
+                            val bDesc = b.localizedDescription(lang)
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 shape = RoundedCornerShape(16.dp)
@@ -554,9 +588,10 @@ fun ProfileScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    BadgeArtwork(b.assetKey, b.isUnlocked, b.title, modifier = Modifier.size(56.dp))
-                                    Text(b.title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(b.progressText, style = MaterialTheme.typography.labelSmall, color = PeachAccent)
+                                    BadgeArtwork(b.assetKey, b.isUnlocked, bTitle, modifier = Modifier.size(56.dp))
+                                    Text(bTitle, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(bDesc, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
+                                    Text(b.localizedProgress(lang), style = MaterialTheme.typography.labelSmall, color = PeachAccent)
                                 }
                             }
                         }
@@ -583,7 +618,7 @@ fun ProfileScreen(
                                     Text(p.memberCode, style = MaterialTheme.typography.labelMedium, color = PeachAccent)
                                 }
                                 IconButton(onClick = { onDeleteGymPass(p.id) }) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete")
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = deleteDesc)
                                 }
                             }
                         }
@@ -616,7 +651,7 @@ fun ProfileScreen(
                     ) {
                         LocalMediaImage(
                             file = resolveMediaAny(photo.mediaId ?: photo.uriString),
-                            contentDescription = "Progress photo preview",
+                            contentDescription = previewPhotoDesc,
                             modifier = Modifier.fillMaxSize(),
                             fallbackIcon = Icons.Rounded.Photo
                         )

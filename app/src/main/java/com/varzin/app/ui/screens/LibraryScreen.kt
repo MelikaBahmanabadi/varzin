@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.localizedExerciseSteps
+import com.varzin.app.ui.i18n.localizedLabel
 import com.varzin.app.ui.i18n.lt
 
 import android.content.Intent
@@ -56,6 +58,11 @@ fun LibraryScreen(
     onToggleFavorite: (String) -> Unit,
     onOpenDetail: (ExerciseDefinition) -> Unit
 ) {
+    val lang = LocalAppLanguage.current
+    val isRtl = isRtlLanguage()
+    val newCustomDesc = lt("New custom exercise")
+    val clearDesc = lt("Clear")
+    val favDesc = lt("Favourite")
     var query by remember(initialQuery) { mutableStateOf(initialQuery) }
     var byAreaExpanded by remember { mutableStateOf(initialMuscleFilter != null) }
     var selectedMuscle by remember(initialMuscleFilter) { mutableStateOf(initialMuscleFilter) }
@@ -64,11 +71,13 @@ fun LibraryScreen(
     var showFiltersSheet by remember { mutableStateOf(false) }
     var showCustomDialog by remember { mutableStateOf(false) }
 
-    val filtered = remember(state.exercises, query, selectedMuscle, selectedEquipment, onlyFavorites, state.favoriteSlugs) {
+    val filtered = remember(state.exercises, query, selectedMuscle, selectedEquipment, onlyFavorites, state.favoriteSlugs, lang) {
         state.exercises.filter { ex ->
             (query.isBlank() || ex.name.contains(query, ignoreCase = true) ||
                 ex.primaryMuscle.label.contains(query, ignoreCase = true) ||
-                ex.equipment.label.contains(query, ignoreCase = true)) &&
+                ex.primaryMuscle.localizedLabel(lang).contains(query, ignoreCase = true) ||
+                ex.equipment.label.contains(query, ignoreCase = true) ||
+                ex.equipment.localizedLabel(lang).contains(query, ignoreCase = true)) &&
                 (selectedMuscle == null || ex.primaryMuscle == selectedMuscle) &&
                 (selectedEquipment == null || ex.equipment == selectedEquipment) &&
                 (!onlyFavorites || state.favoriteSlugs.contains(ex.slug))
@@ -96,14 +105,19 @@ fun LibraryScreen(
                 Column {
                     Text(lt("Exercises"), style = MaterialTheme.typography.displaySmall)
                     Text(
-                        "${state.exercises.size} exercises in your library",
+                        tr4(
+                            "${state.exercises.size} exercises in your library",
+                            "${state.exercises.size} حرکت در بانک حرکات شما",
+                            "${state.exercises.size} تمرينًا في مكتبتك",
+                            "${state.exercises.size} Übungen in deiner Bibliothek"
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 CircleIconBtn(
                     icon = Icons.Rounded.Add,
-                    contentDescription = "New custom exercise",
+                    contentDescription = newCustomDesc,
                     onClick = { showCustomDialog = true },
                     modifier = Modifier.testTag("new_custom_exercise_button")
                 )
@@ -127,7 +141,7 @@ fun LibraryScreen(
                     trailingIcon = {
                         if (query.isNotEmpty()) {
                             IconButton(onClick = { query = "" }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Clear")
+                                Icon(Icons.Rounded.Close, contentDescription = clearDesc)
                             }
                         }
                     },
@@ -147,13 +161,13 @@ fun LibraryScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterPill("By area", selected = byAreaExpanded || selectedMuscle != null) {
+                    FilterPill(lt("By area"), selected = byAreaExpanded || selectedMuscle != null) {
                         byAreaExpanded = !byAreaExpanded
                     }
-                    FilterPill("Filters", selected = selectedEquipment != null) {
+                    FilterPill(lt("Filters"), selected = selectedEquipment != null) {
                         showFiltersSheet = true
                     }
-                    FilterPill("Favourites", selected = onlyFavorites) {
+                    FilterPill(lt("Favourites"), selected = onlyFavorites) {
                         onlyFavorites = !onlyFavorites
                     }
                 }
@@ -161,10 +175,10 @@ fun LibraryScreen(
                 AnimatedVisibility(visible = byAreaExpanded) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         item {
-                            FilterPill("All", selected = selectedMuscle == null) { selectedMuscle = null }
+                            FilterPill(lt("All"), selected = selectedMuscle == null) { selectedMuscle = null }
                         }
                         items(MuscleGroup.entries) { m ->
-                            FilterPill(m.label, selected = selectedMuscle == m) {
+                            FilterPill(m.localizedLabel(lang), selected = selectedMuscle == m) {
                                 selectedMuscle = if (selectedMuscle == m) null else m
                             }
                         }
@@ -198,10 +212,10 @@ fun LibraryScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = muscle.name.replace("_", " "),
+                            text = muscle.localizedLabel(lang),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            letterSpacing = 1.sp
+                            letterSpacing = if (isRtl) 0.sp else 1.sp
                         )
                         Text(
                             text = "${list.size}",
@@ -238,7 +252,7 @@ fun LibraryScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "${ex.equipment.label} · ${ex.difficulty.label}",
+                                        text = "${ex.equipment.localizedLabel(lang)} · ${ex.difficulty.localizedLabel(lang)}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -249,7 +263,7 @@ fun LibraryScreen(
                                 ) {
                                     Icon(
                                         imageVector = if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                                        contentDescription = "Favourite",
+                                        contentDescription = favDesc,
                                         tint = if (isFav) PeachAccent else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -275,10 +289,10 @@ fun LibraryScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         item {
-                            FilterPill("All", selected = selectedEquipment == null) { selectedEquipment = null }
+                            FilterPill(lt("All"), selected = selectedEquipment == null) { selectedEquipment = null }
                         }
                         items(Equipment.entries) { eq ->
-                            FilterPill(eq.label, selected = selectedEquipment == eq) {
+                            FilterPill(eq.localizedLabel(lang), selected = selectedEquipment == eq) {
                                 selectedEquipment = if (selectedEquipment == eq) null else eq
                             }
                         }
@@ -350,10 +364,21 @@ fun ExerciseDetailScreen(
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
+    val lang = LocalAppLanguage.current
+    val similarDesc = lt("Similar exercises")
+    val favDesc = lt("Favourite")
+    val attachPhotoDesc = lt("Attach exercise photo")
+    val removePhotoDesc = lt("Remove exercise photo")
+    val shareExDesc = lt("Share exercise")
+    val addDesc = lt("Add")
+    val resetDesc = lt("Reset")
+    val pauseDesc = lt("Pause")
+    val startDesc = lt("Start")
     val isFav = state.favoriteSlugs.contains(exercise.slug)
     val config = state.exerciseConfigs[exercise.slug] ?: ExerciseConfigEntity(exercise.slug, state.prefs.defaultRestSeconds, exercise.primaryMuscle == MuscleGroup.CARDIO, "")
     val customMediaFile = remember(config.mediaId) { resolveMedia(MediaFolder.EXERCISES, config.mediaId) }
     var showCustomMedia by remember(config.mediaId) { mutableStateOf(customMediaFile != null && customMediaFile.exists()) }
+    var animateArt by remember(exercise.slug) { mutableStateOf(true) }
 
     val exMediaPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         uri?.let {
@@ -407,16 +432,16 @@ fun ExerciseDetailScreen(
                 CircleBackBtn(onClick = onBack)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (state.activeSession != null) {
-                        SmallPillButton(text = "+ Session", onClick = { onAddToActiveSession(exercise) })
+                        SmallPillButton(text = lt("+ Session"), onClick = { onAddToActiveSession(exercise) })
                     }
                     CircleIconBtn(
                         icon = Icons.Rounded.ContentCopy,
-                        contentDescription = "Similar exercises",
+                        contentDescription = similarDesc,
                         onClick = { similarExpanded = !similarExpanded }
                     )
                     CircleIconBtn(
                         icon = if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                        contentDescription = "Favourite",
+                        contentDescription = favDesc,
                         tint = if (isFav) PeachAccent else MaterialTheme.colorScheme.onSurface,
                         onClick = { onToggleFavorite(exercise.slug) }
                     )
@@ -444,7 +469,7 @@ fun ExerciseDetailScreen(
                 } else {
                     ExerciseArtView(
                         slug = exercise.slug,
-                        animate = true,
+                        animate = animateArt,
                         containerColor = Color.Transparent,
                         modifier = Modifier
                             .fillMaxSize()
@@ -456,23 +481,31 @@ fun ExerciseDetailScreen(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (!(showCustomMedia && customMediaFile != null && customMediaFile.exists())) {
+                        SmallPillButton(
+                            text = if (animateArt) lt("Pause Animation") else lt("Play Animation"),
+                            icon = if (animateArt) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            onClick = { animateArt = !animateArt }
+                        )
+                    }
                     CircleIconBtn(
                         icon = Icons.Rounded.AddAPhoto,
-                        contentDescription = "Attach exercise photo",
+                        contentDescription = attachPhotoDesc,
                         onClick = {
                             exMediaPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         }
                     )
                     if (customMediaFile != null && customMediaFile.exists()) {
                         SmallPillButton(
-                            text = if (showCustomMedia) "3D Art" else "Photo",
+                            text = if (showCustomMedia) lt("3D Art") else lt("Photo"),
                             onClick = { showCustomMedia = !showCustomMedia }
                         )
                         CircleIconBtn(
                             icon = Icons.Rounded.DeleteOutline,
-                            contentDescription = "Remove exercise photo",
+                            contentDescription = removePhotoDesc,
                             onClick = {
                                 onDeleteExerciseMedia(exercise.slug)
                                 showCustomMedia = false
@@ -483,13 +516,14 @@ fun ExerciseDetailScreen(
 
                 CircleIconBtn(
                     icon = Icons.Rounded.IosShare,
-                    contentDescription = "Share exercise",
+                    contentDescription = shareExDesc,
                     onClick = {
+                        val localizedStepsText = localizedExerciseSteps(exercise.slug, exercise.primaryMuscle, exercise.steps, lang).joinToString("\n")
                         val intent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, "${exercise.name} (${exercise.primaryMuscle.label} · ${exercise.equipment.label})\n${exercise.instructions}")
+                            putExtra(Intent.EXTRA_TEXT, "${exercise.name} (${exercise.primaryMuscle.localizedLabel(lang)} · ${exercise.equipment.localizedLabel(lang)})\n$localizedStepsText")
                         }
-                        context.startActivity(Intent.createChooser(intent, "Share exercise"))
+                        context.startActivity(Intent.createChooser(intent, shareExDesc))
                     },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
@@ -506,13 +540,13 @@ fun ExerciseDetailScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(lt("PRIMARY"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
-                        Text(exercise.primaryMuscle.label, style = MaterialTheme.typography.titleMedium)
+                        Text(exercise.primaryMuscle.localizedLabel(lang), style = MaterialTheme.typography.titleMedium)
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(lt("SECONDARY"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            exercise.secondaryMuscles.joinToString(", ") { it.label }.ifBlank { "None" },
+                            exercise.secondaryMuscles.joinToString(", ") { it.localizedLabel(lang) }.ifBlank { lt("None") },
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -521,7 +555,7 @@ fun ExerciseDetailScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(lt("EQUIPMENT"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
-                        Text(exercise.equipment.label, style = MaterialTheme.typography.titleMedium)
+                        Text(exercise.equipment.localizedLabel(lang), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -543,7 +577,8 @@ fun ExerciseDetailScreen(
                                 it.exerciseSlugsCsv.split(",").contains(exercise.slug)
                             }
                             Text(
-                                if (routineMatches == 0) "Not in any routine yet" else "In $routineMatches routine(s)",
+                                if (routineMatches == 0) lt("Not in any routine yet")
+                                else tr4("In $routineMatches routine(s)", "در $routineMatches روتین موجود است", "في $routineMatches روتين", "In $routineMatches Routine(n)"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -551,7 +586,7 @@ fun ExerciseDetailScreen(
                     }
                     Surface(color = Color.White, shape = CircleShape, modifier = Modifier.size(36.dp)) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Add, contentDescription = "Add", tint = Color(0xFF0E0E0E), modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.Add, contentDescription = addDesc, tint = Color(0xFF0E0E0E), modifier = Modifier.size(20.dp))
                         }
                     }
                 }
@@ -595,7 +630,7 @@ fun ExerciseDetailScreen(
                         ) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(lt("LOG BY"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(if (config.logByTime) "Time" else "Reps & Weight", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(if (config.logByTime) lt("Time") else lt("Reps & Weight"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -620,7 +655,8 @@ fun ExerciseDetailScreen(
                 }
                 AnimatedVisibility(visible = howToExpanded) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        val steps = exercise.steps.ifEmpty { listOf(exercise.instructions) }
+                        val rawSteps = exercise.steps.ifEmpty { listOf(exercise.instructions) }
+                        val steps = localizedExerciseSteps(exercise.slug, exercise.primaryMuscle, rawSteps, lang)
                         steps.forEachIndexed { idx, step ->
                             Row(
                                 verticalAlignment = Alignment.Top,
@@ -657,7 +693,7 @@ fun ExerciseDetailScreen(
                     historyEntries.take(5).forEach { (sess, sets) ->
                         GymCard(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(formatShortDate(sess.startedAt), style = MaterialTheme.typography.labelMedium, color = PeachAccent)
+                                Text(formatLocalizedShortDate(sess.startedAt, lang), style = MaterialTheme.typography.labelMedium, color = PeachAccent)
                                 Text(
                                     sets.joinToString(" · ") { "${formatWeightNumber(it.weightKg, state.prefs.weightUnit)}×${it.reps}" },
                                     style = MaterialTheme.typography.bodyMedium
@@ -682,7 +718,7 @@ fun ExerciseDetailScreen(
                         Column {
                             Text(lt("Notes"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(
-                                config.notes.ifBlank { "No notes on this exercise yet." },
+                                config.notes.ifBlank { lt("No notes on this exercise yet.") },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -708,7 +744,7 @@ fun ExerciseDetailScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.clickable { swRunning = false; swSeconds = 0 }
                         ) {
-                            Icon(Icons.Rounded.Timer, contentDescription = "Reset", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(Icons.Rounded.Timer, contentDescription = resetDesc, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
                                 text = formatClock(swSeconds.toLong()),
                                 style = MaterialTheme.typography.headlineMedium,
@@ -723,7 +759,7 @@ fun ExerciseDetailScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     if (swRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                    contentDescription = if (swRunning) "Pause" else "Start",
+                                    contentDescription = if (swRunning) pauseDesc else startDesc,
                                     tint = Color(0xFF0E0E0E)
                                 )
                             }
@@ -759,7 +795,7 @@ fun ExerciseDetailScreen(
                                 ExerciseArtView(slug = sim.slug, animate = false, modifier = Modifier.size(46.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(sim.name, style = MaterialTheme.typography.titleMedium)
-                                    Text(sim.equipment.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(sim.equipment.localizedLabel(lang), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Icon(Icons.Rounded.ChevronRight, contentDescription = null)
                             }
@@ -786,7 +822,7 @@ fun ExerciseDetailScreen(
                                 showRoutinePicker = false
                             }
                         ) {
-                            Text(r.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(14.dp))
+                            Text(localizedRoutineName(r.name, lang), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(14.dp))
                         }
                     }
                 }
@@ -803,7 +839,10 @@ fun ExerciseDetailScreen(
             title = { Text(lt("Exercise settings")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Rest timer: ${rest}s", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        tr4("Rest timer: ${rest}s", "تایمر استراحت: $rest ثانیه", "مؤقت الراحة: $rest ثانية", "Pausentimer: ${rest}s"),
+                        style = MaterialTheme.typography.titleMedium
+                    )
                     Slider(value = rest.toFloat(), onValueChange = { rest = ((it.toInt() / 15) * 15).coerceAtLeast(30) }, valueRange = 30f..240f)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(lt("Log by Time instead of Reps"), style = MaterialTheme.typography.bodyMedium)
@@ -845,6 +884,7 @@ private fun CreateCustomExerciseDialog(
     onDismiss: () -> Unit,
     onCreate: (String, MuscleGroup, Equipment, Difficulty, String) -> Unit
 ) {
+    val lang = LocalAppLanguage.current
     var name by remember { mutableStateOf("") }
     var muscle by remember { mutableStateOf(MuscleGroup.CHEST) }
     var equipment by remember { mutableStateOf(Equipment.DUMBBELL) }
@@ -859,13 +899,13 @@ private fun CreateCustomExerciseDialog(
                 Text(lt("Primary muscle"), style = MaterialTheme.typography.labelMedium)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(MuscleGroup.entries) { m ->
-                        FilterChip(selected = muscle == m, onClick = { muscle = m }, label = { Text(m.label) })
+                        FilterChip(selected = muscle == m, onClick = { muscle = m }, label = { Text(m.localizedLabel(lang)) })
                     }
                 }
                 Text(lt("Equipment"), style = MaterialTheme.typography.labelMedium)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(Equipment.entries) { eq ->
-                        FilterChip(selected = equipment == eq, onClick = { equipment = eq }, label = { Text(eq.label) })
+                        FilterChip(selected = equipment == eq, onClick = { equipment = eq }, label = { Text(eq.localizedLabel(lang)) })
                     }
                 }
                 OutlinedTextField(value = instructions, onValueChange = { instructions = it }, label = { Text(lt("How-to notes (optional)")) }, modifier = Modifier.fillMaxWidth())

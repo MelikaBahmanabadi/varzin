@@ -1,5 +1,9 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.components.LocalAppLanguage
+import com.varzin.app.ui.components.isRtlLanguage
+import com.varzin.app.ui.components.tr4
+import com.varzin.app.ui.i18n.localizedLabel
 import com.varzin.app.ui.i18n.lt
 
 import android.net.Uri
@@ -79,6 +83,10 @@ fun SettingsScreen(
     BackHandler(onBack = onBack)
 
     val context = LocalContext.current
+    val lang = LocalAppLanguage.current
+    val isRtl = isRtlLanguage()
+    val activeDesc = lt("Active")
+    val deleteDesc = lt("Delete")
     val scope = rememberCoroutineScope()
     var search by remember { mutableStateOf("") }
     var expandedSection by remember { mutableStateOf<String?>(null) }
@@ -92,8 +100,21 @@ fun SettingsScreen(
         if (uri != null) {
             scope.launch {
                 val res = onExportZipBackup(uri)
-                res.onSuccess { m -> exportMessage = "ZIP backup exported (${m.mediaCount} media files)" }
-                    .onFailure { err -> exportMessage = "ZIP backup failed: ${err.message}" }
+                res.onSuccess { m ->
+                    exportMessage = when (lang) {
+                        AppLanguage.FA -> "بکاپ ZIP ذخیره شد (${m.mediaCount} فایل تصویر)"
+                        AppLanguage.AR -> "تم تصدير نسخة ZIP (${m.mediaCount} ملفات وسائط)"
+                        AppLanguage.DE -> "ZIP-Backup exportiert (${m.mediaCount} Mediendateien)"
+                        AppLanguage.EN -> "ZIP backup exported (${m.mediaCount} media files)"
+                    }
+                }.onFailure { err ->
+                    exportMessage = when (lang) {
+                        AppLanguage.FA -> "خطا در بکاپ ZIP: ${err.message}"
+                        AppLanguage.AR -> "فشل تصدير ZIP: ${err.message}"
+                        AppLanguage.DE -> "ZIP-Backup fehlgeschlagen: ${err.message}"
+                        AppLanguage.EN -> "ZIP backup failed: ${err.message}"
+                    }
+                }
             }
         }
     }
@@ -103,7 +124,12 @@ fun SettingsScreen(
             if (inspected.isValid) {
                 pendingZipInspection = inspected
             } else {
-                exportMessage = inspected.errorMessage ?: "Invalid backup archive"
+                exportMessage = inspected.errorMessage ?: when (lang) {
+                    AppLanguage.FA -> "فایل بکاپ نامعتبر است"
+                    AppLanguage.AR -> "ملف النسخة الاحتياطية غير صالح"
+                    AppLanguage.DE -> "Ungültiges Backup-Archiv"
+                    AppLanguage.EN -> "Invalid backup archive"
+                }
             }
         }
     }
@@ -112,7 +138,12 @@ fun SettingsScreen(
             scope.launch {
                 val data = onGenerateJsonBackup()
                 context.contentResolver.openOutputStream(uri)?.use { it.write(data.toByteArray()) }
-                exportMessage = "JSON backup saved"
+                exportMessage = when (lang) {
+                    AppLanguage.FA -> "بکاپ JSON ذخیره شد"
+                    AppLanguage.AR -> "تم حفظ نسخة JSON"
+                    AppLanguage.DE -> "JSON-Backup gespeichert"
+                    AppLanguage.EN -> "JSON backup saved"
+                }
             }
         }
     }
@@ -121,7 +152,12 @@ fun SettingsScreen(
             scope.launch {
                 val data = onGenerateCsvExport()
                 context.contentResolver.openOutputStream(uri)?.use { it.write(data.toByteArray()) }
-                exportMessage = "CSV workout log exported"
+                exportMessage = when (lang) {
+                    AppLanguage.FA -> "خروجی CSV تمرین‌ها ذخیره شد"
+                    AppLanguage.AR -> "تم تصدير سجل CSV"
+                    AppLanguage.DE -> "CSV-Trainingslog exportiert"
+                    AppLanguage.EN -> "CSV workout log exported"
+                }
             }
         }
     }
@@ -188,7 +224,17 @@ fun SettingsScreen(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("LOCAL ACCOUNT (${acc.role.name})", style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = 1.sp)
+                                Text(
+                                    tr4(
+                                        "LOCAL ACCOUNT (${acc.role.localizedLabel(lang)})",
+                                        "حساب محلی (${acc.role.localizedLabel(lang)})",
+                                        "الحساب المحلي (${acc.role.localizedLabel(lang)})",
+                                        "LOKALES KONTO (${acc.role.localizedLabel(lang)})"
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = PeachAccent,
+                                    letterSpacing = if (isRtl) 0.sp else 1.sp
+                                )
                                 Text("${acc.displayName} (@${acc.username})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             }
                             Surface(color = SageFresh.copy(alpha = 0.2f), shape = CircleShape) {
@@ -239,13 +285,13 @@ fun SettingsScreen(
             }
         }
 
-        item { Text(lt("YOUR APP"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp) }
+        item { Text(lt("YOUR APP"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = if (isRtl) 0.sp else 1.sp) }
 
-        if (matches("general", "theme", "unit", "kg", "lb", "dark", "light", "language", "persian", "english", "farsi")) {
+        if (matches("general", "theme", "unit", "kg", "lb", "dark", "light", "language", "persian", "english", "farsi", "عمومی", "زبان", "تم", "واحد")) {
             item {
                 SettingsRowCard(
                     icon = Icons.Rounded.Tune,
-                    title = "General",
+                    title = lt("General"),
                     expanded = expandedSection == "general" || search.isNotBlank(),
                     onToggle = { expandedSection = if (expandedSection == "general") null else "general" }
                 ) {
@@ -275,7 +321,7 @@ fun SettingsScreen(
                                 selected = state.prefs.themeMode == mode,
                                 onClick = { onSetTheme(mode) },
                                 shape = SegmentedButtonDefaults.itemShape(idx, ThemeMode.entries.size)
-                            ) { Text(mode.label) }
+                            ) { Text(mode.localizedLabel(lang)) }
                         }
                     }
                     Text(lt("Weight Unit"), style = MaterialTheme.typography.labelLarge)
@@ -292,17 +338,33 @@ fun SettingsScreen(
             }
         }
 
-        if (matches("training", "goal", "rest", "place", "equipment", "gym")) {
+        if (matches("training", "goal", "rest", "place", "equipment", "gym", "تمرین", "باشگاه", "استراحت", "هدف")) {
             item {
                 SettingsRowCard(
                     icon = Icons.Rounded.FitnessCenter,
-                    title = "Training",
+                    title = lt("Training"),
                     expanded = expandedSection == "training" || search.isNotBlank(),
                     onToggle = { expandedSection = if (expandedSection == "training") null else "training" }
                 ) {
-                    Text("Weekly Workout Goal: ${state.prefs.weeklyGoal} days", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        tr4(
+                            "Weekly Workout Goal: ${state.prefs.weeklyGoal} days",
+                            "هدف تمرین هفتگی: ${state.prefs.weeklyGoal} روز",
+                            "هدف التدريب الأسبوعي: ${state.prefs.weeklyGoal} أيام",
+                            "Wöchentliches Ziel: ${state.prefs.weeklyGoal} Tage"
+                        ),
+                        style = MaterialTheme.typography.labelLarge
+                    )
                     Slider(value = state.prefs.weeklyGoal.toFloat(), onValueChange = { onSetWeeklyGoal(it.toInt()) }, valueRange = 1f..7f, steps = 5)
-                    Text("Default Rest Timer: ${state.prefs.defaultRestSeconds}s", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        tr4(
+                            "Default Rest Timer: ${state.prefs.defaultRestSeconds}s",
+                            "تایمر استراحت پیش‌فرض: ${state.prefs.defaultRestSeconds} ثانیه",
+                            "مؤقت الراحة الافتراضي: ${state.prefs.defaultRestSeconds} ثانية",
+                            "Standard-Pausentimer: ${state.prefs.defaultRestSeconds}s"
+                        ),
+                        style = MaterialTheme.typography.labelLarge
+                    )
                     Slider(value = state.prefs.defaultRestSeconds.toFloat(), onValueChange = { onSetDefaultRest((it.toInt() / 15) * 15) }, valueRange = 30f..240f)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Text(lt("Places (Equipment Kits)"), style = MaterialTheme.typography.labelLarge)
@@ -313,9 +375,9 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(place.name, style = MaterialTheme.typography.bodyLarge)
-                            if (place.isActive) Icon(Icons.Rounded.CheckCircle, contentDescription = "Active", tint = PeachAccent)
+                            if (place.isActive) Icon(Icons.Rounded.CheckCircle, contentDescription = activeDesc, tint = PeachAccent)
                             else if (state.places.size > 1) IconButton(onClick = { onDeletePlace(place.id) }) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete")
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = deleteDesc)
                             }
                         }
                     }
@@ -324,11 +386,11 @@ fun SettingsScreen(
             }
         }
 
-        if (matches("reminders", "alarm", "sound", "vibration", "haptic")) {
+        if (matches("reminders", "alarm", "sound", "vibration", "haptic", "یادآور", "صدا", "لرزش")) {
             item {
                 SettingsRowCard(
                     icon = Icons.Rounded.NotificationsNone,
-                    title = "Reminders & alarm",
+                    title = lt("Reminders & alarm"),
                     expanded = expandedSection == "reminders" || search.isNotBlank(),
                     onToggle = { expandedSection = if (expandedSection == "reminders") null else "reminders" }
                 ) {
@@ -344,13 +406,13 @@ fun SettingsScreen(
             }
         }
 
-        item { Text(lt("HOME AND EXTRAS"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp) }
+        item { Text(lt("HOME AND EXTRAS"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = if (isRtl) 0.sp else 1.sp) }
 
-        if (matches("home", "nutrition", "calories", "protein")) {
+        if (matches("home", "nutrition", "calories", "protein", "خانه", "تغذیه", "کالری", "پروتئین")) {
             item {
                 SettingsRowCard(
                     icon = Icons.Rounded.Home,
-                    title = "Home",
+                    title = lt("Home"),
                     expanded = expandedSection == "home" || search.isNotBlank(),
                     onToggle = { expandedSection = if (expandedSection == "home") null else "home" }
                 ) {
@@ -359,28 +421,53 @@ fun SettingsScreen(
                         Switch(checked = state.prefs.nutritionEnabled, onCheckedChange = onSetNutritionEnabled)
                     }
                     if (state.prefs.nutritionEnabled) {
-                        Text("Calorie goal: ${state.prefs.calorieGoal} kcal", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            tr4(
+                                "Calorie goal: ${state.prefs.calorieGoal} kcal",
+                                "هدف کالری: ${state.prefs.calorieGoal} kcal",
+                                "هدف السعرات: ${state.prefs.calorieGoal} kcal",
+                                "Kalorienziel: ${state.prefs.calorieGoal} kcal"
+                            ),
+                            style = MaterialTheme.typography.labelLarge
+                        )
                         Slider(value = state.prefs.calorieGoal.toFloat(), onValueChange = { onSetCalorieGoal((it.toInt() / 50) * 50) }, valueRange = 1200f..4500f)
-                        Text("Protein goal: ${state.prefs.proteinGoalG}g", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            tr4(
+                                "Protein goal: ${state.prefs.proteinGoalG}g",
+                                "هدف پروتئین: ${state.prefs.proteinGoalG} g",
+                                "هدف البروتين: ${state.prefs.proteinGoalG} g",
+                                "Proteinziel: ${state.prefs.proteinGoalG} g"
+                            ),
+                            style = MaterialTheme.typography.labelLarge
+                        )
                         Slider(value = state.prefs.proteinGoalG.toFloat(), onValueChange = { onSetProteinGoal((it.toInt() / 5) * 5) }, valueRange = 60f..300f)
                     }
                 }
             }
         }
 
-        if (matches("beta", "recovery", "routes", "backup", "export", "csv", "json", "zip", "restore", "storage", "demo", "delete")) {
+        if (matches("beta", "recovery", "routes", "backup", "export", "csv", "json", "zip", "restore", "storage", "demo", "delete", "بکاپ", "بازیابی", "حافظه")) {
             item {
                 SettingsRowCard(
                     icon = Icons.Rounded.FolderZip,
-                    title = "ZIP Backup, Restore & Storage",
+                    title = lt("ZIP Backup, Restore & Storage"),
                     expanded = expandedSection == "beta" || search.isNotBlank(),
                     onToggle = { expandedSection = if (expandedSection == "beta") null else "beta" }
                 ) {
                     val lastBackupText = state.appMeta.lastBackupAt?.let {
                         SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).format(Date(it))
-                    } ?: "Never"
+                    } ?: lt("Never")
+                    val totalSize = formatStorageSize(state.storageUsage.totalBytes)
+                    val dataSize = formatStorageSize(state.storageUsage.dataBytes)
+                    val mediaSize = formatStorageSize(state.storageUsage.mediaBytes)
+                    val mediaCount = state.storageUsage.mediaFileCount
                     Text(
-                        "Status: ${state.appMeta.lastBackupStatus}\nLast Backup: $lastBackupText\nStorage Used: ${formatStorageSize(state.storageUsage.totalBytes)} (JSON ${formatStorageSize(state.storageUsage.dataBytes)} · Media ${formatStorageSize(state.storageUsage.mediaBytes)} across ${state.storageUsage.mediaFileCount} files)",
+                        tr4(
+                            "Status: ${state.appMeta.lastBackupStatus}\nLast Backup: $lastBackupText\nStorage Used: $totalSize (JSON $dataSize · Media $mediaSize across $mediaCount files)",
+                            "وضعیت: ${state.appMeta.lastBackupStatus}\nآخرین بکاپ: $lastBackupText\nحافظه مصرفی: $totalSize (داده‌ها $dataSize · رسانه $mediaSize در $mediaCount فایل)",
+                            "الحالة: ${state.appMeta.lastBackupStatus}\nآخر نسخة: $lastBackupText\nالمساحة المستخدمة: $totalSize (JSON $dataSize · الوسائط $mediaSize في $mediaCount ملف)",
+                            "Status: ${state.appMeta.lastBackupStatus}\nLetztes Backup: $lastBackupText\nSpeicher belegt: $totalSize (JSON $dataSize · Medien $mediaSize in $mediaCount Dateien)"
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -428,7 +515,7 @@ fun SettingsScreen(
                             FilterChip(
                                 selected = selectedEq.contains(eq),
                                 onClick = { selectedEq = if (selectedEq.contains(eq)) selectedEq - eq else selectedEq + eq },
-                                label = { Text(eq.label) }
+                                label = { Text(eq.localizedLabel(lang)) }
                             )
                         }
                     }
@@ -465,8 +552,14 @@ fun SettingsScreen(
             onDismissRequest = { pendingZipInspection = null },
             title = { Text(lt("Replace Data with Backup?")) },
             text = {
+                val dateStr = m?.createdAt?.let { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).format(Date(it)) } ?: "—"
                 Text(
-                    "Archive validated (schema v${m?.schemaVersion}, ${inspected.jsonFiles.size} JSON files, ${inspected.mediaFiles.size} media files, created ${m?.createdAt?.let { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).format(Date(it)) }}). Restoring will replace all current device data."
+                    tr4(
+                        "Archive validated (schema v${m?.schemaVersion}, ${inspected.jsonFiles.size} JSON files, ${inspected.mediaFiles.size} media files, created $dateStr). Restoring will replace all current device data.",
+                        "آرشیو تأیید شد (نسخه v${m?.schemaVersion}، ${inspected.jsonFiles.size} فایل JSON، ${inspected.mediaFiles.size} فایل رسانه، تاریخ $dateStr). بازیابی تمام داده‌های فعلی دستگاه را جایگزین می‌کند.",
+                        "تم التحقق من الأرشيف (v${m?.schemaVersion}، ${inspected.jsonFiles.size} ملفات JSON، ${inspected.mediaFiles.size} ملفات وسائط، بتاريخ $dateStr). ستستبدل الاستعادة جميع البيانات الحالية.",
+                        "Archiv geprüft (Schema v${m?.schemaVersion}, ${inspected.jsonFiles.size} JSON-Dateien, ${inspected.mediaFiles.size} Mediendateien, erstellt $dateStr). Wiederherstellen ersetzt alle aktuellen Gerätedaten."
+                    )
                 )
             },
             confirmButton = {

@@ -1,5 +1,7 @@
 package com.varzin.app.ui.screens
 
+import com.varzin.app.ui.i18n.AppStrings
+import com.varzin.app.ui.i18n.localizedLabel
 import com.varzin.app.ui.i18n.lt
 
 import android.content.Intent
@@ -56,6 +58,11 @@ fun ProgressScreen(
     onSetWeeklyGoal: (Int) -> Unit
 ) {
     val context = LocalContext.current
+    val lang = LocalAppLanguage.current
+    val isRtl = isRtlLanguage()
+    val shareTitle = lt("Share progress")
+    val repeatDesc = lt("Repeat workout")
+    val deleteDesc = lt("Delete session")
     var mapMode by remember { mutableStateOf(MuscleMapMode.WEEK) }
     var inspectedMuscle by remember { mutableStateOf<MuscleGroup?>(null) }
     var showWeightDialog by remember { mutableStateOf(false) }
@@ -180,15 +187,21 @@ fun ProgressScreen(
             ) {
                 Text(lt("Progress"), style = MaterialTheme.typography.displaySmall)
                 SmallPillButton(
-                    text = "Share",
+                    text = lt("Share"),
                     icon = Icons.Rounded.IosShare,
                     onClick = {
-                        val summaryText = "Varzin Progress: ${completed.size} workouts, $totalSets sets, ${formatVolume(totalLiftedKg, unit)} total lifted."
+                        val volStr = formatVolume(totalLiftedKg, unit)
+                        val summaryText = when (lang) {
+                            com.varzin.app.domain.science.AppLanguage.FA -> "پیشرفت ورزین: ${completed.size} تمرین، $totalSets ست، $volStr حجم کل."
+                            com.varzin.app.domain.science.AppLanguage.AR -> "تقدم ورزين: ${completed.size} تمارين، $totalSets مجموعة، $volStr إجمالي الرفع."
+                            com.varzin.app.domain.science.AppLanguage.DE -> "Varzin Fortschritt: ${completed.size} Workouts, $totalSets Sätze, $volStr Gesamtvolumen."
+                            com.varzin.app.domain.science.AppLanguage.EN -> "Varzin Progress: ${completed.size} workouts, $totalSets sets, $volStr total lifted."
+                        }
                         val sendIntent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, summaryText)
                         }
-                        context.startActivity(Intent.createChooser(sendIntent, "Share progress"))
+                        context.startActivity(Intent.createChooser(sendIntent, shareTitle))
                     }
                 )
             }
@@ -209,10 +222,10 @@ fun ProgressScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        ChecklistRow("Log your first workout", hasWorkoutDone, onStartWorkoutSheet)
-                        ChecklistRow("Write down your body weight", hasWeightDone) { showWeightDialog = true }
-                        ChecklistRow("Take your measurements", hasMeasureDone) { showMeasureDialog = true }
-                        ChecklistRow("Take your first progress photo", hasPhotoDone) {
+                        ChecklistRow(lt("Log your first workout"), hasWorkoutDone, onStartWorkoutSheet)
+                        ChecklistRow(lt("Write down your body weight"), hasWeightDone) { showWeightDialog = true }
+                        ChecklistRow(lt("Take your measurements"), hasMeasureDone) { showMeasureDialog = true }
+                        ChecklistRow(lt("Take your first progress photo"), hasPhotoDone) {
                             photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         }
                     }
@@ -231,7 +244,11 @@ fun ProgressScreen(
                                 text = if (volume30dTonnes == 0.0) "0" else String.format(Locale.ROOT, "%.1f", volume30dTonnes),
                                 style = MaterialTheme.typography.displaySmall
                             )
-                            Text(" t", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                text = tr4(" t", " تُن", " طن", " t"),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -243,7 +260,7 @@ fun ProgressScreen(
                             style = MaterialTheme.typography.displaySmall
                         )
                         Text(
-                            text = if (latestWeightKg == null) "Add yours" else "Tap to update",
+                            text = if (latestWeightKg == null) lt("Add yours") else lt("Tap to update"),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -261,7 +278,7 @@ fun ProgressScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(lt("CONSISTENCY"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                        Text(lt("CONSISTENCY"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = if (isRtl) 0.sp else 1.sp)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Box(Modifier.size(9.dp).clip(CircleShape).background(Color(0xFFB06635)))
                             Box(Modifier.size(9.dp).clip(CircleShape).background(Color(0xFFDE8E35)))
@@ -278,13 +295,13 @@ fun ProgressScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MetricBox("SESSIONS", "${completed.size}", null, Modifier.weight(1f))
-                    MetricBox("SETS", "$totalSets", null, Modifier.weight(1f))
+                    MetricBox(lt("SESSIONS"), "${completed.size}", null, Modifier.weight(1f))
+                    MetricBox(lt("SETS"), "$totalSets", null, Modifier.weight(1f))
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MetricBox("TIME", "$totalMin", "min", Modifier.weight(1f))
+                    MetricBox(lt("TIME"), "$totalMin", lt("min"), Modifier.weight(1f))
                     MetricBox(
-                        "LIFTED",
+                        lt("LIFTED"),
                         "${kgToDisplay(totalLiftedKg, unit).roundToInt()}",
                         unit.label,
                         Modifier.weight(1f)
@@ -391,9 +408,9 @@ fun ProgressScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(lt("MUSCLE MAP"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                        Text(lt("MUSCLE MAP"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = if (isRtl) 0.sp else 1.sp)
                         SmallPillButton(
-                            text = if (mapMode == MuscleMapMode.RECOVERY) "Adjust" else "Goals",
+                            text = if (mapMode == MuscleMapMode.RECOVERY) lt("Adjust") else lt("Goals"),
                             icon = if (mapMode == MuscleMapMode.RECOVERY) Icons.Rounded.Tune else Icons.Rounded.TrackChanges,
                             onClick = { showGoalDialog = true }
                         )
@@ -420,7 +437,7 @@ fun ProgressScreen(
                                         .padding(vertical = 8.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(m.label, style = MaterialTheme.typography.labelMedium, color = pillInk, maxLines = 1)
+                                    Text(m.localizedLabel(lang), style = MaterialTheme.typography.labelMedium, color = pillInk, maxLines = 1)
                                 }
                             }
                         }
@@ -441,10 +458,19 @@ fun ProgressScreen(
                                 Text("$overallRecoveryPct", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                             }
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Body $overallRecoveryPct% recovered", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text(
-                                    text = if (overallRecoveryPct >= 90) "Everything is recovered. Good day to train anything."
-                                    else "Focus on fresh muscles and let fatigued ones recover.",
+                                    tr4(
+                                        "Body $overallRecoveryPct% recovered",
+                                        "ریکاوری بدن: $overallRecoveryPct٪",
+                                        "استشفاء الجسم: $overallRecoveryPct%",
+                                        "Körper zu $overallRecoveryPct% erholt"
+                                    ),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = if (overallRecoveryPct >= 90) lt("Everything is recovered. Good day to train anything.")
+                                    else lt("Focus on fresh muscles and let fatigued ones recover."),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -464,28 +490,28 @@ fun ProgressScreen(
                     when (mapMode) {
                         MuscleMapMode.WEEK, MuscleMapMode.THIRTY_DAYS -> {
                             MuscleLegendBar(
-                                leftLabel = "Untouched",
-                                rightLabel = "Full volume",
+                                leftLabel = lt("Untouched"),
+                                rightLabel = lt("Full volume"),
                                 colors = listOf(Color(0xFF474747), Color(0xFF7B4B34), Color(0xFFB06635), Color(0xFFDE8E35), Color(0xFFF0BE59)),
-                                caption = if (completed.isEmpty()) "Log a session and your body starts lighting up here."
-                                else "Tap any muscle to see weekly volume and sets."
+                                caption = if (completed.isEmpty()) lt("Log a session and your body starts lighting up here.")
+                                else lt("Tap any muscle to see weekly volume and sets.")
                             )
                         }
                         MuscleMapMode.RECOVERY -> {
                             MuscleLegendBar(
-                                leftLabel = "Fatigued",
-                                rightLabel = "Fresh",
+                                leftLabel = lt("Fatigued"),
+                                rightLabel = lt("Fresh"),
                                 colors = listOf(Color(0xFFD95C4A), Color(0xFFDE8B4C), Color(0xFFDFB95A), Color(0xFFABA968), SageFresh),
-                                caption = "Tap a muscle to see how recovered it is. Recent sets weigh more, and harder ones (by RPE) more still."
+                                caption = lt("Tap a muscle to see how recovered it is. Recent sets weigh more, and harder ones (by RPE) more still.")
                             )
                         }
                         MuscleMapMode.UNTRAINED -> {
                             MuscleLegendBar(
-                                leftLabel = "Recent",
-                                rightLabel = "Long ago",
+                                leftLabel = lt("Recent"),
+                                rightLabel = lt("Long ago"),
                                 colors = listOf(Color(0xFF7D9468), Color(0xFFB69A58), Color(0xFFDE8E3E), Color(0xFFD45A38)),
-                                caption = if (completed.isEmpty()) "Log a session and your body starts lighting up here."
-                                else "Orange highlights show muscles waiting longest for attention."
+                                caption = if (completed.isEmpty()) lt("Log a session and your body starts lighting up here.")
+                                else lt("Orange highlights show muscles waiting longest for attention.")
                             )
                         }
                     }
@@ -503,12 +529,12 @@ fun ProgressScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(m.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(m.localizedLabel(lang), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text(
                                     text = when (mapMode) {
-                                        MuscleMapMode.RECOVERY -> "$valPct% fresh"
-                                        MuscleMapMode.UNTRAINED -> if (valPct >= 95) "Needs training" else "Recently hit"
-                                        else -> "$valPct% of volume target"
+                                        MuscleMapMode.RECOVERY -> tr4("$valPct% fresh", "$valPct٪ آماده", "$valPct% جاهزة", "$valPct% frisch")
+                                        MuscleMapMode.UNTRAINED -> if (valPct >= 95) lt("Needs training") else lt("Recently hit")
+                                        else -> tr4("$valPct% of volume target", "$valPct٪ از هدف حجم", "$valPct% من هدف الحجم", "$valPct% vom Volumenziel")
                                     },
                                     style = MaterialTheme.typography.labelLarge,
                                     color = PeachAccent
@@ -523,7 +549,7 @@ fun ProgressScreen(
         // Logged Sessions / History Section
         if (completed.isNotEmpty() || showHistoryList) {
             item {
-                Text(lt("RECENT SESSIONS"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+                Text(lt("RECENT SESSIONS"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = if (isRtl) 0.sp else 1.sp)
             }
             if (completed.isEmpty()) {
                 item {
@@ -546,18 +572,18 @@ fun ProgressScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(item.session.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(localizedRoutineName(item.session.title, lang), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text(
-                                    "${formatShortDate(item.session.startedAt)} · ${formatClock(item.session.durationSeconds)} · ${formatVolume(vol, unit)}",
+                                    "${formatLocalizedShortDate(item.session.startedAt, lang)} · ${formatClock(item.session.durationSeconds)} · ${formatVolume(vol, unit)}",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             IconButton(onClick = { onRepeatSession(item) }) {
-                                Icon(Icons.Rounded.Replay, contentDescription = "Repeat workout")
+                                Icon(Icons.Rounded.Replay, contentDescription = repeatDesc)
                             }
                             IconButton(onClick = { onDeleteSession(item.session.id) }) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete session")
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = deleteDesc)
                             }
                         }
                     }
@@ -570,9 +596,9 @@ fun ProgressScreen(
         var wt by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showWeightDialog = false },
-            title = { Text("Bodyweight (${unit.label})") },
+            title = { Text(tr4("Bodyweight (${unit.label})", "وزن بدن (${unit.label})", "وزن الجسم (${unit.label})", "Körpergewicht (${unit.label})")) },
             text = {
-                OutlinedTextField(value = wt, onValueChange = { wt = it }, label = { Text("Weight (${unit.label})") }, singleLine = true)
+                OutlinedTextField(value = wt, onValueChange = { wt = it }, label = { Text(tr4("Weight (${unit.label})", "وزن (${unit.label})", "الوزن (${unit.label})", "Gewicht (${unit.label})")) }, singleLine = true)
             },
             confirmButton = {
                 Button(onClick = {
@@ -618,7 +644,10 @@ fun ProgressScreen(
             title = { Text(lt("Weekly Training Goal")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("$goal workouts per week", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        tr4("$goal workouts per week", "$goal تمرین در هفته", "$goal تمارين في الأسبوع", "$goal Workouts pro Woche"),
+                        style = MaterialTheme.typography.titleMedium
+                    )
                     Slider(value = goal.toFloat(), onValueChange = { goal = it.roundToInt() }, valueRange = 1f..7f, steps = 5)
                 }
             },

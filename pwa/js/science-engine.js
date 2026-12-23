@@ -1295,8 +1295,58 @@
     CARDIO: ['Establish an upright posture with relaxed shoulders before picking up pace.', 'Find a sustainable cadence and coordinate steady nasal/mouth breathing.', 'Stay light on your feet or smooth through the stroke for the entire interval.']
   };
 
-  function getExerciseSteps(slug, primaryMuscle) {
+  const MUSCLE_STEPS_LOC = {
+    FA: {
+      CHEST: ['کتف‌ها را به عقب و پایین روی نیمکت یا زمین ثابت کنید.', 'هالتر یا دمبل را کمی بازتر از عرض شانه بگیرید و مچ‌ها را هم‌راستای آرنج نگه دارید.', 'وزنه را با کنترل در ۲ تا ۳ ثانیه تا خط وسط سینه پایین بیاورید.', 'با فشار یکنواخت پاها وزنه را به بالا پرس کنید و آرنج‌ها را بیش از حد باز نکنید.'],
+      BACK: ['میان‌تنه را سفت کنید و میله یا دستگیره‌ها را محکم بگیرید.', 'هر تکرار را با پایین و عقب کشیدن کتف‌ها شروع کنید.', 'به‌جای دست‌ها، با آرنج بکشید تا به اوج انقباض پشت برسید.', 'بالا کمی مکث کنید و با کنترل به کشش کامل زیربغل برگردید.'],
+      SHOULDERS: ['قفسه سینه را هم‌راستای لگن قرار دهید و شکم را قبل از شروع منقبض کنید.', 'در ابتدای حرکت از بالا انداختن شانه‌ها (کول) خودداری کنید.', 'حرکت را در راستای طبیعی کتف و با ریتم آرام و کنترل‌شده انجام دهید.', 'وزنه را آهسته به نقطه شروع برگردانید و تنش را حفظ کنید.'],
+      BICEPS: ['بازوها را کنار بدن ثابت نگه دارید و به عقب خم نشوید.', 'آرنج را بدون حرکت اضافی خم کنید و مچ‌ها را خنثی نگه دارید.', 'در بالای حرکت جلو بازو را نیم ثانیه محکم منقبض کنید.', 'وزنه را با کنترل کامل تا کشش نزدیک به کامل پایین بیاورید.'],
+      TRICEPS: ['آرنج‌ها را در فضا ثابت نگه دارید و بازو را جابه‌جا نکنید.', 'با کنترل آرنج را خم کنید تا کشش عمیق پشت بازو حس شود.', 'بدون تاب خوردن بدن، با انقباض پشت بازو دست را کامل صاف کنید.', 'بازگشت را کنترل کنید تا تنش مداوم روی عضله باقی بماند.'],
+      QUADS: ['پاها را به اندازه عرض شانه محکم روی زمین بگذارید و شکم را سفت کنید.', 'همزمان از زانو و لگن خم شوید و سینه را بالا نگه دارید.', 'تا عمق راحت و کامل پایین بروید؛ زانوها هم‌راستای پنجه حرکت کنند.', 'با فشار از میانه کف پا و تنه صاف به بالا برگردید.'],
+      HAMSTRINGS: ['زانوها را کمی نرم نگه دارید و ستون فقرات را کاملاً خنثی قفل کنید.', 'لگن را صاف به عقب بکشید تا کشش واضح در پشت ران حس شود.', 'وزنه را در طول پایین آمدن نزدیک به پاها نگه دارید.', 'با فشار انفجاری لگن به جلو صاف بایستید بدون گودی کمر اضافه.'],
+      GLUTES: ['پاشنه پا را دقیقاً زیر زانو تنظیم کنید.', 'دنده‌ها را پایین و شکم را سفت کنید و بالای حرکت لگن را کمی جمع کنید.', 'در اوج انقباض سرینی ۱ ثانیه کامل مکث کنید.', 'با کنترل و بدون به‌هم ریختن فرم کمر پایین بیاورید.'],
+      CORE: ['با بازدم ملایم دنده‌ها را پایین بکشید تا عضلات عمقی شکم فعال شوند.', 'اجازه ندهید گودی کمر از حالت خنثی خارج شود.', 'هر تکرار را بدون ضربه و تاب لگن انجام دهید.', 'در اوج انقباض لحظه‌ای مکث کنید و آرام برگردید.'],
+      CALVES: ['سینه پا را محکم روی لبه سکو یا زمین قرار دهید.', 'پاشنه را کامل پایین بیاورید و ۲ ثانیه مکث کنید تا جهش حذف شود.', 'با قدرت روی پنجه بلند شوید تا انقباض کامل ساق رخ دهد.', 'بالا ۱ ثانیه مکث کنید و به آرامی پایین بروید.'],
+      FOREARMS: ['آرنج‌ها را ثابت نگه دارید و مچ‌ها را در یک راستا قرار دهید.', 'حرکت را فقط از مچ یا پنجه و در دامنه کامل انجام دهید.', 'مرحله پایین آوردن را آرام انجام دهید تا تنش ساعد حفظ شود.'],
+      CARDIO: ['قبل از افزایش سرعت، قامت صاف و شانه‌های ریلکس داشته باشید.', 'ریتم پایدار پیدا کنید و تنفس منظم از بینی و دهان را هماهنگ کنید.', 'در طول کل بازه حرکت را نرم و پیوسته نگه دارید.'],
+      _ROPES: ['طناب‌ها را محکم ببندید و هر انتها را با یک دست بگیرید.', 'عقب بروید تا طناب‌ها تقریباً کشیده شوند و زانوها را کمی خم کنید.', 'در وضعیت نیم‌اسکوات با سینه بالا قرار بگیرید.', 'طناب‌ها را به‌صورت متناوب بالا و پایین بزنید تا موج ایجاد شود.', 'میان‌تنه را منقبض نگه دارید و در کل ست موج‌ها را حفظ کنید.']
+    },
+    AR: {
+      CHEST: ['ثبّت لوحي الكتف للخلف والأسفل على المقعد أو الأرض.', 'أمسك بمسافة أوسع قليلًا من الكتفين مع محاذاة المعصم والمرفق.', 'أنزل الوزن بتحكم خلال ٢ إلى ٣ ثوانٍ نحو منتصف الصدر.', 'ادفع بالتساوي من القدمين للأعلى دون فتح المرفقين بشكل مفرط.'],
+      BACK: ['شد الجذع وأمسك البار أو المقابض بثبات.', 'ابدأ كل تكرار بخفض وضم لوحي الكتف.', 'اسحب بالمرفقين وليس باليدين حتى ذروة انقباض الظهر.', 'توقف قليلًا بالأعلى ثم عد بسلاسة لتمدد كامل.'],
+      SHOULDERS: ['حاذي القفص الصدري فوق الحوض وشد البطن قبل الرفع.', 'تجنب رفع الأكتاف للأعلى عند بداية الحركة.', 'تحرك في مستوى الكتف بإيقاع سلس ومتحكم.', 'أنزل ببطء إلى وضع البداية مع الحفاظ على التوتر العضلي.'],
+      BICEPS: ['ثبّت الذراعين العلويتين بجانب جسمك دون الميل للخلف.', 'اثنِ المرفق بسلاسة مع إبقاء المعصم مستقيمًا.', 'اعصر عضلة البايسبس بالأعلى لنصف ثانية.', 'أنزل بتحكم كامل حتى تقترب الذراعان من الامتداد.'],
+      TRICEPS: ['ثبّت المرفقين وحافظ على الذراع العلوية ساكنة طوال الحركة.', 'اثنِ ببطء للوصول إلى تمدد عميق في الترايسبس.', 'مدّ الذراع للانقباض الكامل دون تمايل الجذع.', 'تحكم في العودة للحفاظ على توتر مستمر.'],
+      QUADS: ['ثبّت القدمين بعرض الكتفين وشد عضلات الوسط.', 'اثنِ الركبتين والوركين معًا مع إبقاء الصدر مرتفعًا.', 'انزل بعمق مريح مع تتبع الركبتين لاتجاه الأصابع.', 'ادفع للأعلى من منتصف القدم مع الحفاظ على استقامة الجذع.'],
+      HAMSTRINGS: ['حافظ على انحناء بسيط بالركبة وعمود فقري محايد.', 'ادفع الوركين للخلف حتى تشعر بتمدد قوي في الفخذ الخلفي.', 'أبقِ الوزن قريبًا من الساقين أثناء النزول.', 'ادفع الوركين للأمام للوقوف باستقامة دون فرط تقوس.'],
+      GLUTES: ['حاذي الكعبين مباشرة تحت الركبتين.', 'شد البطن واجمع الحوض قليلًا عند أعلى الحركة.', 'توقف لثانية كاملة عند ذروة انقباض الأرداف.', 'أنزل بتحكم دون فقدان استقامة الظهر.'],
+      CORE: ['ازفر برفق لسحب القفص الصدري للأسفل وتفعيل الجذع العميق.', 'امنع أسفل الظهر من التقوس المفرط.', 'أدِّ كل تكرار بسلاسة دون اندفاع من الوركين.', 'توقف لحظة عند ذروة الانقباض ثم عد بتحكم.'],
+      CALVES: ['ضع مشط القدم بثبات على حافة المنصة أو الأرض.', 'أنزل الكعب بالكامل وتوقف ثانيتين لإلغاء الارتداد.', 'اضغط بقوة على أصابع القدم للانقباض الكامل.', 'ثبت بالأعلى ثانية واحدة ثم انزل ببطء.'],
+      FOREARMS: ['ثبّت المرفقين وحافظ على استقامة المعصمين.', 'حرّك فقط من المعصم أو القبضة ضمن مدى حركة كامل.', 'لا تستعجل مرحلة النزول لإبقاء الساعد تحت الضغط.'],
+      CARDIO: ['حافظ على قوام مستقيم وأكتاف مسترخية قبل زيادة الوتيرة.', 'جد إيقاعًا مستدامًا ونسّق التنفس المنتظم.', 'حافظ على خفة وسلاسة الحركة طوال الفترة.'],
+      _ROPES: ['ثبّت الحبال وأمسك بكل طرف في يد.', 'تراجع للخلف حتى تصبح الحبال شبه مشدودة واثنِ ركبتيك.', 'اجلس في نصف سكوات مع رفع الصدر.', 'حرّك الحبال بالتناوب للأعلى والأسفل لصنع موجات.', 'حافظ على شد الجذع واستمرار الموجات طوال المجموعة.']
+    },
+    DE: {
+      CHEST: ['Schulterblätter nach hinten und unten auf der Bank fixieren.', 'Etwas breiter als schulterbreit greifen, Handgelenke über den Ellbogen.', 'Gewicht kontrolliert in 2–3 Sekunden zur mittleren Brust senken.', 'Gleichmäßig über die Füße drücken, ohne die Ellbogen zu weit auszustellen.'],
+      BACK: ['Rumpf stabilisieren und Stange oder Griffe fest umfassen.', 'Jede Wiederholung mit dem Absenken und Zusammenziehen der Schulterblätter starten.', 'Mit den Ellbogen statt den Händen bis zur vollen Kontraktion ziehen.', 'Kurz halten und kontrolliert in die volle Dehnung zurückkehren.'],
+      SHOULDERS: ['Brustkorb über dem Becken ausrichten und Bauch anspannen.', 'Zu Beginn nicht die Schultern hochziehen.', 'In der Schulterblattebene gleichmäßig und kontrolliert bewegen.', 'Langsam und unter Spannung in die Ausgangsposition senken.'],
+      BICEPS: ['Oberarme stabil am Körper fixieren, nicht nach hinten lehnen.', 'Ellbogen sauber beugen, Handgelenke neutral halten.', 'Bizeps oben kurz kräftig anspannen.', 'Kontrolliert bis fast zur vollen Streckung absenken.'],
+      TRICEPS: ['Ellbogen im Raum fixieren und Oberarme ruhig halten.', 'Langsam beugen für eine tiefe Dehnung des Trizeps.', 'Ohne Schwung sauber bis zur Streckung ausfahren.', 'Rückweg kontrollieren, damit die Spannung erhalten bleibt.'],
+      QUADS: ['Füße schulterbreit fest aufstellen und Rumpf anspannen.', 'Gleichzeitig in Hüfte und Knie beugen, Brust aufrecht halten.', 'Kontrolliert tief gehen, Knie folgen den Fußspitzen.', 'Über den Mittelfuß kraftvoll nach oben drücken.'],
+      HAMSTRINGS: ['Knie leicht beugen und Wirbelsäule neutral stabilisieren.', 'Hüfte gerade nach hinten schieben, bis die Beinbeuger stark dehnen.', 'Gewicht während der gesamten Abwärtsbewegung nah an den Beinen führen.', 'Hüfte kraftvoll nach vorn drücken, ohne ins Hohlkreuz zu fallen.'],
+      GLUTES: ['Fersen direkt unter den Knien positionieren.', 'Rippen unten halten und Becken oben leicht einrollen.', 'Am höchsten Punkt 1 Sekunde voll anspannen.', 'Kontrolliert und mit neutraler Wirbelsäule absenken.'],
+      CORE: ['Leicht ausatmen, um Rippen abzusenken und tiefe Rumpfmuskeln zu aktivieren.', 'Unteren Rücken nicht ins Hohlkreuz fallen lassen.', 'Jede Wiederholung ruhig und ohne Schwung aus der Hüfte ausführen.', 'Kurz in der Kontraktion halten und kontrolliert zurückkehren.'],
+      CALVES: ['Fußballen sicher auf die Kante oder den Boden setzen.', 'Fersen voll absenken und 2 Sekunden pausieren.', 'Kraftvoll auf die Zehenspitzen drücken bis zur vollen Kontraktion.', 'Oben 1 Sekunde halten und langsam absenken.'],
+      FOREARMS: ['Ellbogen fixieren und Handgelenke sauber ausrichten.', 'Nur aus dem Handgelenk oder Griff über den vollen Weg bewegen.', 'Abwärtsbewegung nicht überstürzen, damit Unterarme unter Spannung bleiben.'],
+      CARDIO: ['Aufrechte Haltung mit lockeren Schultern einnehmen, bevor das Tempo steigt.', 'Nachhaltigen Rhythmus finden und gleichmäßig atmen.', 'Während des gesamten Intervalls leicht und geschmeidig bleiben.'],
+      _ROPES: ['Seile verankern und je ein Ende greifen.', 'Zurücktreten, bis die Seile fast straff sind, Knie leicht beugen.', 'In eine Viertel-Kniebeuge mit aufrechter Brust gehen.', 'Seile abwechselnd auf und ab schlagen, um Wellen zu erzeugen.', 'Rumpf anspannen und den Rhythmus den ganzen Satz über halten.']
+    }
+  };
+
+  function getExerciseSteps(slug, primaryMuscle, lang) {
+    const loc = lang && MUSCLE_STEPS_LOC[lang];
     if (slug === 'battle-ropes') {
+      if (loc && loc._ROPES) return loc._ROPES;
       return [
         'Anchor the ropes and take an end in each hand.',
         'Step back until the ropes are almost tight and bend your knees.',
@@ -1305,6 +1355,7 @@
         'Keep your core braced and the waves going for the whole set.'
       ];
     }
+    if (loc && loc[primaryMuscle]) return loc[primaryMuscle];
     return MUSCLE_STEPS[primaryMuscle] || MUSCLE_STEPS.CHEST;
   }
 

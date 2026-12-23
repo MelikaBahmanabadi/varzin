@@ -592,7 +592,177 @@
     'Empty bar (20 kg)': ['میله خالی (۲۰ کیلو)', 'بار فارغ (20 كجم)', 'Leere Stange (20 kg)'],
     'No notes': ['بدون یادداشت', 'لا توجد ملاحظات', 'Keine Notizen'],
     'Decrease': ['کاهش', 'إنقاص', 'Verringern'],
-    'Increase': ['افزایش', 'زيادة', 'Erhöhen']
+    'Increase': ['افزایش', 'زيادة', 'Erhöhen'],
+
+    // --- Progress Screen & Dialogs ---
+    'Share': ['اشتراک‌گذاری', 'مشاركة', 'Teilen'],
+    'Log your first workout': ['اولین تمرین خود را ثبت کنید', 'سجّل أول تمرين لك', 'Erstes Training eintragen'],
+    'Create a custom routine': ['یک روتین سفارشی بسازید', 'أنشئ روتينًا مخصصًا', 'Eigene Routine erstellen'],
+    'Update weight / measurements': ['وزن یا اندازه‌های بدن را ثبت کنید', 'حدّث الوزن أو القياسات', 'Gewicht / Maße aktualisieren'],
+    'Log nutrition fuel': ['یک وعده غذایی ثبت کنید', 'سجّل وجبة غذائية', 'Mahlzeit erfassen'],
+    'Pending': ['در انتظار', 'قيد الانتظار', 'Ausstehend'],
+    '+ Log / Measurements': ['+ ثبت وزن / اندازه‌ها', '+ تسجيل الوزن / القياسات', '+ Gewicht / Maße'],
+    'BIG-3 ESTIMATED 1RM (EPLEY)': ['تخمین رکورد ۱RM سه حرکت اصلی', 'تقدير 1RM للتمارين الثلاثة', 'BIG-3 GESCHÄTZTES 1RM (EPLEY)'],
+    'Squat': ['اسکوات', 'سكوات', 'Kniebeuge'],
+    'Bench': ['پرس سینه', 'بنش برس', 'Bankdrücken'],
+    'Deadlift': ['ددلیفت', 'ديدليفت', 'Kreuzheben'],
+    'Week': ['هفته', 'الأسبوع', 'Woche'],
+    '30D': ['۳۰ روز', '30 يوم', '30T'],
+    'Untrained': ['تمرین‌نشده', 'غير مدرب', 'Untrainiert'],
+    'Fatigued': ['خسته', 'مرهق', 'Ermüdet'],
+    'Trained': ['تمرین‌شده', 'مدرب', 'Trainiert'],
+    '0 sets': ['۰ ست', '0 مجموعات', '0 Sätze'],
+    'Recovered': ['آماده', 'مستشفى', 'Erholt'],
+    'Neglected': ['فراموش‌شده', 'مهمل', 'Vernachlässigt'],
+    'High vol': ['حجم بالا', 'حجم عالٍ', 'Hohes Volumen'],
+    'Never logged': ['هنوز ثبت نشده', 'لم يُسجل بعد', 'Nie erfasst'],
+    'Log Body Weight & Stats': ['ثبت وزن و اندازه‌های بدن', 'تسجيل الوزن وقياسات الجسم', 'Körpergewicht & Maße erfassen'],
+    'Weight (kg)': ['وزن (kg)', 'الوزن (كجم)', 'Gewicht (kg)'],
+    'Waist (cm)': ['دور کمر (cm)', 'الخصر (سم)', 'Taille (cm)'],
+    'Chest (cm)': ['دور سینه (cm)', 'الصدر (سم)', 'Brust (cm)'],
+    'Arm (cm)': ['دور بازو (cm)', 'الذراع (سم)', 'Arm (cm)'],
+    'Resting HR (bpm)': ['ضربان استراحت (bpm)', 'نبض الراحة (bpm)', 'Ruhepuls (bpm)'],
+    'Optional': ['اختیاری', 'اختياري', 'Optional'],
+    'Save Measurement': ['ذخیره اندازه‌گیری', 'حفظ القياس', 'Messung speichern'],
+    'Measurement saved': ['اندازه‌گیری ذخیره شد', 'تم حفظ القياس', 'Messung gespeichert'],
+    'Copied summary': ['خلاصه کپی شد', 'تم نسخ الملخص', 'Zusammenfassung kopiert'],
+
+    // --- Library & Exercise Detail & Animations ---
+    'Search exercises...': ['جستجو در حرکات...', 'ابحث في التمارين...', 'Übungen suchen...'],
+    'Favourites': ['علاقه‌مندی‌ها', 'المفضلة', 'Favoriten'],
+    'Create Exercise': ['ساخت حرکت', 'إنشاء تمرين', 'Übung erstellen'],
+    'Create Custom Exercise': ['ساخت حرکت سفارشی', 'إنشاء تمرين مخصص', 'Eigene Übung erstellen'],
+    'Exercise name': ['نام حرکت', 'اسم التمرين', 'Übungsname'],
+    'Add to Library': ['افزودن به بانک حرکات', 'إضافة إلى المكتبة', 'Zur Bibliothek hinzufügen'],
+    'Exercise created': ['حرکت ساخته شد', 'تم إنشاء التمرين', 'Übung erstellt'],
+    'Add to Routine': ['افزودن به روتین', 'إضافة إلى الروتين', 'Zur Routine hinzufügen'],
+    'Added to routine': ['به روتین اضافه شد', 'تمت الإضافة إلى الروتين', 'Zur Routine hinzugefügt'],
+    'BEGINNER': ['مبتدی', 'مبتدئ', 'ANFÄNGER'],
+    'INTERMEDIATE': ['متوسط', 'متوسط', 'FORTGESCHRITTEN'],
+    'ADVANCED': ['پیشرفته', 'متقدم', 'PROFI'],
+    'BARBELL': ['هالتر', 'بار', 'LANGHANTEL'],
+    'DUMBBELL': ['دمبل', 'دمبل', 'KURZHANTEL'],
+    'MACHINE': ['دستگاه', 'جهاز', 'MASCHINE'],
+    'CABLE': ['سیم‌کش', 'كابل', 'KABELZUG'],
+    'KETTLEBELL': ['کتل‌بل', 'كيتل بيل', 'KETTLEBELL'],
+    'BODYWEIGHT': ['وزن بدن', 'وزن الجسم', 'KÖRPERGEWICHT'],
+    'BAND': ['کش تمرینی', 'شريط مقاومة', 'WIDERSTANDSBAND'],
+    'RINGS': ['حلقه ژیمناستیک', 'حلقات الجمباز', 'TURNRINGE'],
+    'Play Animation': ['پخش انیمیشن', 'تشغيل الحركة', 'Animation abspielen'],
+    'Pause Animation': ['توقف انیمیشن', 'إيقاف الحركة', 'Animation pausieren'],
+    'Replace Photo': ['تعویض عکس', 'استبدال الصورة', 'Foto ersetzen'],
+    '+ Media Photo': ['+ افزودن عکس', '+ إضافة صورة', '+ Foto hinzufügen'],
+    'Show 3D Art': ['نمایش انیمیشن', 'عرض الرسم', '3D-Ansicht'],
+    'Show Photo': ['نمایش عکس', 'عرض الصورة', 'Foto anzeigen'],
+    'Start Session': ['شروع جلسه', 'بدء الجلسة', 'Sitzung starten'],
+    '+ Routine': ['+ روتین', '+ روتين', '+ Routine'],
+    'SETTINGS FOR THIS EXERCISE': ['تنظیمات این حرکت', 'إعدادات هذا التمرين', 'EINSTELLUNGEN FÜR DIESE ÜBUNG'],
+    'Rest Timer': ['تایمر استراحت', 'مؤقت الراحة', 'Pausentimer'],
+    'Log by': ['ثبت بر اساس', 'التسجيل حسب', 'Erfassen nach'],
+    'EXERCISE STOPWATCH': ['کرنومتر حرکت', 'ساعة إيقاف التمرين', 'ÜBUNGS-STOPPUHR'],
+    'Pause': ['توقف', 'إيقاف مؤقت', 'Pause'],
+    'PERSONAL FORM NOTES': ['یادداشت‌های شخصی اجرا', 'ملاحظات الأداء الشخصية', 'PERSÖNLICHE TECHNIKNOTIZEN'],
+    'Seat pin #3, grip width, tempo cues...': ['پین صندلی #۳، فاصله دست، ریتم اجرا...', 'رقم المقعد، عرض القبضة، الإيقاع...', 'Sitzpin #3, Griffbreite, Tempo...'],
+    'No sets logged for this exercise yet.': ['هنوز ستی برای این حرکت ثبت نشده است.', 'لم يتم تسجيل مجموعات لهذا التمرين بعد.', 'Noch keine Sätze für diese Übung.'],
+
+    // --- Profile, 21 Medals, Photos & Gym Pass ---
+    'Edit profile': ['ویرایش پروفایل', 'تعديل الملف', 'Profil bearbeiten'],
+    'Edit Profile': ['ویرایش پروفایل', 'تعديل الملف', 'Profil bearbeiten'],
+    'Save Profile': ['ذخیره پروفایل', 'حفظ الملف', 'Profil speichern'],
+    'PROGRESS PHOTOS': ['عکس‌های پیشرفت', 'صور التقدم', 'FORTSCHRITTSFOTOS'],
+    '+ Upload': ['+ بارگذاری', '+ رفع', '+ Hochladen'],
+    'Photo': ['عکس', 'صورة', 'Foto'],
+    'Progress Photo': ['عکس پیشرفت', 'صورة التقدم', 'Fortschrittsfoto'],
+    'Delete Photo': ['حذف عکس', 'حذف الصورة', 'Foto löschen'],
+    'Gym pass': ['کارت باشگاه', 'بطاقة النادي', 'Studio-Karte'],
+    'Gym Pass': ['کارت باشگاه', 'بطاقة النادي', 'Studio-Karte'],
+    'Gym Name': ['نام باشگاه', 'اسم النادي', 'Studio-Name'],
+    'Member Barcode / ID Number': ['بارکد / شماره عضویت', 'الباركود / رقم العضوية', 'Barcode / Mitglieds-ID'],
+    'Save Gym Pass': ['ذخیره کارت باشگاه', 'حفظ بطاقة النادي', 'Studio-Karte speichern'],
+    'Remove Pass': ['حذف کارت', 'حذف البطاقة', 'Karte entfernen'],
+    'Save membership barcode / QR offline': ['ذخیره بارکد / QR عضویت به‌صورت آفلاین', 'احفظ باركود العضوية دون اتصال', 'Mitglieds-Barcode / QR offline speichern'],
+    'View': ['مشاهده', 'عرض', 'Ansehen'],
+    '+ Add': ['+ افزودن', '+ إضافة', '+ Neu'],
+    'Unlocked': ['آزاد شده', 'مفتوحة', 'Freigeschaltet'],
+    'First step': ['گام نخست', 'الخطوة الأولى', 'Erster Schritt'],
+    'Opened Varzin and started your journey': ['ورزین را باز کردید و مسیرتان شروع شد', 'فتحت ورزين وبدأت رحلتك', 'Varzin geöffnet und gestartet'],
+    'First Lift': ['اولین تمرین', 'أول تمرين', 'Erstes Training'],
+    'Complete your first workout': ['اولین تمرین خود را تکمیل کنید', 'أكمل تمرينك الأول', 'Erstes Training abschließen'],
+    'Planner': ['برنامه‌ریز', 'المخطط', 'Planer'],
+    'Create or customize a routine': ['یک روتین بسازید یا ویرایش کنید', 'أنشئ روتينًا أو خصّصه', 'Eine Routine erstellen'],
+    'First PR': ['اولین رکورد', 'أول رقم قياسي', 'Erster PR'],
+    'Set your first personal record': ['اولین رکورد شخصی را ثبت کنید', 'سجّل أول رقم قياسي شخصي', 'Ersten persönlichen Rekord setzen'],
+    '10 Sessions': ['۱۰ جلسه', '10 جلسات', '10 Einheiten'],
+    'Complete 10 logged workouts': ['۱۰ تمرین ثبت‌شده را کامل کنید', 'أكمل 10 تمارين مسجلة', '10 Workouts abschließen'],
+    '50 Sessions': ['۵۰ جلسه', '50 جلسة', '50 Einheiten'],
+    'Complete 50 logged workouts': ['۵۰ تمرین ثبت‌شده را کامل کنید', 'أكمل 50 تمرينًا مسجلًا', '50 Workouts abschließen'],
+    'Century Club': ['باشگاه ۱۰۰', 'نادي المئة', '100er-Club'],
+    'Complete 100 logged workouts': ['۱۰۰ تمرین ثبت‌شده را کامل کنید', 'أكمل 100 تمرين مسجل', '100 Workouts abschließen'],
+    '3-Day Spark': ['جرقه ۳ روزه', 'شرارة 3 أيام', '3-Tage-Serie'],
+    'Maintain a 3-day streak': ['۳ روز پیوستگی تمرین را حفظ کنید', 'حافظ على التزام 3 أيام', '3-Tage-Serie halten'],
+    'Week Warrior': ['جنگجوی هفته', 'محارب الأسبوع', 'Wochen-Krieger'],
+    'Maintain a 7-day streak': ['۷ روز پیوستگی تمرین را حفظ کنید', 'حافظ على التزام 7 أيام', '7-Tage-Serie halten'],
+    '30-Day Iron': ['آهنین ۳۰ روزه', 'حديد 30 يومًا', '30-Tage-Eisen'],
+    'Maintain a 30-day streak': ['۳۰ روز پیوستگی تمرین را حفظ کنید', 'حافظ على التزام 30 يومًا', '30-Tage-Serie halten'],
+    '100 Sets': ['۱۰۰ ست', '100 مجموعة', '100 Sätze'],
+    'Log 100 completed sets': ['۱۰۰ ست تکمیل‌شده ثبت کنید', 'سجّل 100 مجموعة مكتملة', '100 Sätze abschließen'],
+    '1,000 Sets': ['۱۰۰۰ ست', '1,000 مجموعة', '1.000 Sätze'],
+    'Log 1,000 completed sets': ['۱۰۰۰ ست تکمیل‌شده ثبت کنید', 'سجّل 1,000 مجموعة مكتملة', '1.000 Sätze abschließen'],
+    'First Tonne': ['اولین تُن', 'أول طن', 'Erste Tonne'],
+    'Lift 1,000 kg total volume': ['مجموعاً ۱۰۰۰ کیلوگرم جابه‌جا کنید', 'ارفع إجمالي 1,000 كجم', '1.000 kg Gesamtvolumen bewegen'],
+    '10 Tonnes': ['۱۰ تُن', '10 أطنان', '10 Tonnen'],
+    'Lift 10,000 kg total volume': ['مجموعاً ۱۰٬۰۰۰ کیلوگرم جابه‌جا کنید', 'ارفع إجمالي 10,000 كجم', '10.000 kg Gesamtvolumen bewegen'],
+    '100 Tonnes': ['۱۰۰ تُن', '100 طن', '100 Tonnen'],
+    'Lift 100,000 kg total volume': ['مجموعاً ۱۰۰٬۰۰۰ کیلوگرم جابه‌جا کنید', 'ارفع إجمالي 100,000 كجم', '100.000 kg Gesamtvolumen bewegen'],
+    '10 Hours': ['۱۰ ساعت', '10 ساعات', '10 Stunden'],
+    'Train for 10 total hours': ['مجموعاً ۱۰ ساعت تمرین کنید', 'تدرّب لمدة 10 ساعات إجمالًا', 'Insgesamt 10 Stunden trainieren'],
+    'Explorer': ['کاشف حرکات', 'مستكشف', 'Entdecker'],
+    'Log 75 unique exercises': ['۷۵ حرکت مختلف را ثبت کنید', 'سجّل 75 تمرينًا مختلفًا', '75 verschiedene Übungen loggen'],
+    'Early Bird': ['سحرخیز', 'مبكر الصباح', 'Frühaufsteher'],
+    'Start a workout before 7:00 AM': ['یک تمرین را قبل از ساعت ۷ صبح شروع کنید', 'ابدأ تمرينًا قبل الساعة 7 صباحًا', 'Training vor 7:00 Uhr starten'],
+    'Heavy Day': ['روز سنگین', 'يوم ثقيل', 'Schwerer Tag'],
+    'Lift 10+ tonnes in one session': ['بیش از ۱۰ تُن در یک جلسه بزنید', 'ارفع 10 أطنان في جلسة واحدة', '10+ Tonnen in einer Einheit heben'],
+    'First Fuel': ['اولین وعده', 'أول وجبة', 'Erste Mahlzeit'],
+    'Log your first meal': ['اولین وعده غذایی را ثبت کنید', 'سجّل وجبتك الأولى', 'Erste Mahlzeit eintragen'],
+    'Hydrated': ['آبرسان', 'ترطيب مستمر', 'Hydriert'],
+    'Log water across 30 days': ['در ۳۰ روز مصرف آب را ثبت کنید', 'سجّل شرب الماء خلال 30 يومًا', 'An 30 Tagen Wasser erfassen'],
+    'recomp': ['تغییر ترکیب بدن', 'إعادة تشكيل الجسم', 'Körperrekomposition'],
+    'hypertrophy': ['عضله‌سازی', 'بناء العضلات', 'Muskelaufbau'],
+    'fat loss': ['چربی‌سوزی', 'حرق الدهون', 'Fettabbau'],
+    'strength': ['قدرت', 'القوة', 'Kraft'],
+    'maintenance': ['تثبیت', 'الثبات', 'Erhalt'],
+
+    // --- Settings Screen ---
+    'Filter settings...': ['جستجو در تنظیمات...', 'تصفية الإعدادات...', 'Einstellungen filtern...'],
+    'Coach Studio': ['پنل مربیگری', 'استوديو المدرب', 'Trainer-Studio'],
+    'Edit Coach Profile': ['ویرایش پروفایل مربی', 'تعديل ملف المدرب', 'Trainerprofil bearbeiten'],
+    'Christmas Snowfall & Caps': ['جلوه برف زمستانی', 'الثلج والمظهر الشتوي', 'Wintermodus & Schneefall'],
+    'Festive snow animation & Santa hat': ['انیمیشن برف و تم فصلی', 'رسوم الثلج والمظهر الموسمي', 'Schnee-Animation & Mütze'],
+    'GENERAL': ['تنظیمات عمومی', 'عام', 'ALLGEMEIN'],
+    'Appearance': ['پوسته ظاهری', 'المظهر', 'Design'],
+    'Weight Unit': ['واحد وزن', 'وحدة الوزن', 'Gewichtseinheit'],
+    'TRAINING & GYM PLACES': ['تمرین و باشگاه‌ها', 'التدريب والأندية', 'TRAINING & STUDIOS'],
+    'Default Rest Timer': ['تایمر استراحت پیش‌فرض', 'مؤقت الراحة الافتراضي', 'Standard-Pausentimer'],
+    'Gym Places (Equipment Kits)': ['باشگاه‌ها (مجموعه تجهیزات)', 'الأندية (مجموعات المعدات)', 'Trainingsorte (Geräte-Kits)'],
+    '+ Place': ['+ باشگاه جدید', '+ نادٍ', '+ Ort'],
+    'REMINDERS & HOME': ['یادآور و صفحه اصلی', 'التنبيهات والرئيسية', 'ERINNERUNGEN & START'],
+    'Rest Timer Sound (rest_over.wav)': ['صدای پایان تایمر استراحت', 'صوت نهاية مؤقت الراحة', 'Pausentimer-Endton'],
+    'Vibration Alert': ['لرزش لمسی', 'التنبيه بالاهتزاز', 'Vibrationsalarm'],
+    'Show Nutrition Card on Today': ['نمایش کارت تغذیه در امروز', 'إظهار بطاقة التغذية في اليوم', 'Ernährungskarte auf Heute zeigen'],
+    'ZIP BACKUP & LOCAL INDEXEDDB': ['بکاپ ZIP و حافظه محلی', 'نسخ ZIP والتخزين المحلي', 'ZIP-BACKUP & LOKALER SPEICHER'],
+    'Not backed up yet': ['هنوز بکاپ گرفته نشده', 'لم يتم النسخ الاحتياطي بعد', 'Noch kein Backup'],
+    'Calculating local IndexedDB usage...': ['در حال محاسبه حجم حافظه محلی...', 'جارٍ حساب المساحة المحلية...', 'Speicherverbrauch wird berechnet...'],
+    'Export ZIP': ['خروجی ZIP', 'تصدير ZIP', 'ZIP exportieren'],
+    'Restore ZIP': ['بازیابی ZIP', 'استعادة ZIP', 'ZIP wiederherstellen'],
+    'Export JSON': ['خروجی JSON', 'تصدير JSON', 'JSON exportieren'],
+    'Export CSV': ['خروجی CSV', 'تصدير CSV', 'CSV exportieren'],
+    'Remove Seeded Demo Data': ['حذف داده‌های نمونه', 'إزالة البيانات التجريبية', 'Demo-Daten entfernen'],
+    'Wipe All Local Data': ['پاک کردن تمام داده‌های محلی', 'مسح جميع البيانات المحلية', 'Alle lokalen Daten löschen'],
+    'FAT LOSS': ['چربی‌سوزی', 'حرق الدهون', 'FETTABBAU'],
+    'HYPERTROPHY': ['عضله‌سازی', 'تضخيم', 'MUSKELAUFBAU'],
+    'STRENGTH': ['قدرت', 'القوة', 'KRAFT'],
+    'RECOMP': ['تغییر ترکیب بدن', 'إعادة تشكيل', 'REKOMP'],
+    'MAINTENANCE': ['تثبیت', 'ثبات', 'ERHALT']
   };
 
   // Reverse map from Persian/Arabic/German literals back to English key for unified re-translation
@@ -739,6 +909,56 @@
     }
     if ((m = s.match(/^(\d+)\s*\/\s*(\d+)\s+ml\s+water$/i))) {
       return `${m[1]} / ${m[2]} ${tr4(lang, 'ml water', 'میلی‌لیتر آب', 'مل ماء', 'ml Wasser')}`;
+    }
+    if ((m = s.match(/^CATALOG\s*·\s*(\d+)\s+MOVEMENTS$/i))) {
+      return tr4(lang, s, `بانک حرکات · ${m[1]} حرکت`, `الدليل · ${m[1]} تمرينًا`, `KATALOG · ${m[1]} ÜBUNGEN`);
+    }
+    if ((m = s.match(/^Recovery\s+(\d+)%$/i))) {
+      return tr4(lang, s, `ریکاوری ${m[1]}٪`, `الاستشفاء ${m[1]}%`, `Erholung ${m[1]}%`);
+    }
+    if ((m = s.match(/^(\d+)\s+sessions?$/i))) {
+      return tr4(lang, s, `${m[1]} جلسه`, `${m[1]} جلسات`, `${m[1]} Sitzungen`);
+    }
+    if ((m = s.match(/^Total:\s*(.+)$/i))) {
+      return tr4(lang, s, `مجموع: ${m[1]}`, `المجموع: ${m[1]}`, `Gesamt: ${m[1]}`);
+    }
+    if ((m = s.match(/^Week:\s*([\d.]+)\s+sets$/i))) {
+      return tr4(lang, s, `هفته: ${m[1]} ست`, `الأسبوع: ${m[1]} مجموعة`, `Woche: ${m[1]} Sätze`);
+    }
+    if ((m = s.match(/^30D:\s*([\d.]+)\s+sets$/i))) {
+      return tr4(lang, s, `۳۰ روز: ${m[1]} ست`, `30 يومًا: ${m[1]} مجموعة`, `30T: ${m[1]} Sätze`);
+    }
+    if ((m = s.match(/^(\d+)h\s+ago$/i))) {
+      return tr4(lang, s, `${m[1]} ساعت پیش`, `منذ ${m[1]} س`, `vor ${m[1]} Std.`);
+    }
+    if ((m = s.match(/^How to perform\s*\((\d+)\s+steps?\)$/i))) {
+      return tr4(lang, s, `نحوه اجرا (${m[1]} مرحله)`, `طريقة الأداء (${m[1]} خطوات)`, `Ausführung (${m[1]} Schritte)`);
+    }
+    if ((m = s.match(/^HISTORY\s*\((\d+)\)$/i))) {
+      return tr4(lang, s, `تاریخچه (${m[1]})`, `السجل (${m[1]})`, `VERLAUF (${m[1]})`);
+    }
+    if ((m = s.match(/^Similar\s+(.+?)\s+exercises\s*\((\d+)\)$/i))) {
+      const mName = lookupExact(m[1], lang) || m[1];
+      return tr4(lang, s, `حرکات مشابه ${mName} (${m[2]})`, `تمارين ${mName} مشابهة (${m[2]})`, `Ähnliche ${mName}-Übungen (${m[2]})`);
+    }
+    if ((m = s.match(/^MEDALS\s*\((\d+)\/(\d+)\)$/i))) {
+      return tr4(lang, s, `مدال‌ها (${m[1]}/${m[2]})`, `الميداليات (${m[1]}/${m[2]})`, `MEDAILLEN (${m[1]}/${m[2]})`);
+    }
+    if ((m = s.match(/^ANNUAL HISTORY\s*·\s*(\d{4})$/i))) {
+      return tr4(lang, s, `تاریخچه سالانه · ${m[1]}`, `السجل السنوي · ${m[1]}`, `JAHRESVERLAUF · ${m[1]}`);
+    }
+    if ((m = s.match(/^(\d+)\s+days\/wk$/i))) {
+      return tr4(lang, s, `${m[1]} روز در هفته`, `${m[1]} أيام/أسبوع`, `${m[1]} Tage/Woche`);
+    }
+    if ((m = s.match(/^([\d.]+)\/([\d.]+)t$/i))) {
+      return tr4(lang, s, `${m[1]}/${m[2]} تُن`, `${m[1]}/${m[2]} طن`, `${m[1]}/${m[2]} t`);
+    }
+    if ((m = s.match(/^([\d.]+)\/([\d.]+)h$/i))) {
+      return tr4(lang, s, `${m[1]}/${m[2]} ساعت`, `${m[1]}/${m[2]} س`, `${m[1]}/${m[2]} Std.`);
+    }
+    if ((m = s.match(/^([A-Za-z \/]+?)\s*\((\d+)\)$/))) {
+      const base = lookupExact(m[1].trim(), lang);
+      if (base) return `${base} (${m[2]})`;
     }
     return null;
   }

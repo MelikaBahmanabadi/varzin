@@ -1,8 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/varzin_lime_icon"
-        android:gravity="center" />
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-45">
+        <!-- Center bar and end caps -->
+        <path
+            android:fillColor="#A8EE2D"
+            android:pathData="M24.5,50.5 L83.5,50.5 A3.5,3.5 0 0,1 83.5,57.5 L24.5,57.5 A3.5,3.5 0 0,1 24.5,50.5 Z" />
+        <!-- Left outer plate -->
+        <path
+            android:fillColor="#A8EE2D"
+            android:pathData="M27.7,42 L28.3,42 A2.2,2.2 0 0,1 30.5,44.2 L30.5,63.8 A2.2,2.2 0 0,1 28.3,66 L27.7,66 A2.2,2.2 0 0,1 25.5,63.8 L25.5,44.2 A2.2,2.2 0 0,1 27.7,42 Z" />
+        <!-- Left inner plate -->
+        <path
+            android:fillColor="#A8EE2D"
+            android:pathData="M35.3,37 L37.7,37 A2.8,2.8 0 0,1 40.5,39.8 L40.5,68.2 A2.8,2.8 0 0,1 37.7,71 L35.3,71 A2.8,2.8 0 0,1 32.5,68.2 L32.5,39.8 A2.8,2.8 0 0,1 35.3,37 Z" />
+        <!-- Right inner plate -->
+        <path
+            android:fillColor="#A8EE2D"
+            android:pathData="M70.3,37 L72.7,37 A2.8,2.8 0 0,1 75.5,39.8 L75.5,68.2 A2.8,2.8 0 0,1 72.7,71 L70.3,71 A2.8,2.8 0 0,1 67.5,68.2 L67.5,39.8 A2.8,2.8 0 0,1 70.3,37 Z" />
+        <!-- Right outer plate -->
+        <path
+            android:fillColor="#A8EE2D"
+            android:pathData="M79.7,42 L80.3,42 A2.2,2.2 0 0,1 82.5,44.2 L82.5,63.8 A2.2,2.2 0 0,1 80.3,66 L79.7,66 A2.2,2.2 0 0,1 77.5,63.8 L77.5,44.2 A2.2,2.2 0 0,1 79.7,42 Z" />
+    </group>
+</vector>

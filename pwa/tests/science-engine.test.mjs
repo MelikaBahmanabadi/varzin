@@ -164,7 +164,7 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(appText.includes('function localDateStr'));
   assert.ok(appText.includes('SKIP_WAITING'));
   const swText = fs.readFileSync(path.resolve('pwa/sw.js'), 'utf8');
-  assert.ok(swText.includes('varzin-pwa-v15'));
+  assert.ok(swText.includes('varzin-pwa-v16'));
   assert.ok(swText.includes("cache: 'reload'"));
   assert.ok(swText.includes('ignoreSearch: true'));
   assert.ok(swText.includes('./js/i18n-dict.js'));
@@ -174,8 +174,8 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(swText.includes('SKIP_WAITING'));
   const htmlText = fs.readFileSync(path.resolve('pwa/index.html'), 'utf8');
   assert.ok(htmlText.includes('id="update-banner"'));
-  assert.ok(htmlText.includes('./styles.css?v=1.2.9'));
-  assert.ok(htmlText.includes('./js/i18n-dict.js?v=1.2.9'));
+  assert.ok(htmlText.includes('./styles.css?v=1.3.0'));
+  assert.ok(htmlText.includes('./js/i18n-dict.js?v=1.3.0'));
   const cssText = fs.readFileSync(path.resolve('pwa/styles.css'), 'utf8');
   assert.ok(cssText.includes('color: inherit;'));
   assert.ok(cssText.includes('--peach: #A8EE2D;'));
@@ -221,4 +221,17 @@ test('4-language (EN, FA, AR, DE) dictionary translates labels, dynamic counts, 
   assert.equal(I.translateText('5 exercises', 'DE'), '5 Übungen');
   assert.equal(I.translateText('Settings', 'AR'), 'الإعدادات');
   assert.equal(I.translateText('Settings', 'DE'), 'Einstellungen');
+
+  // Progress, Exercise Animations, Medals, Profile & Settings
+  assert.equal(I.translateText('Play Animation', 'FA'), 'پخش انیمیشن');
+  assert.equal(I.translateText('Pause Animation', 'FA'), 'توقف انیمیشن');
+  assert.equal(I.translateText('Play Animation', 'AR'), 'تشغيل الحركة');
+  assert.equal(I.translateText('Pause Animation', 'DE'), 'Animation pausieren');
+  assert.equal(I.translateText('Edit profile', 'FA'), 'ویرایش پروفایل');
+  assert.equal(I.translateText('All Equipment', 'DE'), 'Alle Geräte');
+  assert.equal(I.translateText('Recovery 85%', 'FA'), 'ریکاوری 85٪');
+  assert.equal(I.translateText('CATALOG · 473 MOVEMENTS', 'FA'), 'بانک حرکات · 473 حرکت');
+  assert.equal(I.translateText('How to perform (4 steps)', 'AR'), 'طريقة الأداء (4 خطوات)');
+  assert.equal(I.translateText('MEDALS (3/21)', 'DE'), 'MEDAILLEN (3/21)');
+  assert.equal(S.getExerciseSteps('bench-press', 'CHEST', 'FA')[0].includes('کتف'), true);
 });

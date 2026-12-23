@@ -1203,13 +1203,13 @@
         return `
           <div class="card col-gap" style="border-color:rgba(168,238,45,0.4)">
             <div class="row-between">
-              <span class="eyebrow" style="color:var(--peach)">${isFa() ? 'تخمین رکورد ۱RM سه حرکت اصلی' : 'BIG-3 ESTIMATED 1RM (EPLEY)'}</span>
-              <span class="badge-pill good mono">${isFa() ? 'مجموع' : 'Total'}: ${formatWeight(tot)}</span>
+              <span class="eyebrow" style="color:var(--peach)">BIG-3 ESTIMATED 1RM (EPLEY)</span>
+              <span class="badge-pill good mono">Total: ${formatWeight(tot)}</span>
             </div>
             <div class="bento-3" style="text-align:center">
-              <div class="stat-mini"><strong class="mono">${sq ? formatWeight(sq) : '—'}</strong><span>${isFa() ? 'اسکات' : 'Squat'}</span></div>
-              <div class="stat-mini"><strong class="mono">${bp ? formatWeight(bp) : '—'}</strong><span>${isFa() ? 'پرس سینه' : 'Bench'}</span></div>
-              <div class="stat-mini"><strong class="mono">${dl ? formatWeight(dl) : '—'}</strong><span>${isFa() ? 'ددلیفت' : 'Deadlift'}</span></div>
+              <div class="stat-mini"><strong class="mono">${sq ? formatWeight(sq) : '—'}</strong><span>Squat</span></div>
+              <div class="stat-mini"><strong class="mono">${bp ? formatWeight(bp) : '—'}</strong><span>Bench</span></div>
+              <div class="stat-mini"><strong class="mono">${dl ? formatWeight(dl) : '—'}</strong><span>Deadlift</span></div>
             </div>
           </div>
         `;
@@ -1253,8 +1253,8 @@
         ${tapM ? `
           <div class="sub-box row-between">
             <div>
-              <strong>${tapM}</strong>
-              <div class="muted">Week: ${(mm.weekSets[tapM] || 0).toFixed(1)} sets · 30D: ${(mm.monthSets[tapM] || 0).toFixed(1)} sets</div>
+              <strong>${tapM === 'BACK' ? 'Back / Lats' : tapM}</strong>
+              <div class="muted"><span>Week: ${(mm.weekSets[tapM] || 0).toFixed(1)} sets</span> · <span>30D: ${(mm.monthSets[tapM] || 0).toFixed(1)} sets</span></div>
             </div>
             <span class="badge-pill">${mm.lastTrainedMs[tapM] ? `${Math.round((Date.now() - mm.lastTrainedMs[tapM]) / 3600000)}h ago` : 'Never logged'}</span>
           </div>
@@ -1314,7 +1314,7 @@
       <input id="lib-search-in" class="input" type="search" placeholder="Search exercises..." value="${esc(libQuery)}"/>
 
       <div class="h-scroll">
-        ${muscles.map((m) => `<button type="button" class="chip ${libMuscle === m ? 'active' : ''}" data-action="lib-muscle" data-m="${m}">${m}</button>`).join('')}
+        ${muscles.map((m) => `<button type="button" class="chip ${libMuscle === m ? 'active' : ''}" data-action="lib-muscle" data-m="${m}">${m === 'BACK' ? 'Back / Lats' : m}</button>`).join('')}
       </div>
       <div class="h-scroll">
         ${eqs.map((q) => `<button type="button" class="chip ${libEq === q ? 'active' : ''}" data-action="lib-eq" data-eq="${q}">${q === 'ALL' ? 'All Equipment' : q}</button>`).join('')}
@@ -1322,7 +1322,7 @@
 
       ${[...groups.entries()].map(([m, list]) => `
         <div class="col-gap">
-          <span class="eyebrow" style="color:var(--peach)">${m} (${list.length})</span>
+          <span class="eyebrow" style="color:var(--peach)">${m === 'BACK' ? 'Back / Lats' : m} (${list.length})</span>
           ${list.map((ex) => `
             <div class="card card-interactive row-between" data-action="open-ex" data-slug="${ex.slug}">
               <div class="row-gap" style="flex:1;min-width:0">
@@ -1348,7 +1348,8 @@
     const ex = catalog.find((e) => e.slug === slug) || { slug, name: slug, primaryMuscle: 'CHEST', secondaryMuscles: [], equipment: 'BARBELL', difficulty: 'INTERMEDIATE' };
     const isFav = (state.favourites || []).includes(slug);
     const meta = state.exerciseMeta[slug] || { restSec: state.prefs.defaultRestSec || 90, logBy: 'REPS', note: '' };
-    const steps = S.getExerciseSteps(slug, ex.primaryMuscle);
+    const steps = S.getExerciseSteps(slug, ex.primaryMuscle, state.prefs.lang);
+    const mDisp = (m) => (m === 'BACK' ? 'Back / Lats' : m);
     const history = [];
     state.workouts.slice().reverse().forEach((w) => {
       const f = (w.exercises || []).find((e) => e.slug === slug);
@@ -1375,9 +1376,9 @@
         })()}
         <div class="ex-frame-dots" data-ex-frame-dots="1"><span class="active"></span><span></span><span></span></div>
         <div class="row-gap" style="justify-content:center;flex-wrap:wrap">
-          <button type="button" class="pill-btn small" data-action="toggle-ex-anim" data-slug="${slug}">${A.isArtPaused(slug) ? `${A.icon('play')} Play Animation` : `${A.icon('pause')} Pause Animation`}</button>
+          <button type="button" class="pill-btn small" data-action="toggle-ex-anim" data-slug="${slug}">${A.isArtPaused(slug) ? `${A.icon('play')} <span>Play Animation</span>` : `${A.icon('pause')} <span>Pause Animation</span>`}</button>
           <label class="pill-btn small" style="cursor:pointer">
-            ${meta.mediaId ? 'Replace Photo' : '+ Media Photo'}
+            <span>${meta.mediaId ? 'Replace Photo' : '+ Media Photo'}</span>
             <input type="file" accept="image/*" style="display:none" data-action="upload-ex-media" data-slug="${slug}"/>
           </label>
           ${meta.mediaId ? `
@@ -1387,8 +1388,8 @@
         </div>
         <h1 class="h2">${esc(ex.name)}</h1>
         <div class="ex-3col">
-          <div><div class="eyebrow">PRIMARY</div><strong>${esc(ex.primaryMuscle)}</strong></div>
-          <div><div class="eyebrow">SECONDARY</div><strong>${esc((ex.secondaryMuscles || []).join(', ') || '—')}</strong></div>
+          <div><div class="eyebrow">PRIMARY</div><strong>${esc(mDisp(ex.primaryMuscle))}</strong></div>
+          <div><div class="eyebrow">SECONDARY</div><strong>${esc((ex.secondaryMuscles || []).map(mDisp).join(', ') || '—')}</strong></div>
           <div><div class="eyebrow">EQUIPMENT</div><strong>${esc(ex.equipment)}</strong></div>
         </div>
         <div class="row-gap">
@@ -1451,7 +1452,7 @@
       ${similar.length ? `
         <div class="card col-gap">
           <details>
-            <summary class="h3" style="cursor:pointer">Similar ${esc(ex.primaryMuscle)} exercises (${similar.length})</summary>
+            <summary class="h3" style="cursor:pointer">Similar ${esc(mDisp(ex.primaryMuscle))} exercises (${similar.length})</summary>
             <div class="col-gap" style="margin-top:8px">
               ${similar.map((s) => `<div class="sub-box row-between card-interactive" data-action="open-ex" data-slug="${s.slug}"><span>${esc(s.name)}</span><span class="muted">${esc(s.equipment)}</span></div>`).join('')}
             </div>
@@ -1574,7 +1575,11 @@
           ${mCounts.map((c, i) => `
             <div class="annual-bar-col">
               <div class="annual-bar-fill" style="height:${Math.round((c / maxM) * 66)}px;opacity:${c ? 1 : 0.18}"></div>
-              <span class="muted" style="font-size:10px">${['J','F','M','A','M','J','J','A','S','O','N','D'][i]}</span>
+              <span class="muted" style="font-size:10px">${(state.prefs.lang === 'FA'
+                ? ['ژان','فور','مار','آور','مه','ژوئ','ژوئ','اوت','سپت','اکت','نوا','دسا']
+                : state.prefs.lang === 'AR'
+                  ? ['ين','فب','مر','أب','مي','ين','يل','أغ','سب','أك','نف','دي']
+                  : ['J','F','M','A','M','J','J','A','S','O','N','D'])[i]}</span>
             </div>
           `).join('')}
         </div>
@@ -1597,46 +1602,46 @@
       <input id="settings-search" class="input" type="search" placeholder="Filter settings..." value="${esc(settingsQuery)}"/>
 
       <div class="card col-gap">
-        <span class="eyebrow">${isFa() ? 'حساب کاربری محلی' : 'LOCAL ACCOUNT'}</span>
+        <span class="eyebrow">LOCAL ACCOUNT</span>
         <div class="row-between">
           <div>
             <strong>${esc(activeAccount ? activeAccount.displayName : 'Guest')}</strong>
-            <div class="muted">@${esc(activeAccount ? activeAccount.username : '')} · ${activeAccount && activeAccount.role === 'COACH' ? (isFa() ? 'پنل مربیگری' : 'Coach Studio') : (isFa() ? 'ورزشکار' : 'Athlete')}</div>
+            <div class="muted">@${esc(activeAccount ? activeAccount.username : '')} · ${activeAccount && activeAccount.role === 'COACH' ? 'Coach Studio' : 'Athlete'}</div>
           </div>
-          <button type="button" class="pill-btn small" data-action="auth-logout">${isFa() ? 'خروج / تغییر حساب' : 'Switch / Logout'}</button>
+          <button type="button" class="pill-btn small" data-action="auth-logout">Switch / Logout</button>
         </div>
         ${activeAccount && activeAccount.role === 'COACH' ? `
-          <button type="button" class="pill-btn small full" data-action="open-edit-coach-profile">${isFa() ? 'ویرایش پروفایل مربی' : 'Edit Coach Profile'}</button>
+          <button type="button" class="pill-btn small full" data-action="open-edit-coach-profile">Edit Coach Profile</button>
         ` : ''}
       </div>
 
-      ${matchQ('christmas snow theme') ? `
+      ${matchQ('christmas snow theme برف زمستان') ? `
         <div class="card row-between">
-          <div class="row-gap">${A.icon('snowflake')}<div><strong>${isFa() ? 'جلوه برف زمستانی' : 'Christmas Snowfall & Caps'}</strong><div class="muted">${isFa() ? 'انیمیشن برف و تم فصلی' : 'Festive snow animation & Santa hat'}</div></div></div>
+          <div class="row-gap">${A.icon('snowflake')}<div><strong>Christmas Snowfall &amp; Caps</strong><div class="muted">Festive snow animation &amp; Santa hat</div></div></div>
           <input type="checkbox" ${p.snow ? 'checked' : ''} data-action="toggle-pref" data-key="snow" style="width:20px;height:20px"/>
         </div>
       ` : ''}
 
-      ${matchQ('general language theme dark light unit kg lb') ? `
+      ${matchQ('general language theme dark light unit kg lb عمومی زبان پوسته واحد') ? `
         <div class="card col-gap">
-          <span class="eyebrow">${isFa() ? 'تنظیمات عمومی' : 'GENERAL'}</span>
+          <span class="eyebrow">GENERAL</span>
           <div class="row-between">
             <div>
-              <div>${isFa() ? 'زبان برنامه' : 'Language'}</div>
-              <div class="muted" style="font-size:12px">${esc(p.lang === 'FA' ? 'فارسی (FA)' : p.lang === 'AR' ? 'العربية (AR)' : p.lang === 'DE' ? 'Deutsch (DE)' : 'English (EN)')}</div>
+              <div>Language</div>
+              <div class="muted" style="font-size:12px" data-no-i18n>${esc(p.lang === 'FA' ? 'فارسی (FA)' : p.lang === 'AR' ? 'العربية (AR)' : p.lang === 'DE' ? 'Deutsch (DE)' : 'English (EN)')}</div>
             </div>
-            <button type="button" class="circle-icon-btn lang-icon-btn" data-action="open-lang-menu" aria-label="${isFa() ? 'انتخاب زبان' : 'Select language'}" title="${esc(p.lang)}">${A.icon('globe')}</button>
+            <button type="button" class="circle-icon-btn lang-icon-btn" data-action="open-lang-menu" aria-label="Select language" title="${esc(p.lang)}">${A.icon('globe')}</button>
           </div>
           <div class="row-between">
-            <span>${isFa() ? 'پوسته ظاهری' : 'Appearance'}</span>
+            <span>Appearance</span>
             <div class="seg-pills">
-              <button type="button" class="seg-pill ${p.theme === 'system' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="system">${isFa() ? 'خودکار' : 'Auto'}</button>
-              <button type="button" class="seg-pill ${p.theme === 'dark' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="dark">${isFa() ? 'تیره' : 'Dark'}</button>
-              <button type="button" class="seg-pill ${p.theme === 'light' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="light">${isFa() ? 'روشن' : 'Light'}</button>
+              <button type="button" class="seg-pill ${p.theme === 'system' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="system">Auto</button>
+              <button type="button" class="seg-pill ${p.theme === 'dark' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="dark">Dark</button>
+              <button type="button" class="seg-pill ${p.theme === 'light' ? 'active' : ''}" data-action="set-pref" data-key="theme" data-val="light">Light</button>
             </div>
           </div>
           <div class="row-between">
-            <span>${isFa() ? 'واحد وزن' : 'Weight Unit'}</span>
+            <span>Weight Unit</span>
             <div class="seg-pills">
               <button type="button" class="seg-pill ${p.unit === 'kg' ? 'active' : ''}" data-action="set-pref" data-key="unit" data-val="kg">kg</button>
               <button type="button" class="seg-pill ${p.unit === 'lb' ? 'active' : ''}" data-action="set-pref" data-key="unit" data-val="lb">lb</button>
@@ -2420,8 +2425,8 @@
         openModal(`
           <div class="row-between"><h2 class="h2">Create Custom Exercise</h2><button type="button" class="circle-icon-btn" data-action="close-modal">${A.icon('close')}</button></div>
           <input id="ce-name" class="input" placeholder="Exercise name"/>
-          <select id="ce-m">${['CHEST','BACK','SHOULDERS','BICEPS','TRICEPS','QUADS','HAMSTRINGS','GLUTES','CORE','CALVES'].map((m) => `<option>${m}</option>`).join('')}</select>
-          <select id="ce-eq">${['DUMBBELL','BARBELL','CABLE','MACHINE','BODYWEIGHT','BAND','KETTLEBELL'].map((q) => `<option>${q}</option>`).join('')}</select>
+          <select id="ce-m">${['CHEST','BACK','SHOULDERS','BICEPS','TRICEPS','QUADS','HAMSTRINGS','GLUTES','CORE','CALVES'].map((m) => `<option value="${m}">${m === 'BACK' ? 'Back / Lats' : m}</option>`).join('')}</select>
+          <select id="ce-eq">${['DUMBBELL','BARBELL','CABLE','MACHINE','BODYWEIGHT','BAND','KETTLEBELL'].map((q) => `<option value="${q}">${q}</option>`).join('')}</select>
           <button type="button" class="pill-btn peach-btn full" data-action="save-custom-ex">Add to Library</button>
         `);
         bindModalEvents();

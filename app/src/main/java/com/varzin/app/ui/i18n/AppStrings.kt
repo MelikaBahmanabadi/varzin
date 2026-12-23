@@ -365,7 +365,88 @@ object AppStrings {
         "Custom weekly weight-change rate" to Triple("تنظیم دستی نرخ تغییر وزن هفتگی", "معدل تغير الوزن الأسبوعي المخصص", "Eigene wöchentliche Gewichtsrate"),
         "PAR-Q+ & Clinical Safety Screening" to Triple("غربالگری ایمنی پزشکی (PAR-Q+)", "فحص السلامة الطبية (PAR-Q+)", "PAR-Q+ & Sicherheitscheck"),
         "Any checked conditions automatically protect calorie floors and block unsafe diets." to Triple("تیک زدن هر مورد به‌صورت خودکار رژیم‌های پرخطر را مسدود و کف ایمنی انرژی را اعمال می‌کند.", "أي خيار محدد يحمي تلقائيًا الحد الأدنى للسعرات ويحظر الأنظمة غير الآمنة.", "Ausgewählte Punkte schützen Kalorienuntergrenzen und blockieren riskante Diäten."),
-        "Recalculate & Save Science Profile" to Triple("ذخیره و بازمحاسبه علمی برنامه", "إعادة الحساب وحفظ الملف العلمي", "Neu berechnen & speichern")
+        "Recalculate & Save Science Profile" to Triple("ذخیره و بازمحاسبه علمی برنامه", "إعادة الحساب وحفظ الملف العلمي", "Neu berechnen & speichern"),
+
+        // Progress Screen & Sub-sections
+        "Share" to Triple("اشتراک‌گذاری", "مشاركة", "Teilen"),
+        "Share progress" to Triple("اشتراک‌گذاری پیشرفت", "مشاركة التقدم", "Fortschritt teilen"),
+        "Log your first workout" to Triple("اولین تمرین خود را ثبت کنید", "سجّل أول تمرين لك", "Erstes Training eintragen"),
+        "Write down your body weight" to Triple("وزن بدن خود را ثبت کنید", "دوّن وزن جسمك", "Körpergewicht eintragen"),
+        "Take your measurements" to Triple("اندازه‌های بدن خود را ثبت کنید", "سجّل قياسات جسمك", "Körpermaße eintragen"),
+        "Take your first progress photo" to Triple("اولین عکس پیشرفت را ثبت کنید", "التقط أول صورة تقدم", "Erstes Fortschrittsfoto aufnehmen"),
+        "Add yours" to Triple("ثبت وزن", "أضف وزنك", "Eintragen"),
+        "Tap to update" to Triple("برای ویرایش بزنید", "اضغط للتحديث", "Zum Aktualisieren tippen"),
+        "SESSIONS" to Triple("جلسات", "الجلسات", "SITZUNGEN"),
+        "TIME" to Triple("زمان", "الوقت", "ZEIT"),
+        "Adjust" to Triple("تنظیم", "ضبط", "Anpassen"),
+        "Goals" to Triple("اهداف", "الأهداف", "Ziele"),
+        "Everything is recovered. Good day to train anything." to Triple("تمام عضلات ریکاوری شده‌اند؛ روز عالی برای هر تمرینی.", "كل العضلات مستشفية. يوم مناسب لأي تمرين.", "Alles ist erholt. Guter Tag für jedes Training."),
+        "Focus on fresh muscles and let fatigued ones recover." to Triple("روی عضلات تازه تمرکز کنید و به عضلات خسته فرصت ریکاوری بدهید.", "ركّز على العضلات الجاهزة ودع المتعبة تستشفِ.", "Fokussiere frische Muskeln und gönne ermüdeten Pause."),
+        "Untouched" to Triple("تمرین‌نشده", "غير مدرب", "Untrainiert"),
+        "Full volume" to Triple("حجم کامل", "حجم كامل", "Volles Volumen"),
+        "Fatigued" to Triple("خسته", "مرهق", "Ermüdet"),
+        "Fresh" to Triple("آماده", "جاهز", "Frisch"),
+        "Recent" to Triple("به‌تازگی", "حديثًا", "Kürzlich"),
+        "Long ago" to Triple("مدت‌ها قبل", "منذ فترة", "Lange her"),
+        "Log a session and your body starts lighting up here." to Triple("یک تمرین ثبت کنید تا وضعیت عضلات شما اینجا روشن شود.", "سجّل جلسة لتبدأ خريطة جسمك بالظهور هنا.", "Erfasse ein Training, damit dein Körper hier aufleuchtet."),
+        "Tap any muscle to see weekly volume and sets." to Triple("برای مشاهده حجم و ست‌های هفتگی روی هر عضله بزنید.", "اضغط على أي عضلة لرؤية الحجم الأسبوعي والمجموعات.", "Tippe auf einen Muskel für Wochenvolumen und Sätze."),
+        "Tap a muscle to see how recovered it is. Recent sets weigh more, and harder ones (by RPE) more still." to Triple("برای دیدن میزان ریکاوری روی هر عضله بزنید. ست‌های جدیدتر و سنگین‌تر اثر بیشتری دارند.", "اضغط على عضلة لرؤية مستوى الاستشفاء. المجموعات الحديثة والأصعب تؤثر أكثر.", "Tippe auf einen Muskel für den Erholungsgrad. Neue und harte Sätze zählen stärker."),
+        "Orange highlights show muscles waiting longest for attention." to Triple("رنگ‌های نارنجی عضلاتی را نشان می‌دهند که بیشترین زمان تمرین نشده‌اند.", "اللون البرتقالي يُظهر العضلات الأكثر انتظارًا للتدريب.", "Orange markiert Muskeln, die am längsten warten."),
+        "Needs training" to Triple("نیاز به تمرین", "بحاجة للتدريب", "Training nötig"),
+        "Recently hit" to Triple("اخیراً تمرین شده", "مدربة حديثًا", "Kürzlich trainiert"),
+        "Repeat workout" to Triple("تکرار تمرین", "تكرار التمرين", "Workout wiederholen"),
+        "Delete session" to Triple("حذف جلسه", "حذف الجلسة", "Sitzung löschen"),
+
+        // Library & Exercise Detail & Animations
+        "New custom exercise" to Triple("حرکت سفارشی جدید", "تمرين مخصص جديد", "Neue eigene Übung"),
+        "By area" to Triple("بر اساس عضله", "حسب العضلة", "Nach Muskel"),
+        "Filters" to Triple("فیلترها", "الفلاتر", "Filter"),
+        "Favourites" to Triple("علاقه‌مندی‌ها", "المفضلة", "Favoriten"),
+        "Favourite" to Triple("علاقه‌مندی", "مفضلة", "Favorit"),
+        "+ Session" to Triple("+ افزودن به جلسه", "+ للجلسة", "+ Sitzung"),
+        "Similar exercises" to Triple("حرکات مشابه", "تمارين مشابهة", "Ähnliche Übungen"),
+        "3D Art" to Triple("نمای ۳بعدی", "رسم ثلاثي الأبعاد", "3D-Ansicht"),
+        "Photo" to Triple("عکس", "صورة", "Foto"),
+        "Attach exercise photo" to Triple("افزودن عکس حرکت", "إضافة صورة للتمرين", "Übungsfoto hinzufügen"),
+        "Remove exercise photo" to Triple("حذف عکس حرکت", "إزالة صورة التمرين", "Übungsfoto entfernen"),
+        "Share exercise" to Triple("اشتراک‌گذاری حرکت", "مشاركة التمرين", "Übung teilen"),
+        "Play Animation" to Triple("پخش انیمیشن", "تشغيل الحركة", "Animation abspielen"),
+        "Pause Animation" to Triple("توقف انیمیشن", "إيقاف الحركة", "Animation pausieren"),
+        "None" to Triple("ندارد", "لا يوجد", "Keine"),
+        "Not in any routine yet" to Triple("هنوز در هیچ روتینی نیست", "ليست في أي روتين بعد", "Noch in keiner Routine"),
+        "Reps & Weight" to Triple("تکرار و وزنه", "التكرار والوزن", "Wdh. & Gewicht"),
+        "No notes on this exercise yet." to Triple("هنوز یادداشتی برای این حرکت ثبت نشده است.", "لا توجد ملاحظات لهذا التمرين بعد.", "Noch keine Notizen zu dieser Übung."),
+        "Reset" to Triple("بازنشانی", "إعادة ضبط", "Zurücksetzen"),
+        "Pause" to Triple("توقف", "إيقاف مؤقت", "Pause"),
+        "Rest Timer" to Triple("تایمر استراحت", "مؤقت الراحة", "Pausentimer"),
+        "Log by" to Triple("ثبت بر اساس", "التسجيل حسب", "Erfassen nach"),
+
+        // Profile & Medals & Gym Pass
+        "Switch Account" to Triple("تغییر حساب", "تبديل الحساب", "Konto wechseln"),
+        "Avatar" to Triple("آواتار", "الصورة الرمزية", "Avatar"),
+        "Workouts" to Triple("تمرین", "تمارين", "Workouts"),
+        "Level" to Triple("سطح", "المستوى", "Level"),
+        "Add photo" to Triple("افزودن عکس", "إضافة صورة", "Foto hinzufügen"),
+        "+ Add" to Triple("+ افزودن", "+ إضافة", "+ Neu"),
+        "Add a photo" to Triple("یک عکس اضافه کنید", "أضف صورة", "Foto hinzufügen"),
+        "Progress photo" to Triple("عکس پیشرفت", "صورة التقدم", "Fortschrittsfoto"),
+        "Add progress photo" to Triple("افزودن عکس پیشرفت", "إضافة صورة تقدم", "Fortschrittsfoto hinzufügen"),
+        "Progress photo preview" to Triple("پیش‌نمایش عکس پیشرفت", "معاينة صورة التقدم", "Fortschrittsfoto-Vorschau"),
+        "First step" to Triple("گام نخست", "الخطوة الأولى", "Erster Schritt"),
+        "h" to Triple("ساعت", "س", "Std."),
+
+        // Settings Screen
+        "General" to Triple("عمومی", "عام", "Allgemein"),
+        "Training" to Triple("تمرین", "التدريب", "Training"),
+        "Reminders & alarm" to Triple("یادآور و هشدار", "التنبيهات والتذكير", "Erinnerungen & Alarm"),
+        "ZIP Backup, Restore & Storage" to Triple("بکاپ ZIP، بازیابی و حافظه", "نسخ ZIP والاستعادة والتخزين", "ZIP-Backup, Wiederherstellen & Speicher"),
+        "Never" to Triple("هرگز", "أبدًا", "Nie"),
+        "Active" to Triple("فعال", "نشط", "Aktiv"),
+        "Athlete" to Triple("ورزشکار", "رياضي", "Athlet"),
+        "Coach" to Triple("مربی", "مدرب", "Trainer"),
+        "JSON backup saved" to Triple("بکاپ JSON ذخیره شد", "تم حفظ نسخة JSON", "JSON-Backup gespeichert"),
+        "CSV workout log exported" to Triple("خروجی CSV تمرین‌ها ذخیره شد", "تم تصدير سجل CSV", "CSV-Trainingslog exportiert"),
+        "Invalid backup archive" to Triple("فایل بکاپ نامعتبر است", "ملف النسخة الاحتياطية غير صالح", "Ungültiges Backup-Archiv")
     )
 
     fun translate(text: String, lang: AppLanguage): String {
@@ -382,3 +463,4 @@ object AppStrings {
 
 @Composable
 fun lt(text: String): String = AppStrings.translate(text, LocalAppLanguage.current)
+
