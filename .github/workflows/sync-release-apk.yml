@@ -1,0 +1,45 @@
+name: Sync Release APK to Source
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.2.7)'
+        required: true
+        default: 'v1.2.7'
+
+permissions:
+  contents: write
+
+jobs:
+  sync-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir -p releases
+          gh release download "$TAG" -p "varzin-${TAG}.apk" -D releases --clobber
+          ls -lh "releases/varzin-${TAG}.apk"
+          sha256sum "releases/varzin-${TAG}.apk"
+
+      - name: Commit APK into releases/
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          git config user.name "MelikaBahmanabadi"
+          git config user.email "melika.bahmanabadi99@gmail.com"
+          git add -f "releases/varzin-${TAG}.apk"
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: add signed Android APK (${TAG}) to releases/"
+          git push origin main
