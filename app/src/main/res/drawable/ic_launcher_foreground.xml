@@ -8,25 +8,61 @@
         android:pivotX="54"
         android:pivotY="54"
         android:rotation="-45">
-        <!-- Center bar and end caps -->
+        <!-- Connecting shaft strictly between outer plates (no protruding ends) -->
+        <path
+            android:fillColor="#88CC1B"
+            android:pathData="M28,51 L80,51 L80,57 L28,57 Z" />
+        <!-- Thick ergonomic center grip bar -->
         <path
             android:fillColor="#A8EE2D"
-            android:pathData="M24.5,50.5 L83.5,50.5 A3.5,3.5 0 0,1 83.5,57.5 L24.5,57.5 A3.5,3.5 0 0,1 24.5,50.5 Z" />
+            android:pathData="M40,50 L68,50 L68,58 L40,58 Z" />
+        <!-- Subtle top highlight on grip -->
+        <path
+            android:fillColor="#C8FF5A"
+            android:pathData="M40,50 L68,50 L68,52.2 L40,52.2 Z" />
+
         <!-- Left outer plate -->
         <path
             android:fillColor="#A8EE2D"
-            android:pathData="M27.7,42 L28.3,42 A2.2,2.2 0 0,1 30.5,44.2 L30.5,63.8 A2.2,2.2 0 0,1 28.3,66 L27.7,66 A2.2,2.2 0 0,1 25.5,63.8 L25.5,44.2 A2.2,2.2 0 0,1 27.7,42 Z" />
-        <!-- Left inner plate -->
+            android:pathData="M27.1,42 L27.9,42 A2.6,2.6 0 0,1 30.5,44.6 L30.5,63.4 A2.6,2.6 0 0,1 27.9,66 L27.1,66 A2.6,2.6 0 0,1 24.5,63.4 L24.5,44.6 A2.6,2.6 0 0,1 27.1,42 Z" />
+        <!-- Left outer plate bottom bevel -->
+        <path
+            android:fillColor="#7FBF18"
+            android:pathData="M24.5,61 L30.5,61 L30.5,63.4 A2.6,2.6 0 0,1 27.9,66 L27.1,66 A2.6,2.6 0 0,1 24.5,63.4 Z" />
+
+        <!-- Left inner heavy plate -->
         <path
             android:fillColor="#A8EE2D"
-            android:pathData="M35.3,37 L37.7,37 A2.8,2.8 0 0,1 40.5,39.8 L40.5,68.2 A2.8,2.8 0 0,1 37.7,71 L35.3,71 A2.8,2.8 0 0,1 32.5,68.2 L32.5,39.8 A2.8,2.8 0 0,1 35.3,37 Z" />
-        <!-- Right inner plate -->
+            android:pathData="M35.7,35.5 L37.3,35.5 A3.2,3.2 0 0,1 40.5,38.7 L40.5,69.3 A3.2,3.2 0 0,1 37.3,72.5 L35.7,72.5 A3.2,3.2 0 0,1 32.5,69.3 L32.5,38.7 A3.2,3.2 0 0,1 35.7,35.5 Z" />
+        <!-- Left inner plate top sheen -->
+        <path
+            android:fillColor="#C8FF5A"
+            android:pathData="M35.7,35.5 L37.3,35.5 A3.2,3.2 0 0,1 40.5,38.7 L40.5,41 L32.5,41 L32.5,38.7 A3.2,3.2 0 0,1 35.7,35.5 Z" />
+        <!-- Left inner plate bottom bevel -->
+        <path
+            android:fillColor="#7FBF18"
+            android:pathData="M32.5,66.5 L40.5,66.5 L40.5,69.3 A3.2,3.2 0 0,1 37.3,72.5 L35.7,72.5 A3.2,3.2 0 0,1 32.5,69.3 Z" />
+
+        <!-- Right inner heavy plate -->
         <path
             android:fillColor="#A8EE2D"
-            android:pathData="M70.3,37 L72.7,37 A2.8,2.8 0 0,1 75.5,39.8 L75.5,68.2 A2.8,2.8 0 0,1 72.7,71 L70.3,71 A2.8,2.8 0 0,1 67.5,68.2 L67.5,39.8 A2.8,2.8 0 0,1 70.3,37 Z" />
+            android:pathData="M70.7,35.5 L72.3,35.5 A3.2,3.2 0 0,1 75.5,38.7 L75.5,69.3 A3.2,3.2 0 0,1 72.3,72.5 L70.7,72.5 A3.2,3.2 0 0,1 67.5,69.3 L67.5,38.7 A3.2,3.2 0 0,1 70.7,35.5 Z" />
+        <!-- Right inner plate top sheen -->
+        <path
+            android:fillColor="#C8FF5A"
+            android:pathData="M70.7,35.5 L72.3,35.5 A3.2,3.2 0 0,1 75.5,38.7 L75.5,41 L67.5,41 L67.5,38.7 A3.2,3.2 0 0,1 70.7,35.5 Z" />
+        <!-- Right inner plate bottom bevel -->
+        <path
+            android:fillColor="#7FBF18"
+            android:pathData="M67.5,66.5 L75.5,66.5 L75.5,69.3 A3.2,3.2 0 0,1 72.3,72.5 L70.7,72.5 A3.2,3.2 0 0,1 67.5,69.3 Z" />
+
         <!-- Right outer plate -->
         <path
             android:fillColor="#A8EE2D"
-            android:pathData="M79.7,42 L80.3,42 A2.2,2.2 0 0,1 82.5,44.2 L82.5,63.8 A2.2,2.2 0 0,1 80.3,66 L79.7,66 A2.2,2.2 0 0,1 77.5,63.8 L77.5,44.2 A2.2,2.2 0 0,1 79.7,42 Z" />
+            android:pathData="M80.1,42 L80.9,42 A2.6,2.6 0 0,1 83.5,44.6 L83.5,63.4 A2.6,2.6 0 0,1 80.9,66 L80.1,66 A2.6,2.6 0 0,1 77.5,63.4 L77.5,44.6 A2.6,2.6 0 0,1 80.1,42 Z" />
+        <!-- Right outer plate bottom bevel -->
+        <path
+            android:fillColor="#7FBF18"
+            android:pathData="M77.5,61 L83.5,61 L83.5,63.4 A2.6,2.6 0 0,1 80.9,66 L80.1,66 A2.6,2.6 0 0,1 77.5,63.4 Z" />
     </group>
 </vector>

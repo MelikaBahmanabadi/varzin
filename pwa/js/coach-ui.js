@@ -66,7 +66,7 @@
 
         <div class="auth-brand-card card col-gap">
           <div class="row-gap">
-            <img src="./icons/icon-192.png" alt="Varzin" class="auth-logo"/>
+            <img src="./icons/icon-192.png?v=1.3.1" alt="Varzin" class="auth-logo"/>
             <div>
               <h1 class="h1" style="letter-spacing:${lang === 'FA' || lang === 'AR' ? '0' : '-0.02em'}">VARZIN</h1>
             </div>
@@ -204,7 +204,7 @@
           )}
         </div>
         <div class="row-gap" style="justify-content:center;font-size:11px">
-          <span class="muted">Varzin v1.3.0</span>
+          <span class="muted">Varzin v1.3.1</span>
           <button type="button" class="pill-btn small" data-action="force-refresh-app">${tr4(lang, 'Force Refresh', 'به‌روزرسانی نسخه', 'تحديث التطبيق', 'Neu laden')}</button>
         </div>
       </div>
