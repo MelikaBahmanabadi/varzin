@@ -37,32 +37,6 @@ import com.varzin.app.ui.components.LanguageMenuButton
 import com.varzin.app.ui.components.isRtlLanguage
 import com.varzin.app.ui.components.tr4
 
-private data class TrainingGoalOption(
-    val id: String,
-    val en: String,
-    val fa: String,
-    val ar: String,
-    val de: String
-) {
-    fun label(lang: AppLanguage): String = when (lang) {
-        AppLanguage.FA -> fa
-        AppLanguage.AR -> ar
-        AppLanguage.DE -> de
-        AppLanguage.EN -> en
-    }
-}
-
-private val TRAINING_GOAL_OPTIONS = listOf(
-    TrainingGoalOption("fat_loss", "Fat Loss", "چربی‌سوزی", "حرق الدهون", "Fettabbau"),
-    TrainingGoalOption("hypertrophy", "Muscle Gain", "عضله‌سازی و حجم", "بناء العضلات", "Muskelaufbau"),
-    TrainingGoalOption("strength", "Strength", "افزایش قدرت", "زيادة القوة", "Kraftaufbau"),
-    TrainingGoalOption("endurance", "Endurance & Cardio", "استقامت و هوازی", "التحمل والكارديو", "Ausdauer & Cardio"),
-    TrainingGoalOption("mobility", "Mobility & Flexibility", "انعطاف و موبیلیتی", "المرونة والحركة", "Beweglichkeit"),
-    TrainingGoalOption("recomp", "Body Recomposition", "فرم‌دهی و ریکامپ", "إعادة تشكيل الجسم", "Körperrekomposition"),
-    TrainingGoalOption("fitness", "General Fitness", "تناسب اندام عمومی", "اللياقة العامة", "Allgemeine Fitness"),
-    TrainingGoalOption("rehab", "Rehab & Recovery", "بازتوانی و ریکاوری", "التأهيل والاستشفاء", "Reha & Erholung")
-)
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AuthScreen(
@@ -84,15 +58,14 @@ fun AuthScreen(
     onQuickLogin: (accountId: String) -> Unit
 ) {
     val isRtl = isRtlLanguage()
+    val coachAccounts = remember(accounts) { accounts.filter { it.role == AccountRole.COACH } }
+    val hasDemoCoach = remember(coachAccounts) { coachAccounts.any { it.isDemo } }
     var isRegisterMode by remember { mutableStateOf(false) }
-    var selectedRole by remember { mutableStateOf(AccountRole.USER) }
     var displayName by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var coachSpecialty by remember { mutableStateOf("") }
-    var selectedGoalIds by remember { mutableStateOf(setOf<String>()) }
-    var goalsExpanded by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     val primary = MaterialTheme.colorScheme.primary
@@ -204,10 +177,10 @@ fun AuthScreen(
                 )
                 Text(
                     text = tr4(
-                        en = "Training & Coaching Studio",
-                        fa = "همراه تمرین، مربیگری و علم ورزش",
-                        ar = "استوديو التدريب واللياقة",
-                        de = "Training & Coaching Studio"
+                        en = "Coaching Studio",
+                        fa = "استودیو مربیگری و علم ورزش",
+                        ar = "استوديو التدريب الرياضي",
+                        de = "Coaching Studio"
                     ),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
@@ -251,47 +224,6 @@ fun AuthScreen(
             ) {
                 AnimatedVisibility(visible = isRegisterMode) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = tr4(
-                                en = "Select Your Role",
-                                fa = "انتخاب نقش کاربری",
-                                ar = "اختر دورك",
-                                de = "Wähle deine Rolle"
-                            ),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            RoleOptionCard(
-                                title = tr4("Athlete", "ورزشکار", "رياضي", "Athlet"),
-                                subtitle = tr4(
-                                    en = "Workouts, plans, nutrition & PRs",
-                                    fa = "تمرین، برنامه مربی، تغذیه و پیشرفت",
-                                    ar = "التمارين، الخطط، التغذية والتقدم",
-                                    de = "Workouts, Pläne, Ernährung & PRs"
-                                ),
-                                icon = Icons.Rounded.DirectionsRun,
-                                selected = selectedRole == AccountRole.USER,
-                                onClick = { selectedRole = AccountRole.USER },
-                                modifier = Modifier.weight(1f).testTag("role_user_card")
-                            )
-                            RoleOptionCard(
-                                title = tr4("Coach", "مربی", "مدرب", "Trainer"),
-                                subtitle = tr4(
-                                    en = "Manage clients, programs & notes",
-                                    fa = "مدیریت شاگردان، برنامه‌سازی و یادداشت",
-                                    ar = "إدارة المتدربين والبرامج والملاحظات",
-                                    de = "Klienten, Pläne & Notizen verwalten"
-                                ),
-                                icon = Icons.Rounded.AssignmentInd,
-                                selected = selectedRole == AccountRole.COACH,
-                                onClick = { selectedRole = AccountRole.COACH; goalsExpanded = false },
-                                modifier = Modifier.weight(1f).testTag("role_coach_card")
-                            )
-                        }
                         OutlinedTextField(
                             value = displayName,
                             onValueChange = { displayName = it; errorMsg = null },
@@ -343,194 +275,24 @@ fun AuthScreen(
                 )
 
                 AnimatedVisibility(visible = isRegisterMode) {
-                    if (selectedRole == AccountRole.COACH) {
-                        OutlinedTextField(
-                            value = coachSpecialty,
-                            onValueChange = { coachSpecialty = it },
-                            label = {
-                                Text(
-                                    tr4(
-                                        en = "Coaching Specialty (optional)",
-                                        fa = "تخصص مربیگری (اختیاری)",
-                                        ar = "تخصص التدريب (اختياري)",
-                                        de = "Spezialgebiet (optional)"
-                                    )
-                                )
-                            },
-                            leadingIcon = { Icon(Icons.Rounded.Flag, contentDescription = null) },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    } else {
-                        // Multi-select Training Goal Combobox
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = coachSpecialty,
+                        onValueChange = { coachSpecialty = it },
+                        label = {
                             Text(
-                                text = tr4("Training Goal", "هدف تمرینی", "هدف التدريب", "Trainingsziel"),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                tr4(
+                                    en = "Coaching Specialty (optional)",
+                                    fa = "تخصص مربیگری (اختیاری)",
+                                    ar = "تخصص التدريب (اختياري)",
+                                    de = "Spezialgebiet (optional)"
+                                )
                             )
-                            val selectedLabels = TRAINING_GOAL_OPTIONS
-                                .filter { it.id in selectedGoalIds }
-                                .map { it.label(language) }
-
-                            Surface(
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(
-                                    width = if (goalsExpanded) 1.5.dp else 1.dp,
-                                    color = if (goalsExpanded) primary else MaterialTheme.colorScheme.outline
-                                ),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .clickable { goalsExpanded = !goalsExpanded }
-                                    .testTag("goal_combobox_trigger")
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .defaultMinSize(minHeight = 52.dp)
-                                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Flag,
-                                            contentDescription = null,
-                                            tint = primary,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                        Text(
-                                            text = if (selectedLabels.isEmpty()) {
-                                                tr4(
-                                                    en = "Select one or more goals",
-                                                    fa = "یک یا چند هدف انتخاب کنید",
-                                                    ar = "اختر هدفًا أو أكثر",
-                                                    de = "Ein oder mehrere Ziele wählen"
-                                                )
-                                            } else {
-                                                selectedLabels.joinToString("، ")
-                                            },
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = if (selectedLabels.isEmpty()) {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurface
-                                            },
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                    Icon(
-                                        imageVector = if (goalsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-
-                            if (selectedLabels.isNotEmpty()) {
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    TRAINING_GOAL_OPTIONS.filter { it.id in selectedGoalIds }.forEach { opt ->
-                                        Surface(
-                                            color = primary.copy(alpha = if (isDarkTheme) 0.16f else 0.14f),
-                                            shape = CircleShape,
-                                            border = BorderStroke(1.dp, primary.copy(alpha = 0.5f)),
-                                            modifier = Modifier
-                                                .clip(CircleShape)
-                                                .clickable { selectedGoalIds = selectedGoalIds - opt.id }
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                            ) {
-                                                Text(
-                                                    text = opt.label(language),
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                                Icon(
-                                                    imageVector = Icons.Rounded.Close,
-                                                    contentDescription = opt.label(language),
-                                                    tint = primary,
-                                                    modifier = Modifier.size(14.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            AnimatedVisibility(visible = goalsExpanded) {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    shape = RoundedCornerShape(16.dp),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(6.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        TRAINING_GOAL_OPTIONS.forEach { opt ->
-                                            val checked = opt.id in selectedGoalIds
-                                            Surface(
-                                                color = if (checked) primary.copy(alpha = if (isDarkTheme) 0.16f else 0.12f) else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                shape = RoundedCornerShape(12.dp),
-                                                border = if (checked) BorderStroke(1.dp, primary.copy(alpha = 0.45f)) else null,
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .clickable {
-                                                        selectedGoalIds = if (checked) {
-                                                            selectedGoalIds - opt.id
-                                                        } else {
-                                                            selectedGoalIds + opt.id
-                                                        }
-                                                    }
-                                                    .testTag("goal_option_${opt.id}")
-                                            ) {
-                                                Row(
-                                                    modifier = Modifier
-                                                        .defaultMinSize(minHeight = 48.dp)
-                                                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.SpaceBetween
-                                                ) {
-                                                    Text(
-                                                        text = opt.label(language),
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        fontWeight = if (checked) FontWeight.Bold else FontWeight.Medium,
-                                                        color = MaterialTheme.colorScheme.onSurface
-                                                    )
-                                                    Checkbox(
-                                                        checked = checked,
-                                                        onCheckedChange = null,
-                                                        colors = CheckboxDefaults.colors(
-                                                            checkedColor = primary,
-                                                            checkmarkColor = onPrimary,
-                                                            uncheckedColor = MaterialTheme.colorScheme.outline
-                                                        )
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                        },
+                        leadingIcon = { Icon(Icons.Rounded.Flag, contentDescription = null) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
 
                 errorMsg?.let { err ->
@@ -551,14 +313,7 @@ fun AuthScreen(
                 Button(
                     onClick = {
                         if (isRegisterMode) {
-                            val extra = if (selectedRole == AccountRole.COACH) {
-                                coachSpecialty
-                            } else {
-                                TRAINING_GOAL_OPTIONS
-                                    .filter { it.id in selectedGoalIds }
-                                    .joinToString(", ") { it.label(language) }
-                            }
-                            onRegister(displayName, username, password, selectedRole, extra) { msg ->
+                            onRegister(displayName, username, password, AccountRole.COACH, coachSpecialty) { msg ->
                                 errorMsg = msg
                             }
                         } else {
@@ -586,10 +341,10 @@ fun AuthScreen(
                     Text(
                         text = if (isRegisterMode) {
                             tr4(
-                                en = "Create Account",
-                                fa = "ساخت حساب محلی",
-                                ar = "إنشاء حساب محلي",
-                                de = "Konto erstellen"
+                                en = "Create Coach Account",
+                                fa = "ایجاد حساب مربی",
+                                ar = "إنشاء حساب مدرب",
+                                de = "Trainer-Konto erstellen"
                             )
                         } else {
                             tr4(
@@ -602,11 +357,34 @@ fun AuthScreen(
                         fontWeight = FontWeight.Bold
                     )
                 }
+
+                if (!isRegisterMode && hasDemoCoach) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = tr4("Demo Coach Account:", "حساب نمونه مربی:", "حساب مدرب تجريبي:", "Demo-Trainerkonto:"),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "coach / coach123",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
             }
         }
 
-        // Local Accounts / Quick Switch Section
-        if (accounts.isNotEmpty()) {
+        // Local Coach Accounts / Quick Switch Section
+        if (coachAccounts.isNotEmpty()) {
             GymCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -614,20 +392,16 @@ fun AuthScreen(
                 ) {
                     Text(
                         text = tr4(
-                            en = "Saved Local Accounts",
-                            fa = "ورود سریع به حساب‌های ذخیره شده روی دستگاه",
-                            ar = "الحسابات المحلية المحفوظة",
-                            de = "Gespeicherte lokale Konten"
+                            en = "Saved Coach Accounts",
+                            fa = "ورود سریع به حساب‌های مربی روی دستگاه",
+                            ar = "حسابات المدربين المحفوظة",
+                            de = "Gespeicherte Trainerkonten"
                         ),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    accounts.forEach { acc ->
-                        val roleLabel = if (acc.role == AccountRole.COACH) {
-                            tr4("Coach", "مربی", "مدرب", "Trainer")
-                        } else {
-                            tr4("Athlete", "ورزشکار", "رياضي", "Athlet")
-                        }
+                    coachAccounts.forEach { acc ->
+                        val roleLabel = tr4("Coach", "مربی", "مدرب", "Trainer")
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             shape = RoundedCornerShape(14.dp),
@@ -657,7 +431,7 @@ fun AuthScreen(
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
-                                                imageVector = if (acc.role == AccountRole.COACH) Icons.Rounded.AssignmentInd else Icons.Rounded.Person,
+                                                imageVector = Icons.Rounded.AssignmentInd,
                                                 contentDescription = null,
                                                 tint = primary,
                                                 modifier = Modifier.size(20.dp)
@@ -714,40 +488,3 @@ private fun ModePillTab(
     }
 }
 
-@Composable
-private fun RoleOptionCard(
-    title: String,
-    subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val primary = MaterialTheme.colorScheme.primary
-    Surface(
-        color = if (selected) primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(16.dp),
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .border(
-                width = if (selected) 2.dp else 1.dp,
-                color = if (selected) primary else MaterialTheme.colorScheme.outline,
-                shape = RoundedCornerShape(16.dp)
-            )
-            .clickable(onClick = onClick)
-    ) {
-        Column(
-            modifier = Modifier.defaultMinSize(minHeight = 96.dp).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = title,
-                tint = if (selected) primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
-            )
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}

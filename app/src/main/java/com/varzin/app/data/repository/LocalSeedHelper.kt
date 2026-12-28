@@ -6,14 +6,12 @@ import com.varzin.app.data.storage.AtomicJsonStore
 
 object LocalSeedHelper {
     const val DEMO_COACH_ACCOUNT_ID = "acc_demo_coach"
-    const val DEMO_USER_ACCOUNT_ID = "acc_demo_user"
     const val DEMO_COACH_PROFILE_ID = "coach_demo"
     const val DEMO_CLIENT_1_ID = "cli_demo_athlete"
     const val DEMO_CLIENT_2_ID = "cli_demo_sara"
 
     fun demoAccounts(now: Long): List<LocalAccount> {
         val coachSalt = "demo_coach_salt_v1"
-        val userSalt = "demo_user_salt_v1"
         return listOf(
             LocalAccount(
                 id = DEMO_COACH_ACCOUNT_ID,
@@ -24,20 +22,6 @@ object LocalSeedHelper {
                 role = AccountRole.COACH,
                 linkedProfileId = DEMO_COACH_PROFILE_ID,
                 specialtyOrGoal = "Hypertrophy & Strength Coaching",
-                isDemo = true,
-                createdAt = now,
-                updatedAt = now
-            ),
-            LocalAccount(
-                id = DEMO_USER_ACCOUNT_ID,
-                username = "athlete",
-                displayName = "Melika Athlete",
-                passwordHash = AtomicJsonStore.hashPassword("user123", userSalt),
-                salt = userSalt,
-                role = AccountRole.USER,
-                linkedProfileId = DEMO_CLIENT_1_ID,
-                linkedCoachId = DEMO_COACH_PROFILE_ID,
-                specialtyOrGoal = "RECOMPOSITION",
                 isDemo = true,
                 createdAt = now,
                 updatedAt = now
@@ -68,7 +52,7 @@ object LocalSeedHelper {
             zone = "Strength Floor A",
             scheduleText = "Mon / Wed · 18:00",
             capacity = 12,
-            enrolledAccountIds = listOf(DEMO_USER_ACCOUNT_ID),
+            enrolledAccountIds = emptyList(),
             status = GymClassStatus.SCHEDULED,
             createdAt = now,
             updatedAt = now
@@ -92,7 +76,7 @@ object LocalSeedHelper {
         ClientRecord(
             id = DEMO_CLIENT_1_ID,
             coachId = DEMO_COACH_PROFILE_ID,
-            accountId = DEMO_USER_ACCOUNT_ID,
+            accountId = null,
             displayName = "Melika Athlete",
             email = "melika@varzin.local",
             phone = "",
