@@ -56,7 +56,8 @@ fun LibraryScreen(
     initialQuery: String = "",
     onAddCustomExercise: (String, MuscleGroup, Equipment, Difficulty, String) -> Unit,
     onToggleFavorite: (String) -> Unit,
-    onOpenDetail: (ExerciseDefinition) -> Unit
+    onOpenDetail: (ExerciseDefinition) -> Unit,
+    headerSlot: (@Composable () -> Unit)? = null
 ) {
     val lang = LocalAppLanguage.current
     val isRtl = isRtlLanguage()
@@ -95,6 +96,9 @@ fun LibraryScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 108.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        if (headerSlot != null) {
+            item { headerSlot() }
+        }
         // Header: Exercises + subtitle + circular + (Photo 7)
         item {
             Row(

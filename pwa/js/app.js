@@ -195,7 +195,10 @@
   let progSelectedMuscle = null;
   let settingsQuery = '';
   let modalExQuery = '';
-  let progDraft = { title: '', goal: 'Hypertrophy', weeks: 6, activeDayIdx: 0, days: [{ title: 'Day 1 — Push / Full', slugs: [] }] };
+  let modalExMuscle = 'ALL';
+  let progDraft = { editingProgramId: '', assignClientId: '', title: '', goal: 'Hypertrophy', weeks: 6, activeDayIdx: 0, days: [{ title: 'Day 1 — Push / Full', slugs: [] }] };
+  let dietDraft = { editingDietId: '', clientId: '', title: '', goal: 'RECOMPOSITION', targetCalories: 2200, targetProteinG: 155, targetCarbsG: 230, targetFatG: 70, waterLiters: 2.5, guidelines: '', activeMealIdx: 0, cuisineFilter: 'ALL', foodQuery: '', meals: [] };
+  let shareDraft = { clientId: '', programId: '', dietId: '', scope: 'BOTH', phone: '' };
   let routineDraft = { name: '', desc: '', slugs: [] };
 
   const toolVars = { weightKg: 80, reps: 8, pct: 80, bodyWeightKg: 75, heightCm: 178, age: 28, goalIdx: 1, waistCm: 82, neckCm: 38, bodyFatPct: 16, rpe: 8, runKm: 5, runMinutes: 26 };
@@ -219,6 +222,7 @@
     state = Object.assign(Repo.defaultAthleteAppState(), snap.appState || {}, {
       prefs: Object.assign(Repo.defaultAthleteAppState().prefs, (snap.appState && snap.appState.prefs) || {})
     });
+    state.dietPlans = Array.isArray(state.dietPlans) ? state.dietPlans : [];
     accounts = snap.accounts || [];
     activeAccount = snap.activeAccount || null;
     coachProfiles = snap.coachProfiles || [];
@@ -229,9 +233,9 @@
 
     if (activeAccount) {
       const isCoach = activeAccount.role === 'COACH';
-      const validCoachTabs = ['coach-dashboard', 'coach-clients', 'coach-programs', 'library'];
+      const validCoachTabs = ['coach-clients', 'coach-programs', 'coach-diets', 'library'];
       const validUserTabs = ['today', 'progress', 'library', 'profile'];
-      if (isCoach && !validCoachTabs.includes(currentTab)) currentTab = 'coach-dashboard';
+      if (isCoach && !validCoachTabs.includes(currentTab)) currentTab = 'coach-clients';
       if (!isCoach && !validUserTabs.includes(currentTab)) currentTab = 'today';
     }
   }
@@ -509,9 +513,9 @@
     const isCoach = activeAccount.role === 'COACH';
     const tabs = isCoach
       ? [
-          { tab: 'coach-dashboard', ico: 'home', label: tr4('Dashboard', 'داشبورد', 'لوحة التحكم', 'Dashboard') },
           { tab: 'coach-clients', ico: 'clients', label: tr4('Clients', 'شاگردان', 'المتدربون', 'Klienten') },
-          { tab: 'coach-programs', ico: 'programs', label: tr4('Programs', 'برنامه‌ها', 'البرامج', 'Programme') },
+          { tab: 'coach-programs', ico: 'programs', label: tr4('Workouts', 'تمرین', 'التمارين', 'Training') },
+          { tab: 'coach-diets', ico: 'diet', label: tr4('Diet', 'رژیم', 'حمية', 'Diät') },
           { tab: 'library', ico: 'dumbbell', label: t('nav_library') }
         ]
       : [
@@ -605,9 +609,9 @@
     else if (subRoute === 'settings') main.innerHTML = renderSettingsScreen();
     else if (subRoute && subRoute.startsWith('exercise:')) main.innerHTML = renderExerciseDetailScreen(subRoute.slice(9));
     else if (subRoute && subRoute.startsWith('coach-client:')) main.innerHTML = C.renderCoachClientDetail(subRoute.slice(13), ctx);
-    else if (currentTab === 'coach-dashboard') main.innerHTML = C.renderCoachDashboard(ctx);
     else if (currentTab === 'coach-clients') main.innerHTML = C.renderCoachClients(ctx);
     else if (currentTab === 'coach-programs') main.innerHTML = C.renderCoachPrograms(ctx);
+    else if (currentTab === 'coach-diets') main.innerHTML = C.renderCoachDietPlans(ctx);
     else if (currentTab === 'today') main.innerHTML = renderTodayScreen(coachSnap);
     else if (currentTab === 'progress') main.innerHTML = renderProgressScreen();
     else if (currentTab === 'library') main.innerHTML = renderLibraryScreen();
@@ -1300,7 +1304,9 @@
       groups.get(ex.primaryMuscle).push(ex);
     });
 
+    const isCoach = activeAccount && activeAccount.role === 'COACH';
     return `
+      ${isCoach ? C.renderCoachHeaderBar({ appState: state }, tr4('EXERCISE CATALOG', 'بانک حرکات', 'دليل التمارين', 'ÜBUNGSKATALOG'), t('library'), `${catalog.length} ${tr4('movements', 'حرکت', 'تمرين', 'Übungen')}`) : `
       <div class="row-between">
         <div>
           <span class="eyebrow">CATALOG · ${catalog.length} MOVEMENTS</span>
@@ -1310,9 +1316,13 @@
           <button type="button" class="circle-icon-btn" data-action="toggle-lib-fav" style="${libFavOnly ? 'color:var(--amber);border-color:var(--amber)' : ''}" title="Favourites">${libFavOnly ? A.icon('star') : A.icon('starOutline')}</button>
           <button type="button" class="circle-icon-btn" data-action="open-create-ex" title="Create Exercise">${A.icon('plus')}</button>
         </div>
-      </div>
+      </div>`}
 
-      <input id="lib-search-in" class="input" type="search" placeholder="Search exercises..." value="${esc(libQuery)}"/>
+      <div class="row-gap">
+        <input id="lib-search-in" class="input" style="flex:1" type="search" placeholder="${tr4('Search exercises...', 'جستجوی حرکت...', 'ابحث عن تمرين...', 'Übungen suchen...')}" value="${esc(libQuery)}"/>
+        ${isCoach ? `<button type="button" class="circle-icon-btn" data-action="toggle-lib-fav" style="${libFavOnly ? 'color:var(--amber);border-color:var(--amber)' : ''}" title="Favourites">${libFavOnly ? A.icon('star') : A.icon('starOutline')}</button>
+        <button type="button" class="circle-icon-btn" data-action="open-create-ex" title="Create Exercise">${A.icon('plus')}</button>` : ''}
+      </div>
 
       <div class="h-scroll">
         ${muscles.map((m) => `<button type="button" class="chip ${libMuscle === m ? 'active' : ''}" data-action="lib-muscle" data-m="${m}">${m === 'BACK' ? 'Back / Lats' : m}</button>`).join('')}
@@ -2033,16 +2043,43 @@
     bindModalEvents();
   }
 
+  function defaultDietMeals() {
+    return [
+      { id: 'meal_b', name: 'Breakfast', timeHint: '08:00', items: [], notes: '' },
+      { id: 'meal_l', name: 'Lunch', timeHint: '13:00', items: [], notes: '' },
+      { id: 'meal_d', name: 'Dinner', timeHint: '20:00', items: [], notes: '' },
+      { id: 'meal_s', name: 'Snack', timeHint: '16:30', items: [], notes: '' }
+    ];
+  }
+
+  function mealSlotLabel(slot) {
+    if (slot === 'Breakfast') return tr4('Breakfast', 'صبحانه', 'الإفطار', 'Frühstück');
+    if (slot === 'Lunch') return tr4('Lunch', 'ناهار', 'الغداء', 'Mittagessen');
+    if (slot === 'Dinner') return tr4('Dinner', 'شام', 'العشاء', 'Abendessen');
+    return tr4('Snack', 'میان‌وعده', 'وجبة خفيفة', 'Snack');
+  }
+
   function renderCreateProgramModal() {
     const day = progDraft.days[progDraft.activeDayIdx] || progDraft.days[0];
-    const list = filterExercisesByQuery(modalExQuery);
+    const muscles = ['ALL', 'CHEST', 'BACK', 'SHOULDERS', 'BICEPS', 'TRICEPS', 'QUADS', 'HAMSTRINGS', 'GLUTES', 'CALVES', 'CORE', 'CARDIO'];
+    const baseList = filterExercisesByQuery(modalExQuery);
+    const list = modalExMuscle === 'ALL' ? baseList : baseList.filter((ex) => ex.primaryMuscle === modalExMuscle);
+    const isEditing = Boolean(progDraft.editingProgramId);
+    const assignCli = progDraft.assignClientId ? clients.find((c) => c.id === progDraft.assignClientId) : null;
     openModal(`
-      <div class="row-between"><h2 class="h2">${tr4('Create Program', 'ساخت برنامه تمرینی', 'إنشاء برنامج', 'Programm erstellen')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+      <div class="row-between"><h2 class="h2">${isEditing ? tr4('Edit Workout Plan', 'ویرایش برنامه تمرینی', 'تعديل برنامج التمرين', 'Trainingsplan bearbeiten') : tr4('New Workout Plan', 'برنامه تمرینی جدید', 'برنامج تمرين جديد', 'Neuer Trainingsplan')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+      ${assignCli ? `<div class="sub-box" style="font-size:12px;border-color:rgba(168,238,45,0.45)">${tr4('Client', 'شاگرد', 'المتدرب', 'Klient')}: <strong>${esc(assignCli.fullName)}</strong></div>` : ''}
       <input id="pr-title" class="input" placeholder="${tr4('Program title (e.g. 4-Day Hypertrophy)', 'عنوان برنامه (مثلاً ۴ روزه هایپرتروفی)', 'عنوان البرنامج (مثال: 4 أيام)', 'Programmtitel (z.B. 4-Tage-Split)')}" value="${esc(progDraft.title)}"/>
       <div class="bento-2">
-        <input id="pr-goal" class="input" placeholder="${tr4('Goal (Strength)', 'هدف', 'الهدف', 'Ziel')}" value="${esc(progDraft.goal)}"/>
+        <input id="pr-goal" class="input" placeholder="${tr4('Goal (Hypertrophy)', 'هدف', 'الهدف', 'Ziel')}" value="${esc(progDraft.goal)}"/>
         <input id="pr-weeks" class="input" type="number" min="1" value="${progDraft.weeks}" placeholder="${tr4('Weeks', 'هفته', 'أسابيع', 'Wochen')}"/>
       </div>
+      ${!isEditing && clients.length ? `
+        <select id="pr-assign-cid">
+          <option value="">${tr4('— Optional: Assign to client —', '— اختیاری: انتساب به شاگرد —', '— اختياري: تعيين لمتدرب —', '— Optional: Klient zuweisen —')}</option>
+          ${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === progDraft.assignClientId ? 'selected' : ''}>${esc(c.fullName)}</option>`).join('')}
+        </select>
+      ` : ''}
       <div class="chip-row">
         ${progDraft.days.map((d, idx) => `<button type="button" class="chip ${idx === progDraft.activeDayIdx ? 'active' : ''}" data-action="pr-switch-day" data-i="${idx}">${tr4(`Day ${idx + 1}`, `روز ${idx + 1}`, `اليوم ${idx + 1}`, `Tag ${idx + 1}`)} (${d.slugs.length})</button>`).join('')}
         <button type="button" class="chip" data-action="pr-add-day">${tr4('+ Day', '+ روز', '+ يوم', '+ Tag')}</button>
@@ -2051,16 +2088,155 @@
       <div class="prog-day-card">
         <input id="pr-day-title" class="input" placeholder="${tr4('Day title', 'عنوان روز', 'عنوان اليوم', 'Tagestitel')}" value="${esc(day.title)}"/>
         <input id="modal-ex-search" class="input" type="search" placeholder="${tr4('Search all 473 exercises...', 'جستجو در ۴۷۳ حرکت...', 'ابحث في 473 تمرينًا...', 'Alle 473 Übungen suchen...')}" value="${esc(modalExQuery)}"/>
-        <div class="muted" style="font-size:12px">${tr4(`${day.slugs.length} exercises in this day`, `${day.slugs.length} حرکت در این روز`, `${day.slugs.length} تمارين في هذا اليوم`, `${day.slugs.length} Übungen an diesem Tag`)}</div>
-        <div class="ex-pick-list" style="max-height:175px">
-          ${list.map((ex) => {
+        <div class="h-scroll">
+          ${muscles.map((m) => `<button type="button" class="chip ${modalExMuscle === m ? 'active' : ''}" data-action="pr-muscle" data-m="${m}">${m === 'BACK' ? 'Back' : m}</button>`).join('')}
+        </div>
+        <div class="muted" style="font-size:12px">${tr4(`${day.slugs.length} exercises selected in this day`, `${day.slugs.length} حرکت در این روز انتخاب شده`, `${day.slugs.length} تمارين مختارة`, `${day.slugs.length} Übungen gewählt`)}</div>
+        <div class="ex-pick-list" style="max-height:220px">
+          ${list.slice(0, 60).map((ex) => {
             const sel = day.slugs.includes(ex.slug);
             const mLbl = ex.primaryMuscle === 'BACK' ? 'Back / Lats' : ex.primaryMuscle;
-            return `<button type="button" class="ex-pick-row ${sel ? 'selected' : ''}" data-action="pr-toggle-slug" data-slug="${esc(ex.slug)}"><span><strong>${sel ? '✓ ' : ''}${esc(ex.name)}</strong><div class="muted" style="font-size:11px">${esc(ex.equipment || '')}</div></span><span class="badge-pill ${sel ? 'warn' : ''}">${esc(mLbl)}</span></button>`;
+            return `<button type="button" class="ex-pick-row ${sel ? 'selected' : ''}" data-action="pr-toggle-slug" data-slug="${esc(ex.slug)}"><span class="row-gap" style="min-width:0;text-align:start"><span style="width:36px;height:36px;flex-shrink:0;display:inline-block">${A.exerciseArtHtml(ex.slug)}</span><span style="min-width:0"><strong>${sel ? '✓ ' : ''}${esc(ex.name)}</strong><div class="muted" style="font-size:11px">${esc(ex.equipment || '')}</div></span></span><span class="badge-pill ${sel ? 'warn' : ''}">${esc(mLbl)}</span></button>`;
           }).join('') || `<div class="muted">${tr4('No matching exercises.', 'حرکتی یافت نشد.', 'لا توجد تمارين مطابقة.', 'Keine passenden Übungen.')}</div>`}
         </div>
       </div>
-      <button type="button" class="pill-btn peach-btn full" data-action="save-program">${tr4(`Save Program (${progDraft.days.length} ${progDraft.days.length === 1 ? 'Day' : 'Days'})`, `ذخیره برنامه (${progDraft.days.length} روز)`, `حفظ البرنامج (${progDraft.days.length} أيام)`, `Programm speichern (${progDraft.days.length} Tage)`)}</button>
+      <button type="button" class="pill-btn peach-btn full" data-action="save-program">${isEditing ? tr4('Save Changes', 'ذخیره تغییرات', 'حفظ التغييرات', 'Änderungen speichern') : tr4(`Save Workout (${progDraft.days.length} ${progDraft.days.length === 1 ? 'Day' : 'Days'})`, `ذخیره برنامه (${progDraft.days.length} روز)`, `حفظ البرنامج (${progDraft.days.length} أيام)`, `Plan speichern (${progDraft.days.length} Tage)`)}</button>
+    `);
+    bindModalEvents();
+  }
+
+  function renderDietPlanModal() {
+    const meals = dietDraft.meals && dietDraft.meals.length ? dietDraft.meals : (dietDraft.meals = defaultDietMeals());
+    const activeMeal = meals[dietDraft.activeMealIdx] || meals[0];
+    const q = (dietDraft.foodQuery || '').trim().toLowerCase();
+    const cf = dietDraft.cuisineFilter || 'ALL';
+    const customList = (state.customFoods || []).map((cfItem) => ({
+      id: cfItem.id || `custom_${cfItem.name}`,
+      nameEn: cfItem.name,
+      nameFa: cfItem.name,
+      cuisine: 'CUSTOM',
+      per100g: { calories: cfItem.kcal || 0, proteinG: cfItem.p || 0, carbsG: cfItem.c || 0, totalFatG: cfItem.f || 0 }
+    }));
+    const allFoods = [...foodsCatalog, ...customList];
+    const filteredFoods = allFoods.filter((f) => {
+      if (cf !== 'ALL' && f.cuisine !== cf) return false;
+      if (q && !(`${f.nameEn || ''} ${f.nameFa || ''}`).toLowerCase().includes(q)) return false;
+      return true;
+    }).slice(0, 30);
+    const totalPlannedKcal = meals.reduce((s, m) => s + (m.items || []).reduce((s2, it) => s2 + (Number(it.calories) || 0), 0), 0);
+    const isEditing = Boolean(dietDraft.editingDietId);
+
+    openModal(`
+      <div class="row-between"><h2 class="h2">${isEditing ? tr4('Edit Diet Plan', 'ویرایش رژیم غذایی', 'تعديل الخطة الغذائية', 'Ernährungsplan bearbeiten') : tr4('New Diet Plan', 'طراحی رژیم غذایی جدید', 'خطة غذائية جديدة', 'Neuer Ernährungsplan')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+      <input id="dt-title" class="input" placeholder="${tr4('Plan title (e.g. Lean Cut 1900 kcal)', 'عنوان رژیم (مثلاً کات ۱۹۰۰ کالری)', 'عنوان الخطة', 'Plantitel')}" value="${esc(dietDraft.title)}"/>
+      <div class="bento-2">
+        <select id="dt-client">
+          <option value="">${tr4('— Unassigned —', '— بدون شاگرد —', '— غير معين —', '— Nicht zugewiesen —')}</option>
+          ${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === dietDraft.clientId ? 'selected' : ''}>${esc(c.fullName)}</option>`).join('')}
+        </select>
+        <select id="dt-goal">
+          <option value="FAT_LOSS" ${dietDraft.goal === 'FAT_LOSS' ? 'selected' : ''}>${tr4('Fat Loss', 'چربی‌سوزی', 'حرق الدهون', 'Fettabbau')}</option>
+          <option value="RECOMPOSITION" ${dietDraft.goal === 'RECOMPOSITION' ? 'selected' : ''}>${tr4('Recomp', 'فرم‌دهی و ریکامپ', 'إعادة تشكيل', 'Rekomposition')}</option>
+          <option value="HYPERTROPHY" ${dietDraft.goal === 'HYPERTROPHY' ? 'selected' : ''}>${tr4('Muscle Gain', 'عضله‌سازی', 'بناء عضلات', 'Muskelaufbau')}</option>
+          <option value="MAINTENANCE" ${dietDraft.goal === 'MAINTENANCE' ? 'selected' : ''}>${tr4('Maintenance', 'تثبیت وزن', 'ثبات', 'Erhaltung')}</option>
+        </select>
+      </div>
+      <div class="row-between" style="gap:6px">
+        <div class="bento-4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1">
+          <div><label class="field-label">kcal</label><input id="dt-kcal" class="input" type="number" value="${dietDraft.targetCalories}"/></div>
+          <div><label class="field-label">P (g)</label><input id="dt-p" class="input" type="number" value="${dietDraft.targetProteinG}"/></div>
+          <div><label class="field-label">C (g)</label><input id="dt-c" class="input" type="number" value="${dietDraft.targetCarbsG}"/></div>
+          <div><label class="field-label">F (g)</label><input id="dt-f" class="input" type="number" value="${dietDraft.targetFatG}"/></div>
+        </div>
+      </div>
+      <div class="bento-2">
+        <div><label class="field-label">${tr4('Water (L)', 'آب روزانه (L)', 'الماء (L)', 'Wasser (L)')}</label><input id="dt-water" class="input" type="number" step="0.5" value="${dietDraft.waterLiters}"/></div>
+        <button type="button" class="pill-btn small full" style="align-self:end" data-action="diet-auto-calc">${tr4('Auto-Calc Targets', 'محاسبه خودکار', 'حساب تلقائي', 'Auto-Berechnen')}</button>
+      </div>
+      <div class="chip-row">
+        ${meals.map((m, i) => `<button type="button" class="chip ${i === dietDraft.activeMealIdx ? 'active' : ''}" data-action="diet-switch-meal" data-i="${i}">${esc(mealSlotLabel(m.name))} (${(m.items || []).length})</button>`).join('')}
+      </div>
+      <div class="sub-box col-gap">
+        <div class="row-between">
+          <strong>${esc(mealSlotLabel(activeMeal.name))}</strong>
+          <span class="muted" style="font-size:11px">${tr4('Planned total', 'جمع کل چیده‌شده', 'الإجمالي', 'Geplant')}: ${totalPlannedKcal} kcal</span>
+        </div>
+        ${(activeMeal.items || []).length ? activeMeal.items.map((it, idx) => `
+          <div class="row-between" style="font-size:12px;gap:6px">
+            <div style="flex:1;min-width:0"><strong>${esc(it.name)}</strong><div class="muted">${Math.round(it.grams)} g · ${it.calories} kcal (P${Math.round(it.proteinG)}/C${Math.round(it.carbsG)}/F${Math.round(it.fatG)})</div></div>
+            <div class="row-gap" style="gap:4px">
+              <button type="button" class="chip" style="padding:4px 8px" data-action="diet-food-delta" data-i="${idx}" data-d="-50">-50</button>
+              <button type="button" class="chip" style="padding:4px 8px" data-action="diet-food-delta" data-i="${idx}" data-d="50">+50</button>
+              <button type="button" class="circle-icon-btn" style="width:32px;height:32px" data-action="diet-food-remove" data-i="${idx}" aria-label="${tr4('Remove', 'حذف', 'حذف', 'Entfernen')}">${A.icon('close')}</button>
+            </div>
+          </div>
+        `).join('') : `<div class="muted" style="font-size:12px">${tr4('No foods yet. Tap a food below to add.', 'هنوز غذایی اضافه نشده؛ از لیست پایین انتخاب کنید.', 'لا توجد أطعمة بعد.', 'Noch keine Lebensmittel.')}</div>`}
+      </div>
+      <input id="diet-food-search" class="input" type="search" placeholder="${tr4('Search Iranian & international foods...', 'جستجو در غذای ایرانی و بین‌المللی...', 'ابحث عن طعام...', 'Lebensmittel suchen...')}" value="${esc(dietDraft.foodQuery)}"/>
+      <div class="h-scroll">
+        ${['ALL', 'IRANIAN', 'INTERNATIONAL', 'STAPLE'].map((c) => `<button type="button" class="chip ${cf === c ? 'active' : ''}" data-action="diet-cuisine" data-c="${c}">${c === 'ALL' ? tr4('All', 'همه', 'الكل', 'Alle') : c === 'IRANIAN' ? tr4('Iranian', 'ایرانی', 'إيراني', 'Iranisch') : c === 'INTERNATIONAL' ? tr4('Int’l', 'بین‌المللی', 'عالمي', 'Int.') : tr4('Staples', 'پایه', 'أساسي', 'Basis')}</button>`).join('')}
+      </div>
+      <div class="ex-pick-list" style="max-height:175px">
+        ${filteredFoods.map((f) => {
+          const p100 = f.per100g || {};
+          const disp = isFa() && f.nameFa ? f.nameFa : (f.nameEn || f.nameFa || f.id);
+          const defG = (f.servings && f.servings[0] && f.servings[0].grams) || 100;
+          const kcal = Math.round((p100.calories || 0) * defG / 100);
+          return `<button type="button" class="ex-pick-row" data-action="diet-add-food" data-fid="${esc(f.id)}" data-g="${defG}"><span><strong>${esc(disp)}</strong><div class="muted" style="font-size:11px">${defG} g · ${kcal} kcal</div></span><span class="badge-pill good">+ ${tr4('Add', 'افزودن', 'إضافة', '+')}</span></button>`;
+        }).join('') || `<div class="muted">${tr4('No foods match search.', 'غذایی یافت نشد.', 'لا نتائج.', 'Keine Treffer.')}</div>`}
+      </div>
+      <div class="row-gap" style="gap:6px">
+        <input id="dt-cust-name" class="input" style="flex:2" placeholder="${tr4('Custom food name...', 'غذای دلخواه...', 'طعام مخصص...', 'Eigenes Essen...')}"/>
+        <input id="dt-cust-kcal" class="input" style="flex:1" type="number" placeholder="kcal"/>
+        <button type="button" class="pill-btn small" data-action="diet-add-custom-food">+</button>
+      </div>
+      <input id="dt-guidelines" class="input" placeholder="${tr4('Coach guidelines / supplements / timing...', 'توصیه‌های مربی / مکمل‌ها / زمان‌بندی...', 'إرشادات المدرب...', 'Hinweise...')}" value="${esc(dietDraft.guidelines)}"/>
+      <button type="button" class="pill-btn peach-btn full" data-action="save-diet">${isEditing ? tr4('Save Diet Changes', 'ذخیره تغییرات رژیم', 'حفظ التغييرات', 'Änderungen speichern') : tr4('Save Diet Plan', 'ذخیره رژیم غذایی', 'حفظ الخطة الغذائية', 'Ernährungsplan speichern')}</button>
+    `);
+    bindModalEvents();
+  }
+
+  function renderSharePdfModal() {
+    const cli = clients.find((c) => c.id === shareDraft.clientId) || null;
+    const prog = programs.find((p) => p.id === shareDraft.programId) || null;
+    const diet = (state.dietPlans || []).find((d) => d.id === shareDraft.dietId) || null;
+    const coach = coachProfiles.find((c) => activeAccount && c.id === activeAccount.linkedProfileId) || coachProfiles[0] || { displayName: activeAccount ? activeAccount.displayName : 'Coach' };
+    const summary = window.VarzinPlanPdf ? window.VarzinPlanPdf.buildShareSummary(state.prefs.lang || 'FA', coach.displayName, cli, prog, diet, shareDraft.scope) : '';
+
+    openModal(`
+      <div class="row-between"><h2 class="h2">${tr4('Export PDF & Share', 'خروجی PDF و ارسال', 'تصدير PDF ومشاركة', 'PDF-Export & Teilen')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+      <label class="field-label">${tr4('Client', 'شاگرد', 'المتدرب', 'Klient')}</label>
+      <select id="sh-client" data-action="share-client-change">
+        <option value="">${tr4('— Select Client —', '— انتخاب شاگرد —', '— اختر متدرب —', '— Klient wählen —')}</option>
+        ${clients.map((c) => `<option value="${esc(c.id)}" ${c.id === shareDraft.clientId ? 'selected' : ''}>${esc(c.fullName)}</option>`).join('')}
+      </select>
+      <label class="field-label">${tr4('Client Phone Number (WhatsApp / Telegram)', 'شماره تماس شاگرد (واتساپ / تلگرام)', 'رقم هاتف المتدرب', 'Telefonnummer des Klienten')}</label>
+      <input id="sh-phone" class="input" dir="ltr" type="tel" placeholder="+98 912 000 0000" value="${esc(shareDraft.phone || '')}"/>
+      <div class="seg-pills" style="width:100%">
+        <button type="button" class="seg-pill ${shareDraft.scope === 'BOTH' ? 'active' : ''}" style="flex:1" data-action="share-scope" data-scope="BOTH">${tr4('Both', 'هر دو', 'كلاهما', 'Beide')}</button>
+        <button type="button" class="seg-pill ${shareDraft.scope === 'WORKOUT' ? 'active' : ''}" style="flex:1" data-action="share-scope" data-scope="WORKOUT">${tr4('Workout', 'تمرین', 'تمرين', 'Training')}</button>
+        <button type="button" class="seg-pill ${shareDraft.scope === 'DIET' ? 'active' : ''}" style="flex:1" data-action="share-scope" data-scope="DIET">${tr4('Diet', 'رژیم', 'حمية', 'Diät')}</button>
+      </div>
+      <div class="bento-2">
+        <select id="sh-prog" data-action="share-plan-change">
+          <option value="">${tr4('No workout', 'بدون تمرین', 'بدون تمرين', 'Kein Training')}</option>
+          ${programs.map((p) => `<option value="${esc(p.id)}" ${p.id === shareDraft.programId ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}
+        </select>
+        <select id="sh-diet" data-action="share-plan-change">
+          <option value="">${tr4('No diet', 'بدون رژیم', 'بدون حمية', 'Keine Diät')}</option>
+          ${(state.dietPlans || []).map((d) => `<option value="${esc(d.id)}" ${d.id === shareDraft.dietId ? 'selected' : ''}>${esc(d.title)}</option>`).join('')}
+        </select>
+      </div>
+      <button type="button" class="pill-btn peach-btn full" data-action="share-exec" data-via="pdf">${tr4('Open Printable A4 PDF', 'دریافت / چاپ فایل PDF (A4)', 'فتح PDF للطباعة', 'A4-PDF drucken / speichern')}</button>
+      <div class="bento-2" style="gap:8px">
+        <button type="button" class="pill-btn small full" style="background:#16a34a;color:#fff;border:none" data-action="share-exec" data-via="whatsapp">WhatsApp</button>
+        <button type="button" class="pill-btn small full" style="background:#0284c7;color:#fff;border:none" data-action="share-exec" data-via="telegram">Telegram</button>
+      </div>
+      <div class="bento-2" style="gap:8px">
+        <button type="button" class="pill-btn small full" data-action="share-exec" data-via="system">${tr4('Share Sheet', 'اشتراک‌گذاری', 'مشاركة', 'Teilen')}</button>
+        <button type="button" class="pill-btn small full" data-action="share-exec" data-via="copy">${tr4('Copy Text', 'کپی متن برنامه', 'نسخ النص', 'Text kopieren')}</button>
+      </div>
+      <pre class="sub-box" style="font-size:11px;max-height:130px;overflow:auto;white-space:pre-wrap;font-family:inherit">${esc(summary)}</pre>
     `);
     bindModalEvents();
   }
@@ -2071,8 +2247,21 @@
     const prTitle = document.getElementById('pr-title'); if (prTitle) progDraft.title = prTitle.value;
     const prGoal = document.getElementById('pr-goal'); if (prGoal) progDraft.goal = prGoal.value;
     const prWeeks = document.getElementById('pr-weeks'); if (prWeeks) progDraft.weeks = Math.max(1, Number(prWeeks.value) || 4);
+    const prAssignCid = document.getElementById('pr-assign-cid'); if (prAssignCid) progDraft.assignClientId = prAssignCid.value;
     const prDayTitle = document.getElementById('pr-day-title');
     if (prDayTitle && progDraft.days[progDraft.activeDayIdx]) progDraft.days[progDraft.activeDayIdx].title = prDayTitle.value;
+    const dtTitle = document.getElementById('dt-title'); if (dtTitle) dietDraft.title = dtTitle.value;
+    const dtCli = document.getElementById('dt-client'); if (dtCli) dietDraft.clientId = dtCli.value;
+    const dtGoal = document.getElementById('dt-goal'); if (dtGoal) dietDraft.goal = dtGoal.value;
+    const dtKcal = document.getElementById('dt-kcal'); if (dtKcal) dietDraft.targetCalories = Math.max(800, Number(dtKcal.value) || 2000);
+    const dtP = document.getElementById('dt-p'); if (dtP) dietDraft.targetProteinG = Math.max(20, Number(dtP.value) || 120);
+    const dtC = document.getElementById('dt-c'); if (dtC) dietDraft.targetCarbsG = Math.max(0, Number(dtC.value) || 200);
+    const dtF = document.getElementById('dt-f'); if (dtF) dietDraft.targetFatG = Math.max(10, Number(dtF.value) || 60);
+    const dtW = document.getElementById('dt-water'); if (dtW) dietDraft.waterLiters = Math.max(0.5, Number(dtW.value) || 2.5);
+    const dtG = document.getElementById('dt-guidelines'); if (dtG) dietDraft.guidelines = dtG.value;
+    const shPhone = document.getElementById('sh-phone'); if (shPhone) shareDraft.phone = shPhone.value;
+    const shProg = document.getElementById('sh-prog'); if (shProg) shareDraft.programId = shProg.value;
+    const shDiet = document.getElementById('sh-diet'); if (shDiet) shareDraft.dietId = shDiet.value;
   }
 
   function bindModalEvents() {
@@ -2088,6 +2277,8 @@
     if (fpG) fpG.addEventListener('change', () => { foodPickerState.grams = Math.max(1, Number(fpG.value) || 100); openRichFoodPickerModal(); bindModalEvents(); });
     const fpS = document.getElementById('fp-search');
     if (fpS) fpS.addEventListener('input', () => { foodPickerState.query = fpS.value; openRichFoodPickerModal(); bindModalEvents(); const f = document.getElementById('fp-search'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } });
+    const dfS = document.getElementById('diet-food-search');
+    if (dfS) dfS.addEventListener('input', () => { syncDraftModalFields(); dietDraft.foodQuery = dfS.value; renderDietPlanModal(); const f = document.getElementById('diet-food-search'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } });
     const ms = document.getElementById('modal-ex-search');
     if (ms) {
       ms.addEventListener('input', () => {
@@ -2308,7 +2499,7 @@
         restTimerSec = 0;
         saveState();
         subRoute = null;
-        currentTab = (activeAccount && activeAccount.role === 'COACH') ? 'coach-dashboard' : 'today';
+        currentTab = (activeAccount && activeAccount.role === 'COACH') ? 'coach-clients' : 'today';
         render();
         openModal(`
           <div style="text-align:center" class="col-gap">
@@ -2982,10 +3173,12 @@
         break;
       }
       case 'open-client-modal': case 'open-edit-client': {
+        e && e.stopPropagation();
         const cl = act === 'open-edit-client' ? clients.find((c) => c.id === el.dataset.id) : null;
         openModal(`
           <div class="row-between"><h2 class="h2">${cl ? tr4('Edit Client', 'ویرایش شاگرد', 'تعديل المتدرب', 'Klient bearbeiten') : tr4('New Client', 'شاگرد جدید', 'متدرب جديد', 'Neuer Klient')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
           <label class="field-label">${tr4('Full Name', 'نام و نام خانوادگی', 'الاسم الكامل', 'Vollständiger Name')}</label><input id="cl-name" class="input" value="${cl ? esc(cl.fullName) : ''}"/>
+          <label class="field-label">${tr4('Phone Number (WhatsApp / Telegram)', 'شماره تماس شاگرد (واتساپ / تلگرام)', 'رقم هاتف المتدرب', 'Telefonnummer')}</label><input id="cl-phone" class="input" dir="ltr" type="tel" value="${cl ? esc(cl.phone || '') : ''}" placeholder="+98 912 000 0000"/>
           <label class="field-label">${tr4('Goal', 'هدف', 'الهدف', 'Ziel')}</label><input id="cl-goal" class="input" value="${cl ? esc(cl.goal) : ''}" placeholder="${tr4('Strength & Recomp', 'قدرتی و فرم‌دهی', 'القوة وإعادة التشكيل', 'Kraft & Rekomposition')}"/>
           <div class="bento-3">
             <div><label class="field-label">${tr4('Age', 'سن', 'العمر', 'Alter')}</label><input id="cl-age" class="input" type="number" value="${cl ? cl.age : 28}"/></div>
@@ -3009,6 +3202,7 @@
           id: cid,
           coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
           fullName: name,
+          phone: (document.getElementById('cl-phone')?.value || '').trim(),
           goal: (document.getElementById('cl-goal').value || '').trim() || 'Fitness',
           age: Number(document.getElementById('cl-age').value) || 28,
           heightCm: Number(document.getElementById('cl-ht').value) || 175,
@@ -3068,14 +3262,42 @@
         break;
       }
       case 'open-program-modal': {
+        e && e.stopPropagation();
         modalExQuery = '';
-        progDraft = {
-          title: '',
-          goal: tr4('Hypertrophy', 'عضله‌سازی', 'بناء العضلات', 'Muskelaufbau'),
-          weeks: 6,
-          activeDayIdx: 0,
-          days: [{ title: tr4('Day 1 — Full Split', 'روز ۱ — تمام بدن', 'اليوم 1 — تقسيم كامل', 'Tag 1 — Ganzkörper'), slugs: [] }]
-        };
+        modalExMuscle = 'ALL';
+        const existingPid = el.dataset.pid || '';
+        const preCid = el.dataset.cid || '';
+        const existing = existingPid ? programs.find((p) => p.id === existingPid) : null;
+        if (existing) {
+          progDraft = {
+            editingProgramId: existing.id,
+            assignClientId: preCid,
+            title: existing.title || '',
+            goal: existing.goal || tr4('Hypertrophy', 'عضله‌سازی', 'بناء العضلات', 'Muskelaufbau'),
+            weeks: existing.durationWeeks || 6,
+            activeDayIdx: 0,
+            days: (existing.days && existing.days.length ? existing.days : [{ title: tr4('Day 1 — Full Split', 'روز ۱ — تمام بدن', 'اليوم 1 — تقسيم كامل', 'Tag 1 — Ganzkörper'), exercises: [] }]).map((d) => ({
+              title: d.title || 'Day',
+              slugs: (d.exercises || []).map((ex) => ex.slug)
+            }))
+          };
+        } else {
+          progDraft = {
+            editingProgramId: '',
+            assignClientId: preCid,
+            title: '',
+            goal: tr4('Hypertrophy', 'عضله‌سازی', 'بناء العضلات', 'Muskelaufbau'),
+            weeks: 6,
+            activeDayIdx: 0,
+            days: [{ title: tr4('Day 1 — Full Split', 'روز ۱ — تمام بدن', 'اليوم 1 — تقسيم كامل', 'Tag 1 — Ganzkörper'), slugs: [] }]
+          };
+        }
+        renderCreateProgramModal();
+        break;
+      }
+      case 'pr-muscle': {
+        syncDraftModalFields();
+        modalExMuscle = el.dataset.m || 'ALL';
         renderCreateProgramModal();
         break;
       }
@@ -3132,19 +3354,327 @@
             })
           };
         });
+        const isEditing = Boolean(progDraft.editingProgramId);
+        const progId = isEditing ? progDraft.editingProgramId : Repo.makeId('prog');
+        const oldProg = isEditing ? programs.find((p) => p.id === progId) : null;
         const prog = {
-          id: Repo.makeId('prog'),
-          coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
+          id: progId,
+          coachId: (oldProg && oldProg.coachId) || (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
           title,
           goal,
           durationWeeks: weeks,
-          description: '',
+          description: (oldProg && oldProg.description) || '',
           days
         };
         Repo.saveEntity(Repo.STORES.PROGRAMS, prog).then((saved) => {
-          programs.push(saved);
-          closeModal(); render(); toast(tr4(`Program created (${days.length} days)`, `برنامه ساخته شد (${days.length} روز)`, `تم إنشاء البرنامج (${days.length} أيام)`, `Programm erstellt (${days.length} Tage)`));
+          programs = programs.filter((p) => p.id !== saved.id).concat([saved]);
+          if (progDraft.assignClientId) {
+            const exists = assignments.some((a) => a.clientId === progDraft.assignClientId && a.programId === saved.id && a.status === 'ACTIVE');
+            if (!exists) {
+              const asg = {
+                id: Repo.makeId('asgn'),
+                coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
+                clientId: progDraft.assignClientId,
+                programId: saved.id,
+                startDateMs: Date.now(),
+                status: 'ACTIVE',
+                notes: ''
+              };
+              return Repo.saveEntity(Repo.STORES.ASSIGNMENTS, asg).then((asgSaved) => {
+                assignments.push(asgSaved);
+                closeModal(); render(); toast(tr4('Workout plan saved & assigned', 'برنامه تمرینی ذخیره و منتسب شد', 'تم حفظ البرنامج وتعيينه', 'Trainingsplan gespeichert'));
+              });
+            }
+          }
+          closeModal(); render(); toast(isEditing ? tr4('Workout plan updated', 'برنامه تمرینی به‌روز شد', 'تم تحديث البرنامج', 'Trainingsplan aktualisiert') : tr4(`Program created (${days.length} days)`, `برنامه ساخته شد (${days.length} روز)`, `تم إنشاء البرنامج (${days.length} أيام)`, `Programm erstellt (${days.length} Tage)`));
         });
+        break;
+      }
+      case 'open-diet-modal': {
+        e && e.stopPropagation();
+        const existingDid = el.dataset.did || '';
+        const preCid = el.dataset.cid || '';
+        const existing = existingDid ? (state.dietPlans || []).find((d) => d.id === existingDid) : null;
+        if (existing) {
+          dietDraft = {
+            editingDietId: existing.id,
+            clientId: existing.clientId || preCid,
+            title: existing.title || '',
+            goal: existing.goal || 'RECOMPOSITION',
+            targetCalories: existing.targetCalories || 2200,
+            targetProteinG: existing.targetProteinG || 155,
+            targetCarbsG: existing.targetCarbsG || 230,
+            targetFatG: existing.targetFatG || 70,
+            waterLiters: existing.waterLiters || 2.5,
+            guidelines: existing.guidelines || '',
+            activeMealIdx: 0,
+            cuisineFilter: 'ALL',
+            foodQuery: '',
+            meals: (existing.meals && existing.meals.length ? existing.meals : defaultDietMeals()).map((m) => ({
+              id: m.id, name: m.name, timeHint: m.timeHint || '', notes: m.notes || '',
+              items: (m.items || []).map((it) => Object.assign({}, it))
+            }))
+          };
+        } else {
+          dietDraft = {
+            editingDietId: '',
+            clientId: preCid,
+            title: '',
+            goal: 'RECOMPOSITION',
+            targetCalories: 2200,
+            targetProteinG: 155,
+            targetCarbsG: 230,
+            targetFatG: 70,
+            waterLiters: 2.5,
+            guidelines: '',
+            activeMealIdx: 0,
+            cuisineFilter: 'ALL',
+            foodQuery: '',
+            meals: defaultDietMeals()
+          };
+        }
+        renderDietPlanModal();
+        break;
+      }
+      case 'diet-switch-meal': {
+        syncDraftModalFields();
+        dietDraft.activeMealIdx = Math.max(0, Math.min(3, Number(el.dataset.i) || 0));
+        renderDietPlanModal();
+        break;
+      }
+      case 'diet-cuisine': {
+        syncDraftModalFields();
+        dietDraft.cuisineFilter = el.dataset.c || 'ALL';
+        renderDietPlanModal();
+        break;
+      }
+      case 'diet-auto-calc': {
+        syncDraftModalFields();
+        const cli = clients.find((c) => c.id === dietDraft.clientId);
+        const w = (cli && Number(cli.startingWeightKg)) || 75;
+        const mult = dietDraft.goal === 'FAT_LOSS' ? 25 : dietDraft.goal === 'HYPERTROPHY' ? 35 : dietDraft.goal === 'MAINTENANCE' ? 31 : 28;
+        const kcal = Math.round((w * mult) / 50) * 50;
+        const prot = Math.round(w * 2.0);
+        const fat = Math.round((kcal * 0.27) / 9);
+        const carb = Math.max(60, Math.round((kcal - prot * 4 - fat * 9) / 4));
+        dietDraft.targetCalories = kcal;
+        dietDraft.targetProteinG = prot;
+        dietDraft.targetFatG = fat;
+        dietDraft.targetCarbsG = carb;
+        dietDraft.waterLiters = Math.max(2.0, Math.round(w * 0.038 * 2) / 2);
+        renderDietPlanModal();
+        break;
+      }
+      case 'diet-add-food': {
+        syncDraftModalFields();
+        const fid = el.dataset.fid;
+        const grams = Math.max(10, Number(el.dataset.g) || 100);
+        const customList = (state.customFoods || []).map((cfItem) => ({
+          id: cfItem.id || `custom_${cfItem.name}`,
+          nameEn: cfItem.name,
+          nameFa: cfItem.name,
+          per100g: { calories: cfItem.kcal || 0, proteinG: cfItem.p || 0, carbsG: cfItem.c || 0, totalFatG: cfItem.f || 0 }
+        }));
+        const f = [...foodsCatalog, ...customList].find((x) => x.id === fid);
+        if (!f) break;
+        const p100 = f.per100g || {};
+        const meal = dietDraft.meals[dietDraft.activeMealIdx];
+        if (!meal) break;
+        meal.items.push({
+          id: Repo.makeId('df'),
+          foodId: f.id,
+          name: isFa() && f.nameFa ? f.nameFa : (f.nameEn || f.nameFa || f.id),
+          grams,
+          calories: Math.round((p100.calories || 0) * grams / 100),
+          proteinG: Math.round((p100.proteinG || 0) * grams / 100),
+          carbsG: Math.round((p100.carbsG || 0) * grams / 100),
+          fatG: Math.round((p100.totalFatG || 0) * grams / 100)
+        });
+        renderDietPlanModal();
+        break;
+      }
+      case 'diet-food-delta': {
+        syncDraftModalFields();
+        const meal = dietDraft.meals[dietDraft.activeMealIdx];
+        const idx = Number(el.dataset.i);
+        const delta = Number(el.dataset.d) || 0;
+        const it = meal && meal.items[idx];
+        if (it) {
+          const oldG = Math.max(1, Number(it.grams) || 100);
+          const newG = Math.max(25, oldG + delta);
+          const ratio = newG / oldG;
+          it.grams = newG;
+          it.calories = Math.round((Number(it.calories) || 0) * ratio);
+          it.proteinG = Math.round((Number(it.proteinG) || 0) * ratio);
+          it.carbsG = Math.round((Number(it.carbsG) || 0) * ratio);
+          it.fatG = Math.round((Number(it.fatG) || 0) * ratio);
+        }
+        renderDietPlanModal();
+        break;
+      }
+      case 'diet-food-remove': {
+        syncDraftModalFields();
+        const meal = dietDraft.meals[dietDraft.activeMealIdx];
+        if (meal) meal.items.splice(Number(el.dataset.i), 1);
+        renderDietPlanModal();
+        break;
+      }
+      case 'diet-add-custom-food': {
+        syncDraftModalFields();
+        const name = (document.getElementById('dt-cust-name')?.value || '').trim();
+        const kcal = Math.max(0, Number(document.getElementById('dt-cust-kcal')?.value) || 0);
+        if (!name) { toast(tr4('Enter food name', 'نام غذا را وارد کنید', 'أدخل اسم الطعام', 'Name eingeben')); break; }
+        const meal = dietDraft.meals[dietDraft.activeMealIdx];
+        if (meal) {
+          meal.items.push({ id: Repo.makeId('df'), foodId: 'custom', name, grams: 100, calories: kcal, proteinG: 0, carbsG: 0, fatG: 0 });
+        }
+        renderDietPlanModal();
+        break;
+      }
+      case 'save-diet': {
+        syncDraftModalFields();
+        const isEditing = Boolean(dietDraft.editingDietId);
+        const id = isEditing ? dietDraft.editingDietId : Repo.makeId('diet');
+        const plan = {
+          id,
+          coachId: (activeAccount && activeAccount.linkedProfileId) || 'coach_demo',
+          clientId: dietDraft.clientId || '',
+          title: (dietDraft.title || '').trim() || tr4('Diet Plan', 'رژیم غذایی', 'خطة غذائية', 'Ernährungsplan'),
+          goal: dietDraft.goal || 'RECOMPOSITION',
+          targetCalories: Number(dietDraft.targetCalories) || 2200,
+          targetProteinG: Number(dietDraft.targetProteinG) || 155,
+          targetCarbsG: Number(dietDraft.targetCarbsG) || 230,
+          targetFatG: Number(dietDraft.targetFatG) || 70,
+          waterLiters: Number(dietDraft.waterLiters) || 2.5,
+          guidelines: (dietDraft.guidelines || '').trim(),
+          meals: dietDraft.meals,
+          updatedAt: Date.now()
+        };
+        state.dietPlans = (state.dietPlans || []).filter((d) => d.id !== id).concat([plan]);
+        saveState();
+        closeModal();
+        render();
+        toast(isEditing ? tr4('Diet plan updated', 'رژیم غذایی به‌روز شد', 'تم تحديث الخطة', 'Ernährungsplan aktualisiert') : tr4('Diet plan saved', 'رژیم غذایی ذخیره شد', 'تم حفظ الخطة الغذائية', 'Ernährungsplan gespeichert'));
+        break;
+      }
+      case 'del-diet': {
+        e && e.stopPropagation();
+        const did = el.dataset.id;
+        if (!window.confirm(tr4('Delete this diet plan?', 'آیا از حذف این رژیم غذایی مطمئن هستید؟', 'هل تريد حذف هذه الخطة؟', 'Ernährungsplan löschen?'))) break;
+        state.dietPlans = (state.dietPlans || []).filter((d) => d.id !== did);
+        saveState();
+        render();
+        toast(tr4('Diet plan deleted', 'رژیم غذایی حذف شد', 'تم الحذف', 'Gelöscht'));
+        break;
+      }
+      case 'open-assign-diet-pick': {
+        const did = el.dataset.did || '';
+        if (!clients.length) { toast(tr4('Add a client first', 'ابتدا یک شاگرد اضافه کنید', 'أضف متدرباً أولاً', 'Zuerst Klienten anlegen')); break; }
+        openModal(`
+          <div class="row-between"><h2 class="h2">${tr4('Assign Diet Plan', 'انتساب رژیم به شاگرد', 'تعيين خطة غذائية', 'Diät zuweisen')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+          <label class="field-label">${tr4('Client', 'شاگرد', 'المتدرب', 'Klient')}</label>
+          <select id="asd-cid">${clients.map((c) => `<option value="${esc(c.id)}">${esc(c.fullName)}</option>`).join('')}</select>
+          <button type="button" class="pill-btn peach-btn full" data-action="confirm-assign-diet" data-did="${esc(did)}">${tr4('Assign Diet', 'انتساب رژیم', 'تعيين', 'Zuweisen')}</button>
+        `);
+        bindModalEvents();
+        break;
+      }
+      case 'confirm-assign-diet': {
+        const did = el.dataset.did;
+        const cid = document.getElementById('asd-cid')?.value || '';
+        const plan = (state.dietPlans || []).find((d) => d.id === did);
+        if (plan && cid) {
+          plan.clientId = cid;
+          plan.updatedAt = Date.now();
+          saveState();
+          closeModal();
+          render();
+          toast(tr4('Diet plan assigned', 'رژیم به شاگرد منتسب شد', 'تم تعيين الخطة', 'Ernährungsplan zugewiesen'));
+        }
+        break;
+      }
+      case 'open-share-pdf': {
+        e && e.stopPropagation();
+        const cid = el.dataset.cid || '';
+        const cli = clients.find((c) => c.id === cid) || null;
+        let pid = el.dataset.pid || '';
+        let did = el.dataset.did || '';
+        if (!pid && cid) {
+          const asg = assignments.find((a) => a.clientId === cid && a.status === 'ACTIVE');
+          if (asg) pid = asg.programId;
+        }
+        if (!did && cid) {
+          const d = (state.dietPlans || []).find((x) => x.clientId === cid);
+          if (d) did = d.id;
+        }
+        shareDraft = {
+          clientId: cid,
+          programId: pid,
+          dietId: did,
+          scope: el.dataset.scope || (pid && did ? 'BOTH' : pid ? 'WORKOUT' : 'DIET'),
+          phone: (cli && cli.phone) || ''
+        };
+        renderSharePdfModal();
+        break;
+      }
+      case 'share-client-change': {
+        syncDraftModalFields();
+        const cid = el.value || '';
+        shareDraft.clientId = cid;
+        const cli = clients.find((c) => c.id === cid);
+        shareDraft.phone = (cli && cli.phone) || '';
+        const asg = cid ? assignments.find((a) => a.clientId === cid && a.status === 'ACTIVE') : null;
+        const diet = cid ? (state.dietPlans || []).find((x) => x.clientId === cid) : null;
+        if (asg) shareDraft.programId = asg.programId;
+        if (diet) shareDraft.dietId = diet.id;
+        renderSharePdfModal();
+        break;
+      }
+      case 'share-plan-change': {
+        syncDraftModalFields();
+        renderSharePdfModal();
+        break;
+      }
+      case 'share-scope': {
+        syncDraftModalFields();
+        shareDraft.scope = el.dataset.scope || 'BOTH';
+        renderSharePdfModal();
+        break;
+      }
+      case 'share-exec': {
+        syncDraftModalFields();
+        const via = el.dataset.via;
+        const cli = clients.find((c) => c.id === shareDraft.clientId) || null;
+        const prog = programs.find((p) => p.id === shareDraft.programId) || null;
+        const diet = (state.dietPlans || []).find((d) => d.id === shareDraft.dietId) || null;
+        const coach = coachProfiles.find((c) => activeAccount && c.id === activeAccount.linkedProfileId) || coachProfiles[0] || { displayName: activeAccount ? activeAccount.displayName : 'Coach' };
+        const cleanPhone = (shareDraft.phone || '').trim();
+        if (cli && cleanPhone && cli.phone !== cleanPhone) {
+          cli.phone = cleanPhone;
+          Repo.saveEntity(Repo.STORES.CLIENTS, cli).catch(() => {});
+        }
+        const P = window.VarzinPlanPdf;
+        if (!P) { toast('PDF exporter unavailable'); break; }
+        const lang = state.prefs.lang || 'FA';
+        const summary = P.buildShareSummary(lang, coach.displayName, cli, prog, diet, shareDraft.scope);
+        if (via === 'pdf') {
+          const ok = P.printPdf(lang, coach.displayName, cli, prog, diet, shareDraft.scope);
+          if (!ok) toast(tr4('Allow pop-ups to print PDF', 'لطفاً مجوز باز شدن پنجره (Pop-up) را فعال کنید', 'اسمح بالنوافذ المنبثقة لطباعة PDF', 'Pop-ups für PDF erlauben'));
+        } else if (via === 'whatsapp') {
+          P.shareWhatsApp(cleanPhone, summary);
+        } else if (via === 'telegram') {
+          P.shareTelegram(summary);
+        } else if (via === 'system') {
+          P.shareSystem(`Varzin — ${cli ? cli.fullName : 'Plan'}`, summary).then((ok) => {
+            if (!ok) toast(tr4('Copied? Try WhatsApp or Copy Text', 'از واتساپ، تلگرام یا کپی متن استفاده کنید', 'استخدم واتساب أو نسخ النص', 'WhatsApp oder Kopieren nutzen'));
+          });
+        } else if (via === 'copy') {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(summary).then(() => toast(tr4('Plan text copied', 'متن برنامه کپی شد', 'تم نسخ النص', 'Text kopiert'))).catch(() => toast(tr4('Copy failed', 'کپی نشد', 'فشل النسخ', 'Kopieren fehlgeschlagen')));
+          } else {
+            toast(tr4('Copy unavailable in this browser', 'کپی در این مرورگر در دسترس نیست', 'النسخ غير متاح', 'Kopieren nicht verfügbar'));
+          }
+        }
         break;
       }
       case 'del-program': {
@@ -3720,10 +4250,10 @@
     document.getElementById('nav-start-btn').addEventListener('click', () => {
       if (activeAccount && activeAccount.role === 'COACH') {
         openModal(`
-          <div class="row-between"><h2 class="h2">${tr4('Coach Studio', 'پنل مربیگری', 'استوديو المدرب', 'Trainer-Studio')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
-          <div class="card card-interactive row-between" data-action="open-client-modal"><div><strong>${tr4('+ New Client', '+ شاگرد جدید', '+ متدرب جديد', '+ Neuer Klient')}</strong><div class="muted">${tr4('Create an athlete profile', 'ساخت پروفایل ورزشکار', 'إنشاء ملف متدرب', 'Athletenprofil anlegen')}</div></div>${A.icon('chevron')}</div>
-          <div class="card card-interactive row-between" data-action="open-program-modal"><div><strong>${tr4('+ New Program', '+ برنامه جدید', '+ برنامج جديد', '+ Neues Programm')}</strong><div class="muted">${tr4('Build multi-day workout split', 'طراحی برنامه چندروزه تمرینی', 'إنشاء برنامج متعدد الأيام', 'Mehrtägigen Plan erstellen')}</div></div>${A.icon('chevron')}</div>
-          <div class="card card-interactive row-between" data-action="export-zip"><div><strong>${tr4('Export ZIP Backup', 'خروجی بکاپ ZIP', 'تصدير نسخة ZIP', 'ZIP-Backup exportieren')}</strong><div class="muted">${tr4('Save all data & media blobs offline', 'ذخیره تمام داده‌ها و تصاویر به صورت آفلاین', 'حفظ جميع البيانات والوسائط محلياً', 'Alle Daten & Medien offline sichern')}</div></div>${A.icon('chevron')}</div>
+          <div class="row-between"><h2 class="h2">${tr4('Quick Create', 'ساخت سریع', 'إنشاء سريع', 'Schnell erstellen')}</h2><button type="button" class="circle-icon-btn" data-action="close-modal" aria-label="${tr4('Close', 'بستن', 'إغلاق', 'Schließen')}">${A.icon('close')}</button></div>
+          <div class="card card-interactive row-between" data-action="open-client-modal"><div><strong>${tr4('+ New Client', '+ شاگرد جدید', '+ متدرب جديد', '+ Neuer Klient')}</strong><div class="muted">${tr4('Save client name & phone number', 'ثبت نام و شماره تماس شاگرد', 'حفظ الاسم والهاتف', 'Name & Telefon speichern')}</div></div>${A.icon('chevron')}</div>
+          <div class="card card-interactive row-between" data-action="open-program-modal"><div><strong>${tr4('+ New Workout Plan', '+ برنامه تمرینی جدید', '+ برنامج تمرين جديد', '+ Neuer Trainingsplan')}</strong><div class="muted">${tr4('Browse all 473 exercises inside', 'انتخاب مستقیم از ۴۷۳ حرکت', 'اختر من 473 تمريناً', 'Aus 473 Übungen wählen')}</div></div>${A.icon('chevron')}</div>
+          <div class="card card-interactive row-between" data-action="open-diet-modal"><div><strong>${tr4('+ New Diet Plan', '+ رژیم غذایی جدید', '+ خطة غذائية جديدة', '+ Neuer Ernährungsplan')}</strong><div class="muted">${tr4('Iranian & international food catalog', 'با بانک غذای ایرانی و بین‌المللی', 'قاعدة الأطعمة الإيرانية والعالمية', 'Iranische & int. Lebensmittel')}</div></div>${A.icon('chevron')}</div>
         `);
         bindModalEvents();
       } else {

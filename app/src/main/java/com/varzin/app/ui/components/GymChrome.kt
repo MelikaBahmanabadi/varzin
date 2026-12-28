@@ -430,16 +430,16 @@ fun CoachFloatingPillNavBar(
             ) {
                 NavIconSlot(
                     selected = selectedIndex == 0,
-                    icon = Icons.Rounded.SpaceDashboard,
-                    contentDescription = lt("Dashboard"),
-                    testTag = "coach_nav_dashboard",
+                    icon = Icons.Rounded.Groups,
+                    contentDescription = tr4("Clients", "شاگردان", "المتدربون", "Klienten"),
+                    testTag = "coach_nav_clients",
                     onClick = { onSelectTab(0) }
                 )
                 NavIconSlot(
                     selected = selectedIndex == 1,
-                    icon = Icons.Rounded.Groups,
-                    contentDescription = lt("Clients"),
-                    testTag = "coach_nav_clients",
+                    icon = Icons.Rounded.Assignment,
+                    contentDescription = tr4("Workouts", "برنامه تمرین", "برامج التمرين", "Training"),
+                    testTag = "coach_nav_programs",
                     onClick = { onSelectTab(1) }
                 )
 
@@ -456,7 +456,7 @@ fun CoachFloatingPillNavBar(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Add,
-                            contentDescription = lt("New program"),
+                            contentDescription = tr4("Quick create", "ساخت سریع", "إنشاء سريع", "Neu erstellen"),
                             tint = Color(0xFF0E0E0E),
                             modifier = Modifier.size(30.dp)
                         )
@@ -465,15 +465,15 @@ fun CoachFloatingPillNavBar(
 
                 NavIconSlot(
                     selected = selectedIndex == 2,
-                    icon = Icons.Rounded.Assignment,
-                    contentDescription = lt("Programs"),
-                    testTag = "coach_nav_programs",
+                    icon = Icons.Rounded.Restaurant,
+                    contentDescription = tr4("Diet", "رژیم غذایی", "النظام الغذائي", "Diät"),
+                    testTag = "coach_nav_diet",
                     onClick = { onSelectTab(2) }
                 )
                 NavIconSlot(
                     selected = selectedIndex == 3,
                     icon = Icons.Rounded.FitnessCenter,
-                    contentDescription = lt("Exercises"),
+                    contentDescription = tr4("Exercises", "حرکات", "التمارين", "Übungen"),
                     testTag = "coach_nav_library",
                     onClick = { onSelectTab(3) }
                 )

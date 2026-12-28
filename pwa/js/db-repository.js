@@ -120,6 +120,30 @@
       gymClasses: [],
       customFoods: [],
       weeklyDayStatuses: {},
+      dietPlans: [
+        {
+          id: 'diet_demo_recomp',
+          coachId: 'coach_demo',
+          clientId: 'client_demo_1',
+          title: 'Balanced Recomp 2200 kcal',
+          goal: 'RECOMPOSITION',
+          targetCalories: 2200,
+          targetProteinG: 155,
+          targetCarbsG: 230,
+          targetFatG: 70,
+          waterLiters: 3.0,
+          guidelines: 'Keep protein steady across all meals and drink 500 ml water before lunch.',
+          meals: [
+            { id: 'meal_b', name: 'Breakfast', timeHint: '08:00', items: [{ id: 'df_1', foodId: 'adasi_persian', name: 'عدسی ایرانی', grams: 250, calories: 285, proteinG: 16, carbsG: 42, fatG: 5 }], notes: '' },
+            { id: 'meal_l', name: 'Lunch', timeHint: '13:00', items: [{ id: 'df_2', foodId: 'joojeh_kabab', name: 'جوجه‌کباب زعفرانی', grams: 200, calories: 344, proteinG: 53, carbsG: 2, fatG: 14 }], notes: '' },
+            { id: 'meal_d', name: 'Dinner', timeHint: '20:00', items: [{ id: 'df_3', foodId: 'soup_jo', name: 'سوپ جو', grams: 300, calories: 195, proteinG: 8, carbsG: 32, fatG: 4 }], notes: '' },
+            { id: 'meal_s', name: 'Snack', timeHint: '16:30', items: [{ id: 'df_4', foodId: 'dates_mazafati', name: 'خرما مضافتی', grams: 45, calories: 125, proteinG: 1, carbsG: 33, fatG: 0 }], notes: '' }
+          ],
+          isDemo: true,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        }
+      ],
       activeSession: null
     };
   }
