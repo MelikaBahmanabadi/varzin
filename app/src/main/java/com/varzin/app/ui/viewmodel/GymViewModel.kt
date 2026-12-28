@@ -1312,18 +1312,18 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     fun resolveMediaFile(folder: MediaFolder, mediaId: String?): File? = repo.resolveMediaFile(folder, mediaId)
     fun resolveMediaFileAny(pathOrId: String?): File? = repo.resolveMediaFileAny(pathOrId)
 
-    // ---- Auth & Dual Role Actions ----
+    // ---- Auth (Coach-only) ----
 
     fun registerAccount(
         displayName: String,
         username: String,
         password: String,
-        role: AccountRole,
+        @Suppress("UNUSED_PARAMETER") role: AccountRole,
         specialtyOrGoal: String,
         onError: (String) -> Unit
     ) {
         val lang = uiState.value.prefs.appLanguage
-        val res = repo.registerLocalAccount(displayName, username, password, role, specialtyOrGoal)
+        val res = repo.registerLocalAccount(displayName, username, password, AccountRole.COACH, specialtyOrGoal)
         res.onSuccess { acc ->
             viewModelScope.launch { repo.prefs.setProfile(acc.displayName, acc.username, 75, 175) }
             _statusBanner.value = when (lang) {

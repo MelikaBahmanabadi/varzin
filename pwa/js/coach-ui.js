@@ -16,31 +16,11 @@
     return en;
   }
 
-  const TRAINING_GOAL_OPTIONS = [
-    { id: 'fat_loss', en: 'Fat Loss', fa: 'چربی‌سوزی', ar: 'حرق الدهون', de: 'Fettabbau' },
-    { id: 'hypertrophy', en: 'Muscle Gain', fa: 'عضله‌سازی و حجم', ar: 'بناء العضلات', de: 'Muskelaufbau' },
-    { id: 'strength', en: 'Strength', fa: 'افزایش قدرت', ar: 'زيادة القوة', de: 'Kraftaufbau' },
-    { id: 'endurance', en: 'Endurance & Cardio', fa: 'استقامت و هوازی', ar: 'التحمل والكارديو', de: 'Ausdauer & Cardio' },
-    { id: 'mobility', en: 'Mobility & Flexibility', fa: 'انعطاف و موبیلیتی', ar: 'المرونة والحركة', de: 'Beweglichkeit' },
-    { id: 'recomp', en: 'Body Recomposition', fa: 'فرم‌دهی و ریکامپ', ar: 'إعادة تشكيل الجسم', de: 'Körperrekomposition' },
-    { id: 'fitness', en: 'General Fitness', fa: 'تناسب اندام عمومی', ar: 'اللياقة العامة', de: 'Allgemeine Fitness' },
-    { id: 'rehab', en: 'Rehab & Recovery', fa: 'بازتوانی و ریکاوری', ar: 'التأهيل والاستشفاء', de: 'Reha & Erholung' }
-  ];
-
-  function goalLabel(opt, lang) {
-    return tr4(lang, opt.en, opt.fa, opt.ar, opt.de);
-  }
-
-  root.VarzinGoalOptions = TRAINING_GOAL_OPTIONS;
-
   function renderAuthScreen(ctx) {
     const A = root.VarzinArt;
     const {
       authMode,
-      authRole,
       authError,
-      authSelectedGoals,
-      authGoalsOpen,
       authDraft,
       accounts,
       appState
@@ -50,9 +30,8 @@
     const isDark = appState.prefs.theme === 'dark' ||
       (appState.prefs.theme === 'system' && (!window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches));
 
-    const selectedSet = authSelectedGoals instanceof Set ? authSelectedGoals : new Set(authSelectedGoals || []);
-    const selectedGoalObjs = TRAINING_GOAL_OPTIONS.filter((g) => selectedSet.has(g.id));
-    const hasDemo = (accounts || []).some((a) => a.id.startsWith('acc_demo_'));
+    const coachAccounts = (accounts || []).filter((a) => a.role === 'COACH');
+    const hasDemo = coachAccounts.some((a) => a.id.startsWith('acc_demo_'));
 
     return `
       <div class="auth-shell col-gap">
@@ -81,20 +60,9 @@
 
           ${authMode === 'register' ? `
             <div class="col-gap">
-              <span class="eyebrow">${tr4(lang, 'SELECT YOUR ROLE', 'انتخاب نقش حساب کاربری', 'اختر دورك', 'WÄHLE DEINE ROLLE')}</span>
-              <div class="bento-2">
-                <button type="button" class="role-card ${authRole === 'USER' ? 'active' : ''}" data-action="auth-role" data-role="USER">
-                  <div class="h3">${tr4(lang, 'Athlete', 'ورزشکار', 'رياضي', 'Athlet')}</div>
-                  <div class="muted" style="font-size:11px">${tr4(lang, 'Track lifts, nutrition, stats & plans', 'ثبت تمرین، تغذیه، پیشرفت و برنامه مربی', 'تتبع التمارين والتغذية والتقدم', 'Training, Ernährung, Stats & Pläne')}</div>
-                </button>
-                <button type="button" class="role-card ${authRole === 'COACH' ? 'active' : ''}" data-action="auth-role" data-role="COACH">
-                  <div class="h3">${tr4(lang, 'Coach', 'مربی', 'مدرب', 'Trainer')}</div>
-                  <div class="muted" style="font-size:11px">${tr4(lang, 'Manage clients, programs & backups', 'مدیریت شاگردان، طراحی برنامه، یادداشت و بکاپ', 'إدارة المتدربين والبرامج والنسخ', 'Klienten, Pläne & Backups verwalten')}</div>
-                </button>
-              </div>
               <div>
                 <label class="field-label">${tr4(lang, 'Display Name', 'نام نمایشی', 'الاسم الكامل', 'Anzeigename')}</label>
-                <input id="auth-reg-name" class="input" value="${esc(draft.name || '')}" placeholder="${tr4(lang, 'e.g. Sara Ahmadi', 'مثلاً سارا احمدی', 'مثال: سارة أحمدي', 'z.B. Sara Ahmadi')}"/>
+                <input id="auth-reg-name" class="input" value="${esc(draft.name || '')}" placeholder="${tr4(lang, 'e.g. Coach Sara', 'مثلاً مربی سارا', 'مثال: المدربة سارة', 'z.B. Trainerin Sara')}"/>
               </div>
               <div>
                 <label class="field-label">${tr4(lang, 'Username', 'نام کاربری', 'اسم المستخدم', 'Benutzername')}</label>
@@ -104,61 +72,19 @@
                 <label class="field-label">${tr4(lang, 'Password', 'رمز عبور', 'كلمة المرور', 'Passwort')}</label>
                 <input id="auth-reg-pass" class="input" type="password" value="${esc(draft.password || '')}" placeholder="••••"/>
               </div>
-              ${authRole === 'COACH' ? `
-                <div>
-                  <label class="field-label">${tr4(lang, 'Coaching Specialty (optional)', 'تخصص مربیگری (اختیاری)', 'تخصص التدريب (اختياري)', 'Spezialgebiet (optional)')}</label>
-                  <input id="auth-reg-extra" class="input" value="${esc(draft.extra || '')}" placeholder="${tr4(lang, 'Hypertrophy & Nutrition', 'عضله‌سازی و تغذیه', 'بناء العضلات والتغذية', 'Hypertrophie & Ernährung')}"/>
-                </div>
-              ` : `
-                <div class="goal-combo-wrap">
-                  <label class="field-label">${tr4(lang, 'Training Goal', 'هدف تمرینی', 'هدف التدريب', 'Trainingsziel')}</label>
-                  <button type="button" class="goal-combo-trigger ${authGoalsOpen ? 'open' : ''}" data-action="auth-toggle-goals" aria-expanded="${authGoalsOpen ? 'true' : 'false'}">
-                    <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${selectedGoalObjs.length ? 'var(--ink)' : 'var(--muted)'}">
-                      ${selectedGoalObjs.length
-                        ? esc(selectedGoalObjs.map((g) => goalLabel(g, lang)).join(', '))
-                        : tr4(lang, 'Select one or more goals', 'یک یا چند هدف انتخاب کنید', 'اختر هدفًا أو أكثر', 'Ein oder mehrere Ziele wählen')}
-                    </span>
-                    <span class="v-ico" style="color:var(--muted);transform:${authGoalsOpen ? 'rotate(180deg)' : 'none'};transition:transform 0.16s ease">${A.icon('chevronDown')}</span>
-                  </button>
-                  ${selectedGoalObjs.length ? `
-                    <div class="goal-chips-row">
-                      ${selectedGoalObjs.map((g) => `
-                        <button type="button" class="goal-chip" data-action="auth-toggle-goal-opt" data-goal-id="${g.id}">
-                          <span>${esc(goalLabel(g, lang))}</span>
-                          <span style="display:inline-flex;width:12px;height:12px">${A.icon('close')}</span>
-                        </button>
-                      `).join('')}
-                    </div>
-                  ` : ''}
-                  ${authGoalsOpen ? `
-                    <div class="goal-combo-panel">
-                      ${TRAINING_GOAL_OPTIONS.map((g) => {
-                        const sel = selectedSet.has(g.id);
-                        return `
-                          <button type="button" class="goal-combo-option ${sel ? 'selected' : ''}" data-action="auth-toggle-goal-opt" data-goal-id="${g.id}">
-                            <span>${esc(goalLabel(g, lang))}</span>
-                            <span class="goal-check-box">${sel ? A.icon('check') : ''}</span>
-                          </button>
-                        `;
-                      }).join('')}
-                    </div>
-                  ` : ''}
-                </div>
-              `}
+              <div>
+                <label class="field-label">${tr4(lang, 'Coaching Specialty (optional)', 'تخصص مربیگری (اختیاری)', 'تخصص التدريب (اختياري)', 'Spezialgebiet (optional)')}</label>
+                <input id="auth-reg-extra" class="input" value="${esc(draft.extra || '')}" placeholder="${tr4(lang, 'Hypertrophy & Nutrition', 'عضله‌سازی و تغذیه', 'بناء العضلات والتغذية', 'Hypertrophie & Ernährung')}"/>
+              </div>
               <button type="button" class="pill-btn peach-btn full" data-action="auth-submit-register">
-                ${tr4(lang,
-                  authRole === 'COACH' ? 'Create Coach Account' : 'Create Athlete Account',
-                  authRole === 'COACH' ? 'ایجاد حساب مربی و ورود' : 'ایجاد حساب ورزشکار و ورود',
-                  authRole === 'COACH' ? 'إنشاء حساب مدرب' : 'إنشاء حساب رياضي',
-                  authRole === 'COACH' ? 'Trainer-Konto erstellen' : 'Athleten-Konto erstellen'
-                )}
+                ${tr4(lang, 'Create Coach Account', 'ایجاد حساب مربی و ورود', 'إنشاء حساب مدرب', 'Trainer-Konto erstellen')}
               </button>
             </div>
           ` : `
             <div class="col-gap">
               <div>
                 <label class="field-label">${tr4(lang, 'Username', 'نام کاربری', 'اسم المستخدم', 'Benutzername')}</label>
-                <input id="auth-login-user" class="input" value="${esc(draft.loginUser || '')}" placeholder="coach or athlete"/>
+                <input id="auth-login-user" class="input" value="${esc(draft.loginUser || '')}" placeholder="coach"/>
               </div>
               <div>
                 <label class="field-label">${tr4(lang, 'Password', 'رمز عبور', 'كلمة المرور', 'Passwort')}</label>
@@ -169,25 +95,25 @@
               </button>
               ${hasDemo ? `
                 <div class="sub-box" style="font-size:12px">
-                  <strong>${tr4(lang, 'Demo Local Accounts:', 'حساب‌های نمونه آماده:', 'حسابات تجريبية محلية:', 'Demo-Konten (lokal):')}</strong>
-                  <div class="muted" style="margin-top:4px">${tr4(lang, 'Coach', 'مربی', 'مدرب', 'Trainer')}: <code>coach</code> / <code>coach123</code> · ${tr4(lang, 'Athlete', 'ورزشکار', 'رياضي', 'Athlet')}: <code>athlete</code> / <code>user123</code></div>
+                  <strong>${tr4(lang, 'Demo Coach Account:', 'حساب نمونه مربی:', 'حساب مدرب تجريبي:', 'Demo-Trainerkonto:')}</strong>
+                  <div class="muted" style="margin-top:4px">${tr4(lang, 'Coach', 'مربی', 'مدرب', 'Trainer')}: <code>coach</code> / <code>coach123</code></div>
                 </div>
               ` : ''}
             </div>
           `}
         </div>
 
-        ${(accounts && accounts.length) ? `
+        ${coachAccounts.length ? `
           <div class="card col-gap">
-            <span class="eyebrow">${tr4(lang, 'SAVED LOCAL ACCOUNTS', 'پروفایل‌های ذخیره شده روی دستگاه', 'الحسابات المحلية المحفوظة', 'GESPEICHERTE LOKALE KONTEN')}</span>
-            ${accounts.map((acc) => `
+            <span class="eyebrow">${tr4(lang, 'SAVED COACH ACCOUNTS', 'حساب‌های مربی ذخیره شده روی دستگاه', 'حسابات المدربين المحفوظة', 'GESPEICHERTE TRAINERKONTEN')}</span>
+            ${coachAccounts.map((acc) => `
               <div class="sub-box card-interactive row-between" data-action="auth-quick-login" data-id="${esc(acc.id)}">
                 <div>
                   <strong>${esc(acc.displayName)}</strong>
                   <div class="muted">@${esc(acc.username)}</div>
                 </div>
                 <div class="row-gap">
-                  <span class="badge-pill ${acc.role === 'COACH' ? 'warn' : 'good'}">${acc.role === 'COACH' ? tr4(lang, 'COACH', 'مربی', 'مدرب', 'TRAINER') : tr4(lang, 'ATHLETE', 'ورزشکار', 'رياضي', 'ATHLET')}</span>
+                  <span class="badge-pill warn">${tr4(lang, 'COACH', 'مربی', 'مدرب', 'TRAINER')}</span>
                   ${A.icon('chevron')}
                 </div>
               </div>

@@ -152,7 +152,7 @@
         zone: 'Strength Floor A',
         scheduleText: 'Mon / Wed · 18:00',
         capacity: 12,
-        enrolledAccountIds: ['acc_demo_user'],
+        enrolledAccountIds: [],
         status: 'SCHEDULED',
         createdAt: ts,
         updatedAt: ts
@@ -394,7 +394,6 @@
   async function buildSeedData() {
     const now = Date.now();
     const coachHash = await hashPassword('coach123', 'acc_demo_coach');
-    const userHash = await hashPassword('user123', 'acc_demo_user');
 
     const accounts = [
       {
@@ -404,17 +403,6 @@
         role: 'COACH',
         passwordHash: coachHash,
         linkedProfileId: 'coach_demo',
-        createdAt: now,
-        updatedAt: now
-      },
-      {
-        id: 'acc_demo_user',
-        username: 'athlete',
-        displayName: 'Amir Rezaei',
-        role: 'USER',
-        passwordHash: userHash,
-        linkedProfileId: 'client_demo_1',
-        linkedCoachId: 'coach_demo',
         createdAt: now,
         updatedAt: now
       }
@@ -639,14 +627,6 @@
     }
     if (coachBackfilled) await replaceStore(STORES.COACHES, coachProfiles);
 
-    let accBackfilled = false;
-    for (const acc of accounts) {
-      if (acc.id === 'acc_demo_user' && acc.linkedCoachId === undefined && coachProfiles.some((c) => c.id === 'coach_demo')) {
-        acc.linkedCoachId = 'coach_demo';
-        accBackfilled = true;
-      }
-    }
-    if (accBackfilled) await replaceStore(STORES.ACCOUNTS, accounts);
 
     let stateChanged = false;
     if (appState.prefs && !appState.prefs.snowDefaultOffV1) {
@@ -669,9 +649,14 @@
     const mediaList = await getAll(STORES.MEDIA);
     mediaList.forEach(cacheMediaRecord);
 
-    const activeAccount = meta.activeAccountId
-      ? accounts.find((a) => a.id === meta.activeAccountId) || null
+    let activeAccount = meta.activeAccountId
+      ? accounts.find((a) => a.id === meta.activeAccountId && a.role === 'COACH') || null
       : null;
+    if (meta.activeAccountId && !activeAccount) {
+      meta.activeAccountId = null;
+      meta.updatedAt = Date.now();
+      await kvPut('meta', meta);
+    }
 
     return {
       persisted,
@@ -720,45 +705,20 @@
     const now = Date.now();
     const id = makeId('acc');
     const hash = await hashPassword(password, id);
-    const chosenRole = role === 'COACH' ? 'COACH' : 'USER';
-    let linkedProfileId = null;
-
-    if (chosenRole === 'COACH') {
-      const coachId = makeId('coach');
-      linkedProfileId = coachId;
-      await putOne(STORES.COACHES, {
-        id: coachId,
-        displayName: cleanName,
-        specialty: String(specialtyOrGoal || '').trim() || 'Strength & Conditioning',
-        bio: '',
-        certifications: '',
-        inviteCode: generateInviteCode(coachId),
-        avatarMediaId: null,
-        createdAt: now,
-        updatedAt: now
-      });
-    } else {
-      const clientId = makeId('client');
-      linkedProfileId = clientId;
-      const coaches = await getAll(STORES.COACHES);
-      await putOne(STORES.CLIENTS, {
-        id: clientId,
-        coachId: (coaches[0] && coaches[0].id) || 'coach_local',
-        fullName: cleanName,
-        age: 28,
-        sex: 'MALE',
-        heightCm: 175,
-        startingWeightKg: 75,
-        goal: String(specialtyOrGoal || '').trim() || 'General Strength',
-        status: 'ACTIVE',
-        avatarMediaId: null,
-        tags: [],
-        phone: '',
-        email: '',
-        createdAt: now,
-        updatedAt: now
-      });
-    }
+    const chosenRole = 'COACH';
+    const coachId = makeId('coach');
+    const linkedProfileId = coachId;
+    await putOne(STORES.COACHES, {
+      id: coachId,
+      displayName: cleanName,
+      specialty: String(specialtyOrGoal || '').trim() || 'Strength & Conditioning',
+      bio: '',
+      certifications: '',
+      inviteCode: generateInviteCode(coachId),
+      avatarMediaId: null,
+      createdAt: now,
+      updatedAt: now
+    });
 
     const acc = {
       id,
@@ -774,7 +734,6 @@
 
     const meta = (await kvGet('meta')) || defaultMeta();
     meta.activeAccountId = acc.id;
-    meta.activeClientId = chosenRole === 'USER' ? linkedProfileId : meta.activeClientId;
     await saveMeta(meta);
     return acc;
   }
@@ -784,6 +743,7 @@
     const accounts = await getAll(STORES.ACCOUNTS);
     const acc = accounts.find((a) => a.username.toLowerCase() === cleanUser);
     if (!acc) throw new Error('Account not found on this device');
+    if (acc.role !== 'COACH') throw new Error('Only coach accounts can sign in');
     const attemptHash = await hashPassword(password, acc.id);
     if (attemptHash !== acc.passwordHash) throw new Error('Incorrect password');
 
@@ -795,8 +755,8 @@
 
   async function quickLogin(accountId) {
     const accounts = await getAll(STORES.ACCOUNTS);
-    const acc = accounts.find((a) => a.id === accountId);
-    if (!acc) throw new Error('Local account not found');
+    const acc = accounts.find((a) => a.id === accountId && a.role === 'COACH');
+    if (!acc) throw new Error('Coach account not found');
     const meta = (await kvGet('meta')) || defaultMeta();
     meta.activeAccountId = acc.id;
     await saveMeta(meta);

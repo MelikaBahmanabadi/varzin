@@ -232,9 +232,15 @@ class GymRepository(
                 }
             }
 
+            val activeCoach = loadedMeta.activeAccountId
+                ?.let { id -> loadedAccounts.firstOrNull { it.id == id && it.role == AccountRole.COACH } }
+            if (loadedMeta.activeAccountId != null && activeCoach == null) {
+                loadedMeta = loadedMeta.copy(activeAccountId = null)
+                store.writeAtomic("meta.json", loadedMeta, AppMetaState.serializer())
+            }
             _meta.value = loadedMeta
             _accounts.value = loadedAccounts
-            _currentAccount.value = loadedMeta.activeAccountId?.let { id -> loadedAccounts.firstOrNull { it.id == id } }
+            _currentAccount.value = activeCoach
             _coachProfiles.value = loadedCoaches
             _clients.value = loadedClients
             _programs.value = loadedPrograms
@@ -294,42 +300,19 @@ class GymRepository(
         val accId = "acc_${UUID.randomUUID().toString().take(10)}"
         val salt = AtomicJsonStore.generateSalt()
         val hash = AtomicJsonStore.hashPassword(password, salt)
-        var linkedId = ""
-
-        if (role == AccountRole.COACH) {
-            val coachId = "coach_${UUID.randomUUID().toString().take(10)}"
-            linkedId = coachId
-            val cp = CoachProfile(
-                id = coachId,
-                accountId = accId,
-                displayName = cleanName,
-                specialty = specialtyOrGoal.ifBlank { "Strength & Conditioning" },
-                inviteCode = generateCoachInviteCode(coachId),
-                createdAt = now,
-                updatedAt = now
-            )
-            val updated = _coachProfiles.value + cp
-            _coachProfiles.value = updated
-            store.writeAtomic("coach.json", updated, ListSerializer(CoachProfile.serializer()))
-        } else {
-            // Link or create a Client profile for this athlete
-            val clientId = "cli_${UUID.randomUUID().toString().take(10)}"
-            linkedId = clientId
-            val coachId = _coachProfiles.value.firstOrNull()?.id ?: ""
-            val client = ClientRecord(
-                id = clientId,
-                coachId = coachId,
-                accountId = accId,
-                displayName = cleanName,
-                goal = specialtyOrGoal.ifBlank { "RECOMPOSITION" },
-                status = ClientStatus.ACTIVE,
-                createdAt = now,
-                updatedAt = now
-            )
-            val updated = _clients.value + client
-            _clients.value = updated
-            store.writeAtomic("clients.json", updated, ListSerializer(ClientRecord.serializer()))
-        }
+        val coachId = "coach_${UUID.randomUUID().toString().take(10)}"
+        val cp = CoachProfile(
+            id = coachId,
+            accountId = accId,
+            displayName = cleanName,
+            specialty = specialtyOrGoal.ifBlank { "Strength & Conditioning" },
+            inviteCode = generateCoachInviteCode(coachId),
+            createdAt = now,
+            updatedAt = now
+        )
+        val updated = _coachProfiles.value + cp
+        _coachProfiles.value = updated
+        store.writeAtomic("coach.json", updated, ListSerializer(CoachProfile.serializer()))
 
         val account = LocalAccount(
             id = accId,
@@ -337,8 +320,8 @@ class GymRepository(
             displayName = cleanName,
             passwordHash = hash,
             salt = salt,
-            role = role,
-            linkedProfileId = linkedId,
+            role = AccountRole.COACH,
+            linkedProfileId = coachId,
             specialtyOrGoal = specialtyOrGoal.trim(),
             isDemo = false,
             createdAt = now,
@@ -357,6 +340,9 @@ class GymRepository(
         val cleanUser = username.trim().lowercase().replace(" ", "")
         val acc = _accounts.value.firstOrNull { it.username.equals(cleanUser, ignoreCase = true) }
             ?: return Result.failure(IllegalArgumentException("No local account found for '$cleanUser'"))
+        if (acc.role != AccountRole.COACH) {
+            return Result.failure(IllegalArgumentException("Only coach accounts can sign in"))
+        }
         val expectedHash = AtomicJsonStore.hashPassword(password, acc.salt)
         if (expectedHash != acc.passwordHash) {
             return Result.failure(IllegalArgumentException("Incorrect password"))
@@ -367,7 +353,7 @@ class GymRepository(
     }
 
     fun loginWithAccountId(accountId: String): Boolean {
-        val acc = _accounts.value.firstOrNull { it.id == accountId } ?: return false
+        val acc = _accounts.value.firstOrNull { it.id == accountId && it.role == AccountRole.COACH } ?: return false
         _currentAccount.value = acc
         saveMeta { it.copy(activeAccountId = acc.id) }
         return true

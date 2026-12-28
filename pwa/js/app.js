@@ -160,10 +160,7 @@
 
   // UI View State
   let authMode = 'login';
-  let authRole = 'USER';
   let authError = '';
-  const authSelectedGoals = new Set();
-  let authGoalsOpen = false;
   let authDraft = { name: '', username: '', password: '', extra: '', loginUser: '', loginPass: '' };
 
   function captureAuthDraft() {
@@ -560,10 +557,7 @@
     if (!activeAccount) {
       main.innerHTML = C.renderAuthScreen({
         authMode,
-        authRole,
         authError,
-        authSelectedGoals,
-        authGoalsOpen,
         authDraft,
         accounts,
         meta,
@@ -2889,38 +2883,18 @@
           });
         break;
       }
-      case 'auth-mode': captureAuthDraft(); authMode = el.dataset.mode; authError = ''; authGoalsOpen = false; render(); break;
-      case 'auth-role': captureAuthDraft(); authRole = el.dataset.role; authError = ''; if (authRole === 'COACH') authGoalsOpen = false; render(); break;
-      case 'auth-toggle-goals': captureAuthDraft(); authGoalsOpen = !authGoalsOpen; render(); break;
-      case 'auth-toggle-goal-opt': {
-        captureAuthDraft();
-        const gid = el.dataset.goalId;
-        if (gid) {
-          if (authSelectedGoals.has(gid)) authSelectedGoals.delete(gid);
-          else authSelectedGoals.add(gid);
-        }
-        render();
-        break;
-      }
+      case 'auth-mode': captureAuthDraft(); authMode = el.dataset.mode; authError = ''; render(); break;
       case 'auth-submit-register': {
         captureAuthDraft();
         const displayName = authDraft.name || '';
         const username = authDraft.username || '';
         const password = authDraft.password || '';
         const lang = state.prefs.lang || 'EN';
-        const goalOpts = window.VarzinGoalOptions || [];
-        const selectedLabels = goalOpts
-          .filter((g) => authSelectedGoals.has(g.id))
-          .map((g) => (lang === 'FA' ? g.fa : lang === 'AR' ? g.ar : lang === 'DE' ? g.de : g.en));
-        const extra = authRole === 'COACH'
-          ? (authDraft.extra || '')
-          : selectedLabels.join(', ');
-        Repo.registerAccount({ displayName, username, password, role: authRole, specialtyOrGoal: extra })
+        const extra = authDraft.extra || '';
+        Repo.registerAccount({ displayName, username, password, role: 'COACH', specialtyOrGoal: extra })
           .then(() => Repo.init())
           .then((snap) => {
             authError = '';
-            authGoalsOpen = false;
-            authSelectedGoals.clear();
             authDraft = { name: '', username: '', password: '', extra: '', loginUser: '', loginPass: '' };
             applyRepoSnap(snap);
             state.prefs.displayName = activeAccount.displayName;

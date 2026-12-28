@@ -180,8 +180,12 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(cssText.includes('color: inherit;'));
   assert.ok(cssText.includes('--peach: #A8EE2D;'));
   const coachJs = fs.readFileSync(path.resolve('pwa/js/coach-ui.js'), 'utf8');
-  assert.ok(coachJs.includes('TRAINING_GOAL_OPTIONS'));
-  assert.ok(coachJs.includes('auth-toggle-goals'));
+  assert.equal(coachJs.includes('data-role="USER"'), false);
+  assert.equal(coachJs.includes('auth-toggle-goals'), false);
+  assert.equal(coachJs.includes('TRAINING_GOAL_OPTIONS'), false);
+  const repoText = fs.readFileSync(path.resolve('pwa/js/db-repository.js'), 'utf8');
+  assert.equal(repoText.includes('acc_demo_user'), false);
+  assert.ok(repoText.includes("const chosenRole = 'COACH';"));
   assert.ok(coachJs.includes('function tr4(') || coachJs.includes('tr4(lang,'));
   assert.ok(coachJs.includes('Varzin v1.3.2'));
   assert.equal(coachJs.includes('ورزشکار / کاربر'), false);
@@ -191,7 +195,6 @@ test('ZIP backup build & parse supports UTF-8 JSON, binary media, and DEFLATE ar
   assert.ok(appText.includes('data-no-i18n'));
   const artText = fs.readFileSync(path.resolve('pwa/js/art-and-svg.js'), 'utf8');
   assert.ok(artText.includes('globe:'));
-  const repoText = fs.readFileSync(path.resolve('pwa/js/db-repository.js'), 'utf8');
   assert.ok(repoText.includes('varzin_local_db'));
   assert.ok(repoText.includes('snow: false'));
   assert.ok(repoText.includes('navigator.storage.persist'));
