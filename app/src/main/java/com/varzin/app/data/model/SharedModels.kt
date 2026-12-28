@@ -206,6 +206,46 @@ data class CoachNote(
 )
 
 @Serializable
+data class DietFoodItem(
+    val id: String,
+    val foodId: String? = null,
+    val name: String,
+    val grams: Double = 100.0,
+    val calories: Int = 0,
+    val proteinG: Float = 0f,
+    val carbsG: Float = 0f,
+    val fatG: Float = 0f
+)
+
+@Serializable
+data class DietMealSlot(
+    val id: String,
+    val name: String, // Breakfast, Lunch, Dinner, Snack
+    val timeHint: String = "",
+    val items: List<DietFoodItem> = emptyList(),
+    val notes: String = ""
+)
+
+@Serializable
+data class DietPlan(
+    val id: String,
+    val coachId: String = "",
+    val clientId: String? = null,
+    val title: String,
+    val goal: String = "FAT_LOSS",
+    val targetCalories: Int = 2000,
+    val targetProteinG: Int = 140,
+    val targetCarbsG: Int = 200,
+    val targetFatG: Int = 65,
+    val waterLiters: Float = 2.5f,
+    val guidelines: String = "",
+    val meals: List<DietMealSlot> = emptyList(),
+    val isDemo: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
+@Serializable
 data class MediaAssetRef(
     val id: String,
     val folder: MediaFolder,

@@ -298,46 +298,80 @@
     `;
   }
 
+  function renderCoachHeaderBar(ctx, eyebrow, title, subtitle) {
+    const A = root.VarzinArt;
+    const { appState } = ctx;
+    const lang = appState.prefs.lang || 'FA';
+    const isDark = appState.prefs.theme === 'dark' ||
+      (appState.prefs.theme === 'system' && (!window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches));
+    return `
+      <div class="row-between" style="gap:8px;align-items:center">
+        <div style="min-width:0;flex:1">
+          <span class="eyebrow" style="color:var(--peach)">${esc(eyebrow)}</span>
+          <h1 class="h1" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</h1>
+          ${subtitle ? `<div class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(subtitle)}</div>` : ''}
+        </div>
+        <div class="row-gap" style="flex-shrink:0">
+          <button type="button" class="circle-icon-btn lang-icon-btn" data-action="open-lang-menu" aria-label="${tr4(lang, 'Select language', 'انتخاب زبان', 'اختر اللغة', 'Sprache wählen')}" title="${esc(lang)}">${A.icon('globe')}</button>
+          <button type="button" class="circle-icon-btn theme-icon-btn" data-action="auth-toggle-theme" aria-label="${tr4(lang, isDark ? 'Light mode' : 'Dark mode', isDark ? 'تم روشن' : 'تم تیره', isDark ? 'فاتح' : 'داكن', isDark ? 'Hell' : 'Dunkel')}" title="${tr4(lang, isDark ? 'Light mode' : 'Dark mode', isDark ? 'تم روشن' : 'تم تیره', isDark ? 'فاتح' : 'داكن', isDark ? 'Hell' : 'Dunkel')}">${A.icon(isDark ? 'sun' : 'moon')}</button>
+          <button type="button" class="circle-icon-btn" data-action="auth-logout" aria-label="${tr4(lang, 'Logout', 'خروج از حساب', 'تسجيل الخروج', 'Abmelden')}" title="${tr4(lang, 'Logout', 'خروج از حساب', 'تسجيل الخروج', 'Abmelden')}">${A.icon('logout')}</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderCoachClients(ctx) {
     const A = root.VarzinArt;
     const Repo = root.VarzinRepo;
-    const { clients, assignments, appState, coachClientQuery } = ctx;
+    const { activeAccount, coachProfiles, clients, programs, assignments, appState, coachClientQuery } = ctx;
     const lang = appState.prefs.lang || 'FA';
     const tx = (en, fa, ar, de) => tr4(lang, en, fa, ar, de);
+    const profile = (coachProfiles || []).find((c) => activeAccount && c.id === activeAccount.linkedProfileId) || (coachProfiles || [])[0];
+    const dietPlans = Array.isArray(appState.dietPlans) ? appState.dietPlans : [];
     const q = (coachClientQuery || '').trim().toLowerCase();
-    const filtered = clients.filter((c) => !q || c.fullName.toLowerCase().includes(q) || (c.goal || '').toLowerCase().includes(q) || trGoal(c.goal, lang).toLowerCase().includes(q));
+    const filtered = clients.filter((c) => !q || c.fullName.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q) || (c.goal || '').toLowerCase().includes(q) || trGoal(c.goal, lang).toLowerCase().includes(q));
 
     return `
-      <div class="row-between">
-        <div>
-          <span class="eyebrow">${tx('ROSTER', 'مدیریت شاگردان', 'القائمة', 'KADER')}</span>
-          <h1 class="h1">${tx('Clients', 'شاگردان', 'المتدربون', 'Klienten')} (${clients.length})</h1>
-        </div>
-        <button type="button" class="pill-btn small peach-btn" data-action="open-client-modal">${tx('+ Client', '+ شاگرد', '+ متدرب', '+ Klient')}</button>
+      ${renderCoachHeaderBar(ctx, tx('COACH WORKSPACE', 'پنل مربی', 'لوحة المدرب', 'TRAINER-BEREICH'), tx('Clients', 'شاگردان', 'المتدربون', 'Klienten'), profile ? profile.displayName : '')}
+
+      <div class="row-gap">
+        <input id="coach-client-search" class="input" type="search" style="flex:1" placeholder="${tx('Search name or phone...', 'جستجوی نام یا شماره...', 'ابحث بالاسم أو الهاتف...', 'Name oder Telefon...')}" value="${esc(coachClientQuery || '')}"/>
+        <button type="button" class="pill-btn peach-btn" data-action="open-client-modal">${tx('+ Add', '+ جدید', '+ إضافة', '+ Neu')}</button>
       </div>
 
-      <input id="coach-client-search" class="input" type="search" placeholder="${tx('Search client name or goal...', 'جستجوی نام یا هدف...', 'ابحث بالاسم أو الهدف...', 'Name oder Ziel suchen...')}" value="${esc(coachClientQuery || '')}"/>
-
       ${filtered.length ? filtered.map((cl) => {
-        const activePlan = assignments.find((a) => a.clientId === cl.id && a.status === 'ACTIVE');
-        return `<div class="card card-interactive row-between" data-action="nav" data-route="coach-client:${esc(cl.id)}">
-          <div class="row-gap" style="flex:1;min-width:0">
-            ${clientAvatarHtml(cl, Repo, 50)}
-            <div style="min-width:0">
-              <div class="h3">${esc(cl.fullName)}</div>
-              <div class="muted">${esc(trGoal(cl.goal, lang))} · ${cl.startingWeightKg} kg · ${tx(`${cl.age}y`, `${cl.age} سال`, `${cl.age} سنة`, `${cl.age} J.`)}</div>
-              <div class="chip-row" style="margin-top:4px">
-                <span class="badge-pill ${cl.status === 'ACTIVE' ? 'good' : ''}">${esc(trStatus(cl.status, lang))}</span>
-                ${activePlan ? `<span class="badge-pill warn">${tx('Assigned', 'دارای برنامه', 'مُعيّن', 'Zugewiesen')}</span>` : ''}
+        const activeAsgn = assignments.find((a) => a.clientId === cl.id && a.status === 'ACTIVE');
+        const activeWorkout = activeAsgn ? programs.find((p) => p.id === activeAsgn.programId) : null;
+        const activeDiet = dietPlans.find((d) => d.clientId === cl.id) || null;
+        return `<div class="card col-gap" data-action="nav" data-route="coach-client:${esc(cl.id)}" style="cursor:pointer">
+          <div class="row-between">
+            <div class="row-gap" style="flex:1;min-width:0">
+              ${clientAvatarHtml(cl, Repo, 48)}
+              <div style="min-width:0">
+                <div class="h3">${esc(cl.fullName)}</div>
+                <div class="muted" style="font-size:12px">${esc(trGoal(cl.goal, lang))} · ${cl.startingWeightKg} kg${cl.phone ? ` · <span dir="ltr">${esc(cl.phone)}</span>` : ''}</div>
               </div>
             </div>
+            <div class="row-gap" style="flex-shrink:0">
+              <button type="button" class="circle-icon-btn" data-action="open-edit-client" data-id="${esc(cl.id)}" title="${tx('Edit', 'ویرایش', 'تعديل', 'Bearbeiten')}" aria-label="${tx('Edit', 'ویرایش', 'تعديل', 'Bearbeiten')}">${A.icon('edit')}</button>
+              <button type="button" class="circle-icon-btn" data-action="del-client" data-id="${esc(cl.id)}" title="${tx('Delete', 'حذف', 'حذف', 'Löschen')}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
+            </div>
           </div>
-          <div class="row-gap">
-            <button type="button" class="circle-icon-btn" data-action="del-client" data-id="${esc(cl.id)}" title="${tx('Delete', 'حذف', 'حذف', 'Löschen')}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
-            ${A.icon('chevron')}
+          <div class="bento-2" style="gap:8px">
+            <div class="sub-box" style="padding:8px 10px;font-size:12px;${activeWorkout ? 'border-color:rgba(168,238,45,0.45);color:var(--peach)' : ''}">
+              <strong>${activeWorkout ? esc(activeWorkout.title) : tx('No workout', 'بدون برنامه تمرین', 'لا يوجد تمرين', 'Kein Training')}</strong>
+            </div>
+            <div class="sub-box" style="padding:8px 10px;font-size:12px;${activeDiet ? 'border-color:rgba(139,224,46,0.45);color:#7CE043' : ''}">
+              <strong>${activeDiet ? `${activeDiet.targetCalories} kcal` : tx('No diet', 'بدون رژیم', 'لا توجد حمية', 'Keine Diät')}</strong>
+            </div>
+          </div>
+          <div class="bento-3" style="gap:6px">
+            <button type="button" class="pill-btn small full" data-action="open-program-modal" data-cid="${esc(cl.id)}" data-pid="${activeWorkout ? esc(activeWorkout.id) : ''}">${tx('Workout', 'تمرین', 'تمرين', 'Training')}</button>
+            <button type="button" class="pill-btn small full" data-action="open-diet-modal" data-cid="${esc(cl.id)}" data-did="${activeDiet ? esc(activeDiet.id) : ''}">${tx('Diet', 'رژیم', 'حمية', 'Diät')}</button>
+            <button type="button" class="pill-btn small peach-btn full" data-action="open-share-pdf" data-cid="${esc(cl.id)}" data-scope="${activeWorkout && activeDiet ? 'BOTH' : activeWorkout ? 'WORKOUT' : 'DIET'}">${tx('PDF', 'ارسال PDF', 'PDF', 'PDF')}</button>
           </div>
         </div>`;
-      }).join('') : `<div class="card muted">${tx('No matching clients found.', 'شاگردی یافت نشد.', 'لم يتم العثور على متدربين مطابقين.', 'Keine passenden Klienten gefunden.')}</div>`}
+      }).join('') : `<div class="card col-gap" style="text-align:center;padding:24px"><div class="muted">${tx('No clients yet. Add your first client with their phone number to send workout & diet PDFs.', 'هنوز شاگردی ثبت نشده است. با ثبت نام و شماره شاگرد، برنامه تمرین و رژیم بسازید و PDF بفرستید.', 'لا يوجد متدربون بعد. أضف أول متدرب مع رقم هاتفه.', 'Noch keine Klienten. Lege den ersten Klienten an.')}</div><button type="button" class="pill-btn peach-btn" data-action="open-client-modal">${tx('+ Add First Client', '+ افزودن اولین شاگرد', '+ إضافة أول متدرب', '+ Ersten Klienten')}</button></div>`}
     `;
   }
 
@@ -352,10 +386,10 @@
       return `<div class="row-gap"><button type="button" class="circle-icon-btn" data-action="back" aria-label="${tx('Back', 'بازگشت', 'رجوع', 'Zurück')}">${A.icon('back')}</button><h1 class="h2">${tx('Client not found', 'شاگرد یافت نشد', 'لم يتم العثور على المتدرب', 'Klient nicht gefunden')}</h1></div>`;
     }
     const clAssignments = assignments.filter((a) => a.clientId === cl.id);
+    const primaryWorkout = clAssignments[0] ? programs.find((p) => p.id === clAssignments[0].programId) : null;
+    const clDiets = (appState.dietPlans || []).filter((d) => d.clientId === cl.id);
+    const primaryDiet = clDiets[0] || null;
     const clNotes = notes.filter((n) => n.clientId === cl.id).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updatedAt - a.updatedAt);
-    const clPhotos = (appState.photos || []).filter((p) => p.clientId === cl.id);
-    const clMetrics = (appState.bodyMetrics || []).filter((m) => m.clientId === cl.id).slice().reverse();
-    const clSched = (appState.scheduledSessions || []).filter((s) => s.clientId === cl.id);
 
     return `
       <div class="row-between">
@@ -365,126 +399,80 @@
         </div>
         <div class="row-gap">
           <button type="button" class="pill-btn small" data-action="open-edit-client" data-id="${esc(cl.id)}">${tx('Edit', 'ویرایش', 'تعديل', 'Bearbeiten')}</button>
+          <button type="button" class="pill-btn small peach-btn" data-action="open-share-pdf" data-cid="${esc(cl.id)}" data-scope="${primaryWorkout && primaryDiet ? 'BOTH' : primaryWorkout ? 'WORKOUT' : 'DIET'}">${tx('Send PDF', 'ارسال PDF', 'إرسال PDF', 'PDF')}</button>
         </div>
       </div>
 
       <div class="card col-gap">
-        <div class="row-between">
-          <div class="row-gap">
-            ${clientAvatarHtml(cl, Repo, 64)}
-            <div>
-              <div class="h3">${esc(cl.fullName)}</div>
-              <div class="muted">${esc(trGoal(cl.goal, lang))} · ${tx(`${cl.age}y`, `${cl.age} سال`, `${cl.age} سنة`, `${cl.age} J.`)} · ${cl.heightCm} cm · ${cl.startingWeightKg} kg</div>
-              <span class="badge-pill ${cl.status === 'ACTIVE' ? 'good' : ''}" style="margin-top:4px">${esc(trStatus(cl.status, lang))}</span>
-            </div>
+        <div class="row-gap">
+          ${clientAvatarHtml(cl, Repo, 58)}
+          <div>
+            <div class="h3">${esc(cl.fullName)}</div>
+            <div class="muted">${esc(trGoal(cl.goal, lang))} · ${cl.startingWeightKg} kg · ${cl.heightCm} cm</div>
+            <div class="muted" style="font-size:12px" dir="ltr">${cl.phone ? esc(cl.phone) : tx('No phone saved — tap Edit', 'شماره ثبت نشده — ویرایش را بزنید', 'لا يوجد رقم', 'Keine Nummer')}</div>
           </div>
         </div>
-        <div class="row-gap">
-          <label class="pill-btn small" style="cursor:pointer">
-            <span>${cl.avatarMediaId ? tx('Replace Photo', 'تغییر عکس', 'تغيير الصورة', 'Foto ersetzen') : tx('+ Profile Photo', '+ عکس پروفایل', '+ صورة شخصية', '+ Profilfoto')}</span>
-            <input type="file" accept="image/*" style="display:none" data-action="upload-client-avatar" data-cid="${esc(cl.id)}"/>
-          </label>
-          ${cl.avatarMediaId ? `<button type="button" class="pill-btn small danger-btn" data-action="del-client-avatar" data-cid="${esc(cl.id)}">${tx('Remove', 'حذف عکس', 'إزالة', 'Entfernen')}</button>` : ''}
-        </div>
       </div>
 
-      <!-- Programs Assigned -->
+      <!-- 1. Workout Plan -->
       <div class="card col-gap">
         <div class="row-between">
-          <span class="eyebrow">${tx('ASSIGNED PROGRAMS', 'برنامه‌های تخصیص‌یافته', 'البرامج المعينة', 'ZUGEWIESENE PROGRAMME')}</span>
-          <button type="button" class="pill-btn small peach-btn" data-action="open-assign-program" data-cid="${esc(cl.id)}">${tx('+ Assign', '+ تخصیص برنامه', '+ تعيين', '+ Zuweisen')}</button>
+          <span class="eyebrow" style="color:var(--peach)">${tx('WORKOUT PLAN', 'برنامه تمرینی', 'برنامج التمرين', 'TRAININGSPLAN')}</span>
+          <div class="row-gap">
+            <button type="button" class="pill-btn small" data-action="open-assign-program" data-cid="${esc(cl.id)}">${tx('Assign', 'انتساب', 'تعيين', 'Zuweisen')}</button>
+            <button type="button" class="pill-btn small peach-btn" data-action="open-program-modal" data-cid="${esc(cl.id)}">${tx('+ Build', '+ طراحی', '+ إنشاء', '+ Neu')}</button>
+          </div>
         </div>
         ${clAssignments.length ? clAssignments.map((a) => {
           const prog = programs.find((p) => p.id === a.programId);
-          return `<div class="sub-box col-gap">
-            <div class="row-between">
-              <div>
-                <strong>${esc(prog ? prog.title : a.programId)}</strong>
-                <div class="muted">${esc(a.notes || (prog ? trGoal(prog.goal, lang) : ''))}</div>
-              </div>
-              <button type="button" class="circle-icon-btn" data-action="del-assignment" data-id="${esc(a.id)}" aria-label="${tx('Unassign', 'لغو انتساب', 'إلغاء التعيين', 'Entfernen')}">${A.icon('trash')}</button>
-            </div>
-            ${prog && prog.days ? `<div class="chip-row">${prog.days.map((d) => `
-              <button type="button" class="chip" data-action="start-program-day" data-pid="${esc(prog.id)}" data-did="${esc(d.id)}" data-cid="${esc(cl.id)}">▶ ${esc(d.title)}</button>
-            `).join('')}</div>` : ''}
-          </div>`;
-        }).join('') : `<div class="muted">${tx('No program assigned yet.', 'هنوز برنامه‌ای اختصاص داده نشده.', 'لم يتم تعيين برنامج بعد.', 'Noch kein Programm zugewiesen.')}</div>`}
-      </div>
-
-      <!-- Scheduled Sessions -->
-      <div class="card col-gap">
-        <div class="row-between">
-          <span class="eyebrow">${tx('SCHEDULED SESSIONS', 'جلسات زمان‌بندی‌شده', 'الجلسات المجدولة', 'GEPLANTE EINHEITEN')}</span>
-          <button type="button" class="pill-btn small" data-action="open-schedule-session" data-cid="${esc(cl.id)}">${tx('+ Schedule', '+ زمان‌بندی جلسه', '+ جدولة', '+ Planen')}</button>
-        </div>
-        ${clSched.length ? clSched.map((s) => `
-          <div class="sub-box row-between">
+          return `<div class="sub-box row-between">
             <div>
-              <strong>${esc(s.title)}</strong>
-              <div class="muted">${new Date(s.scheduledForMs).toLocaleDateString(dateLocale(lang))} · ${tx(`${s.slugs.length} exercises`, `${s.slugs.length} حرکت`, `${s.slugs.length} تمارين`, `${s.slugs.length} Übungen`)} · ${esc(trStatus(s.status, lang))}</div>
+              <strong>${esc(prog ? prog.title : a.programId)}</strong>
+              <div class="muted">${prog ? `${(prog.days || []).length} ${tx('days', 'روز', 'أيام', 'Tage')} · ${(prog.days || []).reduce((s, d) => s + (d.exercises ? d.exercises.length : 0), 0)} ${tx('exercises', 'حرکت', 'تمارين', 'Übungen')}` : ''}</div>
             </div>
             <div class="row-gap">
-              ${s.status === 'SCHEDULED' ? `<button type="button" class="pill-btn small peach-btn" data-action="start-scheduled" data-id="${esc(s.id)}">${tx('Start', 'شروع', 'بدء', 'Start')}</button>` : ''}
-              <button type="button" class="circle-icon-btn" data-action="del-scheduled" data-id="${esc(s.id)}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
+              ${prog ? `<button type="button" class="circle-icon-btn" data-action="open-program-modal" data-pid="${esc(prog.id)}" data-cid="${esc(cl.id)}" aria-label="${tx('Edit', 'ویرایش', 'تعديل', 'Bearbeiten')}">${A.icon('edit')}</button>` : ''}
+              <button type="button" class="circle-icon-btn" data-action="del-assignment" data-id="${esc(a.id)}" aria-label="${tx('Unassign', 'لغو انتساب', 'إلغاء', 'Entfernen')}">${A.icon('trash')}</button>
+            </div>
+          </div>`;
+        }).join('') : `<div class="muted">${tx('No workout plan assigned yet.', 'هنوز برنامه تمرینی اختصاص داده نشده.', 'لا يوجد برنامج تمرين.', 'Kein Trainingsplan.')}</div>`}
+      </div>
+
+      <!-- 2. Diet Plan -->
+      <div class="card col-gap">
+        <div class="row-between">
+          <span class="eyebrow" style="color:#7CE043">${tx('DIET PLAN', 'رژیم غذایی', 'النظام الغذائي', 'ERNÄHRUNGSPLAN')}</span>
+          <button type="button" class="pill-btn small peach-btn" data-action="open-diet-modal" data-cid="${esc(cl.id)}">${tx('+ Build', '+ طراحی', '+ إنشاء', '+ Neu')}</button>
+        </div>
+        ${clDiets.length ? clDiets.map((d) => `
+          <div class="sub-box row-between">
+            <div>
+              <strong>${esc(d.title)}</strong>
+              <div class="muted">${d.targetCalories} kcal · P ${d.targetProteinG} g · C ${d.targetCarbsG} g · F ${d.targetFatG} g</div>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="circle-icon-btn" data-action="open-diet-modal" data-did="${esc(d.id)}" data-cid="${esc(cl.id)}" aria-label="${tx('Edit', 'ویرایش', 'تعديل', 'Bearbeiten')}">${A.icon('edit')}</button>
+              <button type="button" class="circle-icon-btn" data-action="del-diet" data-id="${esc(d.id)}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
             </div>
           </div>
-        `).join('') : `<div class="muted">${tx('No scheduled sessions.', 'جلسه‌ای ثبت نشده.', 'لا توجد جلسات مجدولة.', 'Keine geplanten Einheiten.')}</div>`}
-      </div>
-
-      <!-- Measurements -->
-      <div class="card col-gap">
-        <div class="row-between">
-          <span class="eyebrow">${tx('BODY MEASUREMENTS', 'اندازه‌گیری‌های بدنی', 'قياسات الجسم', 'KÖRPERMESSUNGEN')}</span>
-          <button type="button" class="pill-btn small" data-action="open-client-measure" data-cid="${esc(cl.id)}">${tx('+ Measure', '+ ثبت اندازه‌گیری', '+ قياس', '+ Messwert')}</button>
-        </div>
-        ${clMetrics.length ? clMetrics.slice(0, 6).map((m) => `
-          <div class="sub-box row-between">
-            <span>${new Date(m.timestampMs || Date.now()).toLocaleDateString(dateLocale(lang))}</span>
-            <strong class="mono">${m.weightKg ? `${m.weightKg} kg` : ''}${m.bodyFatPct ? ` · ${m.bodyFatPct}% BF` : ''}${m.waistCm ? ` · ${m.waistCm} cm W` : ''}${m.chestCm ? ` · ${m.chestCm} cm Ch` : ''}${m.armCm ? ` · ${m.armCm} cm Arm` : ''}</strong>
-          </div>
-        `).join('') : `<div class="muted">${tx('No client measurements recorded yet.', 'اندازه‌گیری ثبت نشده.', 'لا توجد قياسات مسجلة بعد.', 'Noch keine Messwerte erfasst.')}</div>`}
-      </div>
-
-      <!-- Client Progress Photos -->
-      <div class="card col-gap">
-        <div class="row-between">
-          <span class="eyebrow">${tx('PROGRESS PHOTOS', 'تصاویر پیشرفت شاگرد', 'صور التقدم', 'FORTSCHRITTSFOTOS')} (${clPhotos.length})</span>
-          <label class="pill-btn small" style="cursor:pointer">
-            <span>${tx('+ Photo', '+ عکس', '+ صورة', '+ Foto')}</span>
-            <input type="file" accept="image/*" style="display:none" data-action="upload-client-photo" data-cid="${esc(cl.id)}"/>
-          </label>
-        </div>
-        <div class="photo-grid-4">
-          ${clPhotos.map((ph) => {
-            const url = Repo.getMediaUrl(ph.mediaId) || ph.dataUrl;
-            if (!url) return '';
-            return `<div class="photo-slot" data-action="inspect-photo-id" data-id="${esc(ph.id)}"><img src="${url}" alt="${tx('Client progress', 'پیشرفت شاگرد', 'تقدم المتدرب', 'Fortschritt')}"/></div>`;
-          }).join('')}
-          ${Array.from({ length: Math.max(1, 4 - clPhotos.length) }).map(() => `<label class="photo-slot" style="cursor:pointer">${A.icon('camera')}<span>${tx('Photo', 'عکس', 'صورة', 'Foto')}</span><input type="file" accept="image/*" style="display:none" data-action="upload-client-photo" data-cid="${esc(cl.id)}"/></label>`).join('')}
-        </div>
+        `).join('') : `<div class="muted">${tx('No diet plan assigned yet.', 'هنوز رژیم غذایی ثبت نشده است.', 'لا يوجد نظام غذائي بعد.', 'Kein Ernährungsplan.')}</div>`}
       </div>
 
       <!-- Coach Notes -->
       <div class="card col-gap">
         <div class="row-between">
-          <span class="eyebrow">${tx('COACH NOTES', 'یادداشت‌های مربی', 'ملاحظات المدرب', 'TRAINERNOTIZEN')} (${clNotes.length})</span>
-          <button type="button" class="pill-btn small peach-btn" data-action="open-coach-note" data-cid="${esc(cl.id)}">${tx('+ Note', '+ یادداشت', '+ ملاحظة', '+ Notiz')}</button>
+          <span class="eyebrow">${tx('COACH NOTES', 'یادداشت‌های مربی', 'ملاحظات المدرب', 'NOTIZEN')} (${clNotes.length})</span>
+          <button type="button" class="pill-btn small" data-action="open-coach-note" data-cid="${esc(cl.id)}">${tx('+ Note', '+ یادداشت', '+ ملاحظة', '+ Notiz')}</button>
         </div>
         ${clNotes.length ? clNotes.map((n) => `
-          <div class="sub-box col-gap" style="${n.pinned ? 'border-color:var(--peach)' : ''}">
-            <div class="row-between">
-              <div class="row-gap">
-                <span class="badge-pill ${n.pinned ? 'warn' : ''}">${esc(trNoteCategory(n.category, lang))}</span>
-                <strong>${esc(n.title)}</strong>
-              </div>
-              <div class="row-gap">
-                <button type="button" class="pill-btn small" data-action="toggle-note-pin" data-id="${esc(n.id)}">${n.pinned ? tx('Unpin', 'برداشتن سنجاق', 'إلغاء التثبيت', 'Lösen') : tx('Pin', 'سنجاق', 'تثبيت', 'Anheften')}</button>
-                <button type="button" class="circle-icon-btn" data-action="del-coach-note" data-id="${esc(n.id)}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
-              </div>
+          <div class="sub-box row-between">
+            <div>
+              <strong>${esc(n.title)}</strong>
+              <div class="muted">${esc(n.body)}</div>
             </div>
-            <div class="muted">${esc(n.body)}</div>
+            <button type="button" class="circle-icon-btn" data-action="del-coach-note" data-id="${esc(n.id)}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
           </div>
-        `).join('') : `<div class="muted">${tx('No coaching notes yet.', 'یادداشتی ثبت نشده.', 'لا توجد ملاحظات بعد.', 'Noch keine Notizen.')}</div>`}
+        `).join('') : `<div class="muted">${tx('No coaching notes yet.', 'یادداشتی ثبت نشده.', 'لا توجد ملاحظات.', 'Keine Notizen.')}</div>`}
       </div>
     `;
   }
@@ -496,49 +484,98 @@
     const tx = (en, fa, ar, de) => tr4(lang, en, fa, ar, de);
 
     return `
-      <div class="row-between">
-        <div>
-          <span class="eyebrow">${tx('COACH PROGRAMS', 'طراحی تمرین', 'برامج المدرب', 'TRAININGSPROGRAMME')}</span>
-          <h1 class="h1">${tx('Programs', 'برنامه‌های تمرینی', 'البرامج', 'Programme')} (${programs.length})</h1>
-        </div>
-        <button type="button" class="pill-btn small peach-btn" data-action="open-program-modal">${tx('+ New', '+ برنامه جدید', '+ برنامج جديد', '+ Neu')}</button>
-      </div>
+      ${renderCoachHeaderBar(ctx, tx('WORKOUT PLANS', 'برنامه‌های تمرینی', 'برامج التمرين', 'TRAININGSPLÄNE'), tx('Workouts', 'برنامه تمرین', 'التمارين', 'Training'), `${programs.length} ${tx('plans', 'برنامه', 'برامج', 'Pläne')}`)}
+
+      <button type="button" class="pill-btn peach-btn full" data-action="open-program-modal">${tx('+ New Workout Plan (with 473 Exercises)', '+ طراحی برنامه تمرینی جدید (با بانک ۴۷۳ حرکت)', '+ برنامج تمرين جديد', '+ Neuer Trainingsplan')}</button>
 
       ${programs.length ? programs.map((prog) => {
-        const asgnCount = assignments.filter((a) => a.programId === prog.id && a.status === 'ACTIVE').length;
+        const activeAsgns = assignments.filter((a) => a.programId === prog.id && a.status === 'ACTIVE');
+        const primaryClient = activeAsgns[0] ? clients.find((c) => c.id === activeAsgns[0].clientId) : null;
         const exTotal = (prog.days || []).reduce((s, d) => s + (d.exercises ? d.exercises.length : 0), 0);
         return `<div class="card col-gap">
           <div class="row-between">
-            <div>
+            <div style="min-width:0;flex:1">
               <div class="h3">${esc(prog.title)}</div>
-              <div class="muted">${esc(trGoal(prog.goal, lang))} · ${tx(`${prog.durationWeeks || 4}w · ${(prog.days || []).length} days · ${exTotal} exercises`, `${prog.durationWeeks || 4} هفته · ${(prog.days || []).length} روز · ${exTotal} حرکت`, `${prog.durationWeeks || 4} أ · ${(prog.days || []).length} أيام · ${exTotal} تمرين`, `${prog.durationWeeks || 4}W · ${(prog.days || []).length} Tage · ${exTotal} Übungen`)}</div>
-            </div>
-            <button type="button" class="circle-icon-btn" data-action="del-program" data-id="${esc(prog.id)}" aria-label="${tx('Delete program', 'حذف برنامه', 'حذف البرنامج', 'Programm löschen')}">${A.icon('trash')}</button>
-          </div>
-          ${prog.description ? `<div class="muted">${esc(prog.description)}</div>` : ''}
-          ${(prog.days || []).map((d) => `
-            <div class="sub-box row-between">
-              <div>
-                <strong>${esc(d.title)}</strong>
-                <div class="muted">${(d.exercises || []).map((e) => e.exerciseName || e.slug).join(', ')}</div>
+              <div class="chip-row" style="margin-top:4px">
+                <span class="badge-pill warn">${esc(trGoal(prog.goal, lang))}</span>
+                ${primaryClient ? `<span class="badge-pill good">${esc(primaryClient.fullName)}</span>` : ''}
               </div>
+              <div class="muted" style="font-size:12px;margin-top:4px">${tx(`${prog.durationWeeks || 4}w · ${(prog.days || []).length} days · ${exTotal} exercises`, `${prog.durationWeeks || 4} هفته · ${(prog.days || []).length} روز · ${exTotal} حرکت`, `${prog.durationWeeks || 4} أ · ${(prog.days || []).length} أيام · ${exTotal} تمرين`, `${prog.durationWeeks || 4}W · ${(prog.days || []).length} Tage · ${exTotal} Übungen`)}</div>
+            </div>
+            <div class="row-gap" style="flex-shrink:0">
+              <button type="button" class="circle-icon-btn" data-action="open-program-modal" data-pid="${esc(prog.id)}" aria-label="${tx('Edit', 'ویرایش', 'تعديل', 'Bearbeiten')}">${A.icon('edit')}</button>
+              <button type="button" class="circle-icon-btn" data-action="del-program" data-id="${esc(prog.id)}" aria-label="${tx('Delete program', 'حذف برنامه', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
+            </div>
+          </div>
+          ${(prog.days || []).map((d) => `
+            <div class="sub-box">
+              <strong>${esc(d.title)}</strong>
+              <div class="muted" style="font-size:12px">${(d.exercises || []).map((e) => e.exerciseName || e.slug).join(', ')}</div>
             </div>
           `).join('')}
-          <div class="row-between">
-            <span class="badge-pill good">${tx(`${asgnCount} assigned`, `${asgnCount} انتساب فعال`, `${asgnCount} مُعيّن`, `${asgnCount} zugewiesen`)}</span>
-            ${clients.length ? `<button type="button" class="pill-btn small peach-btn" data-action="open-assign-program-pick" data-pid="${esc(prog.id)}">${tx('Assign to Client', 'انتساب به شاگرد', 'تعيين لمتدرب', 'Klienten zuweisen')}</button>` : ''}
+          <div class="bento-2" style="gap:8px">
+            <button type="button" class="pill-btn small full" data-action="open-assign-program-pick" data-pid="${esc(prog.id)}">${tx('Assign', 'انتساب', 'تعيين', 'Zuweisen')}</button>
+            <button type="button" class="pill-btn small peach-btn full" data-action="open-share-pdf" data-pid="${esc(prog.id)}" data-cid="${primaryClient ? esc(primaryClient.id) : ''}" data-scope="WORKOUT">${tx('Send PDF', 'ارسال PDF', 'إرسال PDF', 'PDF senden')}</button>
           </div>
         </div>`;
-      }).join('') : `<div class="card muted">${tx('No training programs yet. Tap "+ New" to create a multi-day split.', 'برنامه‌ای وجود ندارد. دکمه + برنامه جدید را بزنید.', 'لا توجد برامج تدريب بعد. اضغط "+ برنامج جديد" للبدء.', 'Noch keine Programme. Tippe "+ Neu", um einen Plan zu erstellen.')}</div>`}
+      }).join('') : `<div class="card muted" style="text-align:center;padding:24px">${tx('No workout programs yet. Build one while browsing all 473 exercises.', 'هنوز برنامه تمرینی نساخته‌اید.', 'لا توجد برامج بعد.', 'Noch keine Programme.')}</div>`}
+    `;
+  }
+
+  function renderCoachDietPlans(ctx) {
+    const A = root.VarzinArt;
+    const { clients, appState } = ctx;
+    const lang = appState.prefs.lang || 'FA';
+    const tx = (en, fa, ar, de) => tr4(lang, en, fa, ar, de);
+    const dietPlans = Array.isArray(appState.dietPlans) ? appState.dietPlans : [];
+
+    return `
+      ${renderCoachHeaderBar(ctx, tx('DIET & NUTRITION', 'رژیم و تغذیه', 'النظام الغذائي', 'ERNÄHRUNG'), tx('Diet Plans', 'رژیم‌های غذایی', 'الخطط الغذائية', 'Ernährungspläne'), `${dietPlans.length} ${tx('plans', 'رژیم', 'خطط', 'Pläne')}`)}
+
+      <button type="button" class="pill-btn peach-btn full" data-action="open-diet-modal">${tx('+ New Diet Plan (Iranian & Int’l Foods)', '+ طراحی رژیم غذایی جدید (غذای ایرانی و بین‌المللی)', '+ خطة غذائية جديدة', '+ Neuer Ernährungsplan')}</button>
+
+      ${dietPlans.length ? dietPlans.map((d) => {
+        const cli = d.clientId ? clients.find((c) => c.id === d.clientId) : null;
+        const itemsCount = (d.meals || []).reduce((s, m) => s + ((m.items && m.items.length) || 0), 0);
+        const plannedKcal = (d.meals || []).reduce((s, m) => s + (m.items || []).reduce((s2, it) => s2 + (Number(it.calories) || 0), 0), 0);
+        return `<div class="card col-gap">
+          <div class="row-between">
+            <div style="min-width:0;flex:1">
+              <div class="h3">${esc(d.title)}</div>
+              <div class="chip-row" style="margin-top:4px">
+                <span class="badge-pill good">${esc(trGoal(d.goal, lang))}</span>
+                ${cli ? `<span class="badge-pill warn">${esc(cli.fullName)}</span>` : ''}
+              </div>
+            </div>
+            <div class="row-gap" style="flex-shrink:0">
+              <button type="button" class="circle-icon-btn" data-action="open-diet-modal" data-did="${esc(d.id)}" aria-label="${tx('Edit', 'ویرایش', 'تعديل', 'Bearbeiten')}">${A.icon('edit')}</button>
+              <button type="button" class="circle-icon-btn" data-action="del-diet" data-id="${esc(d.id)}" aria-label="${tx('Delete', 'حذف', 'حذف', 'Löschen')}">${A.icon('trash')}</button>
+            </div>
+          </div>
+          <div class="bento-4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center">
+            <div class="sub-box" style="padding:8px 4px"><strong>${d.targetCalories}</strong><div class="muted" style="font-size:10px">kcal</div></div>
+            <div class="sub-box" style="padding:8px 4px"><strong>${d.targetProteinG} g</strong><div class="muted" style="font-size:10px">${tx('Prot', 'پروتئین', 'بروتين', 'Prot')}</div></div>
+            <div class="sub-box" style="padding:8px 4px"><strong>${d.targetCarbsG} g</strong><div class="muted" style="font-size:10px">${tx('Carb', 'کربو', 'كربو', 'KH')}</div></div>
+            <div class="sub-box" style="padding:8px 4px"><strong>${d.targetFatG} g</strong><div class="muted" style="font-size:10px">${tx('Fat', 'چربی', 'دهون', 'Fett')}</div></div>
+          </div>
+          <div class="muted" style="font-size:12px">${tx(`${itemsCount} foods · Planned ${plannedKcal} kcal · Water ${d.waterLiters || 2.5} L`, `${itemsCount} قلم غذایی · چیده شده ${plannedKcal} kcal · آب ${d.waterLiters || 2.5} L`, `${itemsCount} أطعمة · ${plannedKcal} kcal · ماء ${d.waterLiters || 2.5} L`, `${itemsCount} Einträge · ${plannedKcal} kcal · Wasser ${d.waterLiters || 2.5} L`)}</div>
+          <div class="bento-2" style="gap:8px">
+            <button type="button" class="pill-btn small full" data-action="open-assign-diet-pick" data-did="${esc(d.id)}">${tx('Assign', 'انتساب', 'تعيين', 'Zuweisen')}</button>
+            <button type="button" class="pill-btn small peach-btn full" data-action="open-share-pdf" data-did="${esc(d.id)}" data-cid="${cli ? esc(cli.id) : ''}" data-scope="DIET">${tx('Send PDF', 'ارسال PDF', 'إرسال PDF', 'PDF senden')}</button>
+          </div>
+        </div>`;
+      }).join('') : `<div class="card muted" style="text-align:center;padding:24px">${tx('No diet plans yet. Tap "+ New Diet Plan" to build one with Iranian & international foods.', 'هنوز رژیم غذایی ثبت نشده است.', 'لا توجد خطط غذائية بعد.', 'Noch keine Ernährungspläne.')}</div>`}
     `;
   }
 
   const api = {
     renderAuthScreen,
+    renderCoachHeaderBar,
     renderCoachDashboard,
     renderCoachClients,
     renderCoachClientDetail,
-    renderCoachPrograms
+    renderCoachPrograms,
+    renderCoachDietPlans
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

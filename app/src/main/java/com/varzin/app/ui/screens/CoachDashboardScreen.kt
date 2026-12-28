@@ -31,6 +31,7 @@ import com.varzin.app.ui.components.isRtlLanguage
 import com.varzin.app.ui.i18n.localizedDateLocale
 import com.varzin.app.ui.i18n.localizedGoalLabel
 import com.varzin.app.ui.i18n.localizedLabel
+import com.varzin.app.ui.components.CoachHeaderBar
 import com.varzin.app.ui.components.ExerciseArtView
 import com.varzin.app.ui.components.GymCard
 import com.varzin.app.ui.components.LocalMediaImage
@@ -417,73 +418,165 @@ fun CoachDashboardScreen(
 @Composable
 fun CoachProgramsScreen(
     state: GymUiState,
+    isDarkTheme: Boolean = true,
+    onSelectLanguage: (AppLanguage) -> Unit = {},
+    onToggleTheme: (ThemeMode) -> Unit = {},
+    onLogout: () -> Unit = {},
     onSaveProgram: (WorkoutProgram) -> Unit,
     onDeleteProgram: (String) -> Unit,
-    onAssignProgram: (programId: String, clientId: String, notes: String) -> Unit
+    onAssignProgram: (programId: String, clientId: String, notes: String) -> Unit,
+    onShareProgramPdf: (program: WorkoutProgram, client: ClientRecord?) -> Unit = { _, _ -> }
 ) {
     val lang = state.prefs.appLanguage
-    val rtl = isRtlLanguage()
     val coach = state.currentCoachProfile
     var showBuilder by remember { mutableStateOf(false) }
+    var editingProgram by remember { mutableStateOf<WorkoutProgram?>(null) }
     var assignTargetProgram by remember { mutableStateOf<WorkoutProgram?>(null) }
+    var query by remember { mutableStateOf("") }
+
+    val filtered = remember(state.programs, query, lang) {
+        state.programs.filter { p ->
+            query.isBlank() ||
+                p.name.contains(query, ignoreCase = true) ||
+                p.goal.contains(query, ignoreCase = true) ||
+                localizedGoalLabel(p.goal, lang).contains(query, ignoreCase = true)
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 108.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column {
-                    Text(tr4("PROGRAMS", "برنامه‌های تمرینی", "البرامج", "PROGRAMME"), style = MaterialTheme.typography.labelSmall, color = PeachAccent, letterSpacing = if (rtl) 0.sp else 1.2.sp)
-                    Text(tr4("Workout Programs", "طراحی و انتساب برنامه", "برامج التدريب", "Trainingsprogramme"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                }
+            CoachHeaderBar(
+                eyebrow = tr4("WORKOUT PLANS", "برنامه‌های تمرینی", "برامج التمرين", "TRAININGSPLÄNE"),
+                title = tr4("Workouts", "برنامه تمرین", "التمارين", "Training"),
+                language = lang,
+                isDarkTheme = isDarkTheme,
+                onSelectLanguage = onSelectLanguage,
+                onToggleTheme = onToggleTheme,
+                onLogout = onLogout
+            )
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(tr4("Search workout plans...", "جستجوی برنامه تمرینی...", "ابحث عن برنامج...", "Programme suchen...")) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    singleLine = true,
+                    shape = CircleShape,
+                    modifier = Modifier.weight(1f)
+                )
                 Button(
-                    onClick = { showBuilder = true },
+                    onClick = { editingProgram = null; showBuilder = true },
                     colors = ButtonDefaults.buttonColors(containerColor = PeachAccent, contentColor = Color(0xFF0E0E0E)),
-                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("create_program_btn")
+                    shape = CircleShape,
+                    modifier = Modifier.defaultMinSize(minHeight = 52.dp).testTag("create_program_btn")
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(tr4("New", "جدید", "جديد", "Neu"))
+                    Text(tr4("New", "جدید", "جديد", "Neu"), fontWeight = FontWeight.Bold)
                 }
             }
         }
 
-        if (state.programs.isEmpty()) {
+        if (filtered.isEmpty()) {
             item {
                 GymCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.FitnessCenter, contentDescription = null, modifier = Modifier.size(36.dp), tint = PeachAccent)
-                        Text(tr4("No workout programs created yet", "هنوز برنامه‌ای نساخته‌اید", "لم يتم إنشاء برامج بعد", "Noch keine Programme erstellt"), fontWeight = FontWeight.Bold)
-                        Button(onClick = { showBuilder = true }) { Text(tr4("Build First Program", "ساخت برنامه", "إنشاء أول برنامج", "Erstes Programm erstellen")) }
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(Icons.Rounded.FitnessCenter, contentDescription = null, modifier = Modifier.size(40.dp), tint = PeachAccent)
+                        Text(tr4("No workout programs yet", "هنوز برنامه تمرینی نساخته‌اید", "لم يتم إنشاء برامج بعد", "Noch keine Programme"), fontWeight = FontWeight.Bold)
+                        Text(
+                            tr4(
+                                "Build a multi-day workout plan while browsing all 473 exercises.",
+                                "برنامه چندروزه را با دسترسی مستقیم به بانک ۴۷۳ حرکت طراحی کنید.",
+                                "أنشئ برنامجًا مع تصفح 473 تمرينًا.",
+                                "Erstelle einen Plan mit allen 473 Übungen."
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Button(
+                            onClick = { editingProgram = null; showBuilder = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = PeachAccent, contentColor = Color(0xFF0E0E0E)),
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) {
+                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(tr4("Build First Program", "ساخت اولین برنامه", "إنشاء أول برنامج", "Erstes Programm"))
+                        }
                     }
                 }
             }
         } else {
-            items(state.programs, key = { it.id }) { prog ->
-                val assignedCount = state.assignments.count { it.programId == prog.id && it.status == AssignmentStatus.ACTIVE }
+            items(filtered, key = { it.id }) { prog ->
+                val activeAssignments = state.assignments.filter { it.programId == prog.id && it.status == AssignmentStatus.ACTIVE }
+                val primaryClient = activeAssignments.firstOrNull()?.let { a -> state.clients.firstOrNull { it.id == a.clientId } }
+                val totalExercises = prog.days.sumOf { it.exercises.size }
+
                 GymCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(prog.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Surface(color = PeachAccent.copy(alpha = 0.16f), shape = CircleShape) {
+                                        Text(
+                                            localizedGoalLabel(prog.goal, lang),
+                                            color = PeachAccent,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
+                                    }
+                                    if (primaryClient != null) {
+                                        Surface(color = WaterBlue.copy(alpha = 0.16f), shape = CircleShape) {
+                                            Text(
+                                                if (activeAssignments.size > 1) "${primaryClient.displayName} +${activeAssignments.size - 1}" else primaryClient.displayName,
+                                                color = WaterBlue,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                    }
+                                }
                                 Text(
-                                    "${localizedGoalLabel(prog.goal, lang)} · " + tr4(
-                                        "${prog.weeksCount}w · ${prog.days.size} days · $assignedCount assigned",
-                                        "${prog.weeksCount} هفته · ${prog.days.size} روز · $assignedCount منتسب",
-                                        "${prog.weeksCount} أ · ${prog.days.size} أيام · $assignedCount مُعيّن",
-                                        "${prog.weeksCount}W · ${prog.days.size} Tage · $assignedCount zugewiesen"
+                                    tr4(
+                                        "${prog.weeksCount}w · ${prog.days.size} day(s) · $totalExercises exercise(s)",
+                                        "${prog.weeksCount} هفته · ${prog.days.size} روز · $totalExercises حرکت",
+                                        "${prog.weeksCount} أ · ${prog.days.size} أيام · $totalExercises تمرين",
+                                        "${prog.weeksCount}W · ${prog.days.size} Tage · $totalExercises Üb."
                                     ),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = PeachAccent
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                if (prog.description.isNotBlank()) {
-                                    Text(prog.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
                             }
-                            IconButton(onClick = { onDeleteProgram(prog.id) }) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = tr4("Delete program", "حذف برنامه", "حذف البرنامج", "Programm löschen"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row {
+                                IconButton(
+                                    onClick = { editingProgram = prog; showBuilder = true },
+                                    modifier = Modifier.testTag("edit_program_btn_${prog.id}")
+                                ) {
+                                    Icon(Icons.Rounded.Edit, contentDescription = tr4("Edit program", "ویرایش برنامه", "تعديل البرنامج", "Bearbeiten"))
+                                }
+                                IconButton(
+                                    onClick = { onDeleteProgram(prog.id) },
+                                    modifier = Modifier.testTag("delete_program_btn_${prog.id}")
+                                ) {
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = tr4("Delete program", "حذف برنامه", "حذف البرنامج", "Löschen"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                             }
                         }
 
@@ -493,8 +586,12 @@ fun CoachProgramsScreen(
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(tr4("Day ${day.dayNumber}: ${day.title}", "روز ${day.dayNumber}: ${day.title}", "اليوم ${day.dayNumber}: ${day.title}", "Tag ${day.dayNumber}: ${day.title}"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text(
+                                        tr4("Day ${day.dayNumber}: ${day.title}", "روز ${day.dayNumber}: ${day.title}", "اليوم ${day.dayNumber}: ${day.title}", "Tag ${day.dayNumber}: ${day.title}"),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold
+                                    )
                                     day.exercises.take(4).forEach { ex ->
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             ExerciseArtView(slug = ex.exerciseSlug, animate = false, modifier = Modifier.size(28.dp))
@@ -505,17 +602,37 @@ fun CoachProgramsScreen(
                                             )
                                         }
                                     }
+                                    if (day.exercises.size > 4) {
+                                        Text(
+                                            tr4("+${day.exercises.size - 4} more exercises", "+${day.exercises.size - 4} حرکت دیگر", "+${day.exercises.size - 4} تمارين", "+${day.exercises.size - 4} weitere"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }
 
-                        OutlinedButton(
-                            onClick = { assignTargetProgram = prog },
-                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
-                        ) {
-                            Icon(Icons.Rounded.PersonAddAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(tr4("Assign to Client", "انتساب به شاگرد", "تعيين لمتدرب", "Klienten zuweisen"))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                onClick = { assignTargetProgram = prog },
+                                shape = CircleShape,
+                                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
+                            ) {
+                                Icon(Icons.Rounded.PersonAddAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(tr4("Assign", "انتساب", "تعيين", "Zuweisen"))
+                            }
+                            Button(
+                                onClick = { onShareProgramPdf(prog, primaryClient) },
+                                colors = ButtonDefaults.buttonColors(containerColor = PeachAccent, contentColor = Color(0xFF0E0E0E)),
+                                shape = CircleShape,
+                                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("share_program_pdf_btn_${prog.id}")
+                            ) {
+                                Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(tr4("Send PDF", "ارسال PDF", "إرسال PDF", "PDF senden"), fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -524,13 +641,19 @@ fun CoachProgramsScreen(
     }
 
     if (showBuilder) {
-        ProgramBuilderDialog(
+        CoachWorkoutBuilderDialog(
             coachId = coach?.id ?: "",
+            initialProgram = editingProgram,
+            clients = state.clients,
             allExercises = state.exercises,
-            onDismiss = { showBuilder = false },
-            onSave = {
-                onSaveProgram(it)
+            onDismiss = { showBuilder = false; editingProgram = null },
+            onSave = { saved, clientId ->
+                onSaveProgram(saved)
+                if (!clientId.isNullOrBlank()) {
+                    onAssignProgram(saved.id, clientId, "")
+                }
                 showBuilder = false
+                editingProgram = null
             }
         )
     }
@@ -544,9 +667,9 @@ fun CoachProgramsScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (state.clients.isEmpty()) {
-                        Text(lt("Create a client first in the Clients tab."))
+                        Text(tr4("Create a client first in the Clients tab.", "ابتدا یک شاگرد در بخش شاگردان ثبت کنید.", "أضف متدربًا أولًا.", "Zuerst einen Klienten anlegen."))
                     } else {
-                        Text(lt("Select Client"), style = MaterialTheme.typography.labelLarge)
+                        Text(tr4("Select Client", "انتخاب شاگرد", "اختر المتدرب", "Klient wählen"), style = MaterialTheme.typography.labelLarge)
                         state.clients.forEach { cli ->
                             Row(
                                 modifier = Modifier.fillMaxWidth().clickable { selectedClientId = cli.id }.padding(vertical = 4.dp),
@@ -559,7 +682,7 @@ fun CoachProgramsScreen(
                         OutlinedTextField(
                             value = notes,
                             onValueChange = { notes = it },
-                            label = { Text(lt("Coaching Cues / Notes")) },
+                            label = { Text(tr4("Coaching Notes (optional)", "یادداشت مربی (اختیاری)", "ملاحظات (اختياري)", "Hinweise")) },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -575,7 +698,7 @@ fun CoachProgramsScreen(
                 ) { Text(tr4("Assign", "انتساب", "تعيين", "Zuweisen")) }
             },
             dismissButton = {
-                TextButton(onClick = { assignTargetProgram = null }) { Text(lt("Cancel")) }
+                TextButton(onClick = { assignTargetProgram = null }) { Text(tr4("Cancel", "انصراف", "إلغاء", "Abbrechen")) }
             }
         )
     }

@@ -72,6 +72,7 @@ data class GymUiState(
     val programs: List<WorkoutProgram> = emptyList(),
     val assignments: List<ProgramAssignment> = emptyList(),
     val coachNotes: List<CoachNote> = emptyList(),
+    val dietPlans: List<DietPlan> = emptyList(),
     val customFoods: List<CustomFoodItemRecord> = emptyList(),
     val gymClasses: List<GymClassRecord> = emptyList(),
     val weeklyDayStatuses: Map<String, String> = emptyMap(),
@@ -199,10 +200,11 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     private val roleExtraFlow = combine(
         repo.assignments,
         repo.coachNotes,
+        repo.dietPlans,
         repo.appMeta,
         repo.storageUsage
-    ) { asgn, notes, meta, storage ->
-        RoleExtraBundle(asgn, notes, meta, storage)
+    ) { asgn, notes, diets, meta, storage ->
+        RoleExtraBundle(asgn, notes, diets, meta, storage)
     }
 
     private val barzinFlow = combine(
@@ -274,6 +276,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
             programs = roleBase.programs,
             assignments = roleExtra.assignments,
             coachNotes = roleExtra.coachNotes,
+            dietPlans = roleExtra.dietPlans,
             customFoods = barzin.customFoods,
             gymClasses = barzin.gymClasses,
             weeklyDayStatuses = barzin.weeklyDayStatuses,
@@ -1444,6 +1447,43 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         repo.deleteCoachNote(noteId)
     }
 
+    fun saveDietPlan(plan: DietPlan) {
+        repo.saveDietPlan(plan)
+        val lang = uiState.value.prefs.appLanguage
+        _statusBanner.value = when (lang) {
+            AppLanguage.FA -> "برنامه غذایی ذخیره شد"
+            AppLanguage.AR -> "تم حفظ النظام الغذائي"
+            AppLanguage.DE -> "Ernährungsplan gespeichert"
+            AppLanguage.EN -> "Diet plan saved"
+        }
+    }
+
+    fun deleteDietPlan(planId: String) {
+        repo.deleteDietPlan(planId)
+        val lang = uiState.value.prefs.appLanguage
+        _statusBanner.value = when (lang) {
+            AppLanguage.FA -> "برنامه غذایی حذف شد"
+            AppLanguage.AR -> "تم حذف النظام الغذائي"
+            AppLanguage.DE -> "Ernährungsplan gelöscht"
+            AppLanguage.EN -> "Diet plan deleted"
+        }
+    }
+
+    fun assignDietPlanToClient(planId: String, clientId: String) {
+        repo.assignDietPlanToClient(planId, clientId)
+        val lang = uiState.value.prefs.appLanguage
+        _statusBanner.value = when (lang) {
+            AppLanguage.FA -> "رژیم غذایی به شاگرد منتسب شد"
+            AppLanguage.AR -> "تم تعيين النظام الغذائي للمتدرب"
+            AppLanguage.DE -> "Ernährungsplan zugewiesen"
+            AppLanguage.EN -> "Diet plan assigned to client"
+        }
+    }
+
+    fun showStatusMessage(message: String) {
+        _statusBanner.value = message
+    }
+
     fun scheduleClientSession(clientId: String, title: String, exerciseSlugs: List<String>, scheduledForMs: Long) {
         repo.scheduleClientSession(clientId, title, exerciseSlugs, scheduledForMs)
         _statusBanner.value = "Session scheduled"
@@ -1585,6 +1625,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     private data class RoleExtraBundle(
         val assignments: List<ProgramAssignment>,
         val coachNotes: List<CoachNote>,
+        val dietPlans: List<DietPlan>,
         val appMeta: AppMetaState,
         val storageUsage: StorageUsageInfo
     )

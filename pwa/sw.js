@@ -9,6 +9,7 @@ const APP_SHELL = [
   './js/zip-backup.js',
   './js/db-repository.js',
   './js/i18n-dict.js',
+  './js/plan-pdf.js',
   './js/coach-ui.js',
   './js/screens-extra.js',
   './js/app.js',

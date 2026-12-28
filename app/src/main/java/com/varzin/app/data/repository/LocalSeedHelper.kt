@@ -250,6 +250,63 @@ object LocalSeedHelper {
         )
     )
 
+    fun demoDietPlans(now: Long): List<DietPlan> = listOf(
+        DietPlan(
+            id = "diet_demo_recomp",
+            coachId = DEMO_COACH_PROFILE_ID,
+            clientId = DEMO_CLIENT_1_ID,
+            title = "برنامه غذایی فرم‌دهی (1950 kcal)",
+            goal = "RECOMPOSITION",
+            targetCalories = 1950,
+            targetProteinG = 140,
+            targetCarbsG = 210,
+            targetFatG = 60,
+            waterLiters = 2.8f,
+            guidelines = "مصرف آب کافی در طول روز، فاصله ۲ ساعته شام تا خواب و تقسیم پروتئین در ۴ وعده.",
+            meals = listOf(
+                DietMealSlot(
+                    id = "m_demo_b",
+                    name = "Breakfast",
+                    timeHint = "08:00",
+                    items = listOf(
+                        DietFoodItem("df_1", "egg_whole", "تخم‌مرغ کامل", 150.0, 215, 19f, 1.5f, 14f),
+                        DietFoodItem("df_2", "sangak_bread", "نان سنگک سبوس‌دار", 60.0, 155, 5.5f, 30f, 1f)
+                    )
+                ),
+                DietMealSlot(
+                    id = "m_demo_l",
+                    name = "Lunch",
+                    timeHint = "13:30",
+                    items = listOf(
+                        DietFoodItem("df_3", "joojeh_kabab", "جوجه‌کباب سینه مرغ", 180.0, 297, 54f, 0f, 6.5f),
+                        DietFoodItem("df_4", "persian_rice_kateh", "برنج کته ایرانی", 200.0, 260, 5.2f, 56f, 1f)
+                    )
+                ),
+                DietMealSlot(
+                    id = "m_demo_s",
+                    name = "Snack",
+                    timeHint = "17:00",
+                    items = listOf(
+                        DietFoodItem("df_5", "greek_yogurt", "ماست یونانی کم‌چرب", 180.0, 130, 18f, 7f, 3f),
+                        DietFoodItem("df_6", "dates_mazafati", "خرما مضافتی", 40.0, 112, 1f, 29f, 0f)
+                    )
+                ),
+                DietMealSlot(
+                    id = "m_demo_d",
+                    name = "Dinner",
+                    timeHint = "20:30",
+                    items = listOf(
+                        DietFoodItem("df_7", "salmon_grilled", "ماهی سالمون کبابی", 150.0, 310, 34f, 0f, 18f),
+                        DietFoodItem("df_8", "salad_shirazi", "سالاد شیرازی", 180.0, 45, 2f, 8f, 0.5f)
+                    )
+                )
+            ),
+            isDemo = true,
+            createdAt = now,
+            updatedAt = now
+        )
+    )
+
     fun defaultPlaces(): List<PlaceEntity> {
         val allEquip = Equipment.entries.joinToString(",") { it.name }
         return listOf(

@@ -47,6 +47,7 @@ interface VarzinRepository {
     val programs: StateFlow<List<WorkoutProgram>>
     val assignments: StateFlow<List<ProgramAssignment>>
     val coachNotes: StateFlow<List<CoachNote>>
+    val dietPlans: StateFlow<List<DietPlan>>
     val appMeta: StateFlow<AppMetaState>
     val storageUsage: StateFlow<StorageUsageInfo>
     val allSessions: Flow<List<WorkoutSessionFull>>
@@ -106,6 +107,9 @@ class GymRepository(
 
     private val _coachNotes = MutableStateFlow<List<CoachNote>>(emptyList())
     override val coachNotes: StateFlow<List<CoachNote>> = _coachNotes.asStateFlow()
+
+    private val _dietPlans = MutableStateFlow<List<DietPlan>>(emptyList())
+    override val dietPlans: StateFlow<List<DietPlan>> = _dietPlans.asStateFlow()
 
     private val _storageUsage = MutableStateFlow(StorageUsageInfo())
     override val storageUsage: StateFlow<StorageUsageInfo> = _storageUsage.asStateFlow()
@@ -177,6 +181,7 @@ class GymRepository(
             var loadedPrograms = store.read("programs.json", ListSerializer(WorkoutProgram.serializer())) { emptyList() }
             var loadedAssignments = store.read("assignments.json", ListSerializer(ProgramAssignment.serializer())) { emptyList() }
             var loadedNotes = store.read("notes.json", ListSerializer(CoachNote.serializer())) { emptyList() }
+            var loadedDietPlans = store.read("diet_plans.json", ListSerializer(DietPlan.serializer())) { emptyList() }
             var loadedWorkouts = store.read("workouts.json", WorkoutStoreBundle.serializer()) { WorkoutStoreBundle() }
             val loadedExercises = store.read("exercises.json", ExerciseStoreBundle.serializer()) { ExerciseStoreBundle() }
             val loadedMetrics = store.read("measurements.json", ListSerializer(BodyMetricEntity.serializer())) { emptyList() }
@@ -192,6 +197,7 @@ class GymRepository(
                 loadedPrograms = LocalSeedHelper.demoPrograms(now)
                 loadedAssignments = LocalSeedHelper.demoAssignments(now)
                 loadedNotes = LocalSeedHelper.demoNotes(now)
+                loadedDietPlans = LocalSeedHelper.demoDietPlans(now)
                 loadedWorkouts = loadedWorkouts.copy(routines = LocalSeedHelper.defaultRoutines())
                 loadedNutrition = loadedNutrition.copy(supplements = LocalSeedHelper.defaultSupplements())
                 loadedExtra = loadedExtra.copy(
@@ -207,6 +213,7 @@ class GymRepository(
                 store.writeAtomic("programs.json", loadedPrograms, ListSerializer(WorkoutProgram.serializer()))
                 store.writeAtomic("assignments.json", loadedAssignments, ListSerializer(ProgramAssignment.serializer()))
                 store.writeAtomic("notes.json", loadedNotes, ListSerializer(CoachNote.serializer()))
+                store.writeAtomic("diet_plans.json", loadedDietPlans, ListSerializer(DietPlan.serializer()))
                 store.writeAtomic("workouts.json", loadedWorkouts, WorkoutStoreBundle.serializer())
                 store.writeAtomic("nutrition.json", loadedNutrition, NutritionStoreBundle.serializer())
                 store.writeAtomic("extra.json", loadedExtra, ExtraStoreBundle.serializer())
@@ -246,6 +253,7 @@ class GymRepository(
             _programs.value = loadedPrograms
             _assignments.value = loadedAssignments
             _coachNotes.value = loadedNotes
+            _dietPlans.value = loadedDietPlans
             _workoutBundle.value = loadedWorkouts
             _exerciseBundle.value = loadedExercises
             _metrics.value = loadedMetrics
@@ -574,6 +582,42 @@ class GymRepository(
         val updated = _coachNotes.value.filterNot { it.id == noteId }
         _coachNotes.value = updated
         store.writeAtomic("notes.json", updated, ListSerializer(CoachNote.serializer()))
+        refreshStorageUsage()
+    }
+
+    fun saveDietPlan(plan: DietPlan): DietPlan {
+        val now = System.currentTimeMillis()
+        val existing = _dietPlans.value.firstOrNull { it.id == plan.id }
+        val item = if (existing == null) {
+            plan.copy(
+                id = plan.id.ifBlank { "diet_${UUID.randomUUID().toString().take(10)}" },
+                createdAt = now,
+                updatedAt = now
+            )
+        } else {
+            plan.copy(createdAt = existing.createdAt, updatedAt = now)
+        }
+        val updated = listOf(item) + _dietPlans.value.filterNot { it.id == item.id }
+        _dietPlans.value = updated
+        store.writeAtomic("diet_plans.json", updated, ListSerializer(DietPlan.serializer()))
+        refreshStorageUsage()
+        return item
+    }
+
+    fun deleteDietPlan(planId: String) {
+        val updated = _dietPlans.value.filterNot { it.id == planId }
+        _dietPlans.value = updated
+        store.writeAtomic("diet_plans.json", updated, ListSerializer(DietPlan.serializer()))
+        refreshStorageUsage()
+    }
+
+    fun assignDietPlanToClient(planId: String, clientId: String) {
+        val now = System.currentTimeMillis()
+        val updated = _dietPlans.value.map {
+            if (it.id == planId) it.copy(clientId = clientId, updatedAt = now) else it
+        }
+        _dietPlans.value = updated
+        store.writeAtomic("diet_plans.json", updated, ListSerializer(DietPlan.serializer()))
         refreshStorageUsage()
     }
 

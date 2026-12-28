@@ -35,12 +35,14 @@ import com.varzin.app.data.model.MuscleGroup
 import com.varzin.app.data.model.ThemeMode
 import com.varzin.app.ui.components.BilingualScope
 import com.varzin.app.ui.components.CoachFloatingPillNavBar
+import com.varzin.app.ui.components.CoachHeaderBar
 import com.varzin.app.ui.components.DotMatrixContainer
 import com.varzin.app.ui.components.FloatingPillNavBar
 import com.varzin.app.ui.components.StartWorkoutModalSheet
 import com.varzin.app.ui.components.formatClock
 import com.varzin.app.ui.components.formatVolume
 import com.varzin.app.ui.components.tr4
+import com.varzin.app.util.PlanExportScope
 import com.varzin.app.ui.i18n.AppStrings
 import com.varzin.app.ui.i18n.lt
 import com.varzin.app.ui.screens.*
@@ -69,7 +71,15 @@ import kotlinx.serialization.Serializable
 @Serializable object CoachClientsRoute
 @Serializable data class CoachClientDetailRoute(val clientId: String)
 @Serializable object CoachProgramsRoute
+@Serializable object CoachDietRoute
 @Serializable object GymHubRoute
+
+private data class ShareSheetPayload(
+    val client: com.varzin.app.data.model.ClientRecord,
+    val workout: com.varzin.app.data.model.WorkoutProgram?,
+    val diet: com.varzin.app.data.model.DietPlan?,
+    val scope: PlanExportScope
+)
 
 private data class RailTab(
     val index: Int,
@@ -159,12 +169,17 @@ class MainActivity : ComponentActivity() {
                     val backStackEntry by navController.currentBackStackEntryAsState()
                     val currentDest = backStackEntry?.destination
                     var showStartSheet by remember { mutableStateOf(false) }
+                    var showCoachQuickCreate by remember { mutableStateOf(false) }
+                    var showQuickClientDialog by remember { mutableStateOf(false) }
+                    var showQuickWorkoutBuilder by remember { mutableStateOf(false) }
+                    var showQuickDietBuilder by remember { mutableStateOf(false) }
+                    var shareSheetPayload by remember { mutableStateOf<ShareSheetPayload?>(null) }
 
                     val selectedTopIndex = if (isCoachRole) {
                         when {
-                            currentDest?.hasRoute<CoachDashboardRoute>() == true -> 0
-                            currentDest?.hasRoute<CoachClientsRoute>() == true -> 1
-                            currentDest?.hasRoute<CoachProgramsRoute>() == true -> 2
+                            currentDest?.hasRoute<CoachClientsRoute>() == true -> 0
+                            currentDest?.hasRoute<CoachProgramsRoute>() == true -> 1
+                            currentDest?.hasRoute<CoachDietRoute>() == true -> 2
                             currentDest?.hasRoute<LibraryRoute>() == true -> 3
                             else -> -1
                         }
@@ -182,9 +197,9 @@ class MainActivity : ComponentActivity() {
                     val navigateTopTab: (Int) -> Unit = { idx ->
                         val target: Any = if (isCoachRole) {
                             when (idx) {
-                                0 -> CoachDashboardRoute
-                                1 -> CoachClientsRoute
-                                2 -> CoachProgramsRoute
+                                0 -> CoachClientsRoute
+                                1 -> CoachProgramsRoute
+                                2 -> CoachDietRoute
                                 else -> LibraryRoute()
                             }
                         } else {
@@ -197,7 +212,7 @@ class MainActivity : ComponentActivity() {
                         }
                         navController.navigate(target) {
                             if (isCoachRole) {
-                                popUpTo<CoachDashboardRoute> { saveState = true }
+                                popUpTo<CoachClientsRoute> { saveState = true }
                             } else {
                                 popUpTo<TodayRoute> { saveState = true }
                             }
@@ -210,9 +225,9 @@ class MainActivity : ComponentActivity() {
                         val lang = state.prefs.appLanguage
                         if (isCoachRole) {
                             listOf(
-                                RailTab(0, AppStrings.translate("Dashboard", lang), Icons.Rounded.SpaceDashboard, Icons.Outlined.SpaceDashboard, "coach_nav_dashboard"),
-                                RailTab(1, AppStrings.translate("Clients", lang), Icons.Rounded.Groups, Icons.Outlined.Groups, "coach_nav_clients"),
-                                RailTab(2, AppStrings.translate("Programs", lang), Icons.Rounded.Assignment, Icons.Outlined.Assignment, "coach_nav_programs"),
+                                RailTab(0, AppStrings.translate("Clients", lang), Icons.Rounded.Groups, Icons.Outlined.Groups, "coach_nav_clients"),
+                                RailTab(1, AppStrings.translate("Workouts", lang), Icons.Rounded.Assignment, Icons.Outlined.Assignment, "coach_nav_programs"),
+                                RailTab(2, AppStrings.translate("Diet", lang), Icons.Rounded.Restaurant, Icons.Outlined.Restaurant, "coach_nav_diet"),
                                 RailTab(3, AppStrings.translate("Exercises", lang), Icons.Rounded.FitnessCenter, Icons.Outlined.FitnessCenter, "coach_nav_library")
                             )
                         } else {
@@ -246,7 +261,7 @@ class MainActivity : ComponentActivity() {
                                         Spacer(Modifier.height(12.dp))
                                         FloatingActionButton(
                                             onClick = {
-                                                if (isCoachRole) navigateTopTab(2) else showStartSheet = true
+                                                if (isCoachRole) showCoachQuickCreate = true else showStartSheet = true
                                             },
                                             shape = CircleShape,
                                             containerColor = PeachAccent,
@@ -255,7 +270,7 @@ class MainActivity : ComponentActivity() {
                                         ) {
                                             Icon(
                                                 imageVector = if (isCoachRole) Icons.Rounded.Add else Icons.Rounded.PlayArrow,
-                                                contentDescription = if (isCoachRole) lt("Programs") else lt("Start workout")
+                                                contentDescription = if (isCoachRole) tr4("Quick create", "ساخت سریع", "إنشاء سريع", "Neu") else lt("Start workout")
                                             )
                                         }
                                         Spacer(Modifier.height(16.dp))
@@ -280,7 +295,7 @@ class MainActivity : ComponentActivity() {
                                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                                     NavHost(
                                         navController = navController,
-                                        startDestination = if (isCoachRole) CoachDashboardRoute else TodayRoute,
+                                        startDestination = if (isCoachRole) CoachClientsRoute else TodayRoute,
                                         modifier = Modifier
                                             .widthIn(max = 840.dp)
                                             .align(Alignment.TopCenter)
@@ -290,9 +305,9 @@ class MainActivity : ComponentActivity() {
                                             CoachDashboardScreen(
                                                 state = state,
                                                 resolveMedia = vm::resolveMediaFile,
-                                                onOpenClients = { navigateTopTab(1) },
+                                                onOpenClients = { navigateTopTab(0) },
                                                 onOpenClientDetail = { cid -> navController.navigate(CoachClientDetailRoute(cid)) },
-                                                onOpenPrograms = { navigateTopTab(2) },
+                                                onOpenPrograms = { navigateTopTab(1) },
                                                 onOpenSmartCoach = { navController.navigate(CoachRoute) },
                                                 onOpenGymHub = { navController.navigate(GymHubRoute) },
                                                 onOpenSettings = { navController.navigate(SettingsRoute) },
@@ -306,10 +321,20 @@ class MainActivity : ComponentActivity() {
                                         composable<CoachClientsRoute> {
                                             CoachClientsScreen(
                                                 state = state,
+                                                isDarkTheme = darkTheme,
+                                                onSelectLanguage = vm::setAppLanguage,
+                                                onToggleTheme = vm::setThemeMode,
+                                                onLogout = vm::logout,
                                                 resolveMedia = vm::resolveMediaFile,
                                                 onOpenClientDetail = { cid -> navController.navigate(CoachClientDetailRoute(cid)) },
                                                 onSaveClient = vm::saveClient,
-                                                onDeleteClient = vm::deleteClient
+                                                onDeleteClient = vm::deleteClient,
+                                                onSaveProgram = vm::saveProgram,
+                                                onAssignProgram = vm::assignProgram,
+                                                onSaveDietPlan = vm::saveDietPlan,
+                                                onShareClientPdf = { cli, w, d, scope ->
+                                                    shareSheetPayload = ShareSheetPayload(cli, w, d, scope)
+                                                }
                                             )
                                         }
 
@@ -324,23 +349,64 @@ class MainActivity : ComponentActivity() {
                                                 onSaveClient = vm::saveClient,
                                                 onUpdateAvatar = vm::updateClientAvatar,
                                                 onDeleteAvatar = vm::deleteClientAvatar,
+                                                onSaveProgram = vm::saveProgram,
                                                 onAssignProgram = vm::assignProgram,
                                                 onDeleteAssignment = vm::deleteAssignment,
-                                                onScheduleSession = vm::scheduleClientSession,
-                                                onLogMeasurement = vm::logClientMeasurement,
-                                                onAddClientPhoto = vm::addProgressPhoto,
-                                                onDeletePhoto = vm::deleteProgressPhoto,
+                                                onSaveDietPlan = vm::saveDietPlan,
+                                                onAssignDietPlan = vm::assignDietPlanToClient,
+                                                onDeleteDietPlan = vm::deleteDietPlan,
                                                 onSaveNote = vm::saveCoachNote,
-                                                onDeleteNote = vm::deleteCoachNote
+                                                onDeleteNote = vm::deleteCoachNote,
+                                                onShareClientPdf = { cli, w, d, scope ->
+                                                    shareSheetPayload = ShareSheetPayload(cli, w, d, scope)
+                                                }
                                             )
                                         }
 
                                         composable<CoachProgramsRoute> {
                                             CoachProgramsScreen(
                                                 state = state,
+                                                isDarkTheme = darkTheme,
+                                                onSelectLanguage = vm::setAppLanguage,
+                                                onToggleTheme = vm::setThemeMode,
+                                                onLogout = vm::logout,
                                                 onSaveProgram = vm::saveProgram,
                                                 onDeleteProgram = vm::deleteProgram,
-                                                onAssignProgram = vm::assignProgram
+                                                onAssignProgram = vm::assignProgram,
+                                                onShareProgramPdf = { prog, cli ->
+                                                    val target = cli ?: com.varzin.app.data.model.ClientRecord(
+                                                        id = "",
+                                                        coachId = state.currentCoachProfile?.id ?: "",
+                                                        displayName = prog.name
+                                                    )
+                                                    val diet = cli?.let { c -> state.dietPlans.firstOrNull { it.clientId == c.id } }
+                                                    shareSheetPayload = ShareSheetPayload(target, prog, diet, PlanExportScope.WORKOUT)
+                                                }
+                                            )
+                                        }
+
+                                        composable<CoachDietRoute> {
+                                            CoachDietPlansScreen(
+                                                state = state,
+                                                isDarkTheme = darkTheme,
+                                                onSelectLanguage = vm::setAppLanguage,
+                                                onToggleTheme = vm::setThemeMode,
+                                                onLogout = vm::logout,
+                                                onSaveDietPlan = vm::saveDietPlan,
+                                                onDeleteDietPlan = vm::deleteDietPlan,
+                                                onAssignDietPlan = vm::assignDietPlanToClient,
+                                                onShareDietPdf = { plan, cli ->
+                                                    val target = cli ?: com.varzin.app.data.model.ClientRecord(
+                                                        id = "",
+                                                        coachId = state.currentCoachProfile?.id ?: "",
+                                                        displayName = plan.title
+                                                    )
+                                                    val prog = cli?.let { c ->
+                                                        state.assignments.firstOrNull { it.clientId == c.id && it.status == com.varzin.app.data.model.AssignmentStatus.ACTIVE }
+                                                            ?.let { a -> state.programs.firstOrNull { it.id == a.programId } }
+                                                    }
+                                                    shareSheetPayload = ShareSheetPayload(target, prog, plan, PlanExportScope.DIET)
+                                                }
                                             )
                                         }
 
@@ -413,7 +479,20 @@ class MainActivity : ComponentActivity() {
                                                 onToggleFavorite = vm::toggleFavoriteExercise,
                                                 onOpenDetail = { ex ->
                                                     navController.navigate(ExerciseDetailRoute(ex.slug))
-                                                }
+                                                },
+                                                headerSlot = if (isCoachRole) {
+                                                    {
+                                                        CoachHeaderBar(
+                                                            eyebrow = tr4("EXERCISE LIBRARY", "بانک حرکات", "مكتبة التمارين", "ÜBUNGSBIBLIOTHEK"),
+                                                            title = tr4("Library", "حرکات", "التمارين", "Bibliothek"),
+                                                            language = state.prefs.appLanguage,
+                                                            isDarkTheme = darkTheme,
+                                                            onSelectLanguage = vm::setAppLanguage,
+                                                            onToggleTheme = vm::setThemeMode,
+                                                            onLogout = vm::logout
+                                                        )
+                                                    }
+                                                } else null
                                             )
                                         }
 
@@ -660,7 +739,7 @@ class MainActivity : ComponentActivity() {
                                     CoachFloatingPillNavBar(
                                         selectedIndex = selectedTopIndex,
                                         onSelectTab = navigateTopTab,
-                                        onQuickActionClick = { navigateTopTab(2) },
+                                        onQuickActionClick = { showCoachQuickCreate = true },
                                         modifier = Modifier.align(Alignment.BottomCenter)
                                     )
                                 } else {
@@ -674,6 +753,119 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+
+                    if (showCoachQuickCreate) {
+                        @OptIn(ExperimentalMaterial3Api::class)
+                        ModalBottomSheet(
+                            onDismissRequest = { showCoachQuickCreate = false },
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp)
+                                    .padding(bottom = 28.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text(
+                                    tr4("Quick Create", "ساخت سریع", "إنشاء سريع", "Schnell erstellen"),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.padding(bottom = 4.dp)
+                                )
+                                Button(
+                                    onClick = { showCoachQuickCreate = false; showQuickClientDialog = true },
+                                    shape = CircleShape,
+                                    colors = ButtonDefaults.buttonColors(containerColor = PeachAccent, contentColor = Color(0xFF0E0E0E)),
+                                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).testTag("fab_new_client")
+                                ) {
+                                    Icon(Icons.Rounded.PersonAdd, contentDescription = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(tr4("New Client", "شاگرد جدید", "متدرب جديد", "Neuer Klient"))
+                                }
+                                FilledTonalButton(
+                                    onClick = { showCoachQuickCreate = false; showQuickWorkoutBuilder = true },
+                                    shape = CircleShape,
+                                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).testTag("fab_new_workout")
+                                ) {
+                                    Icon(Icons.Rounded.FitnessCenter, contentDescription = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(tr4("New Workout Plan", "برنامه تمرینی جدید", "برنامج تمرين جديد", "Neuer Trainingsplan"))
+                                }
+                                FilledTonalButton(
+                                    onClick = { showCoachQuickCreate = false; showQuickDietBuilder = true },
+                                    shape = CircleShape,
+                                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).testTag("fab_new_diet")
+                                ) {
+                                    Icon(Icons.Rounded.Restaurant, contentDescription = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(tr4("New Diet Plan", "رژیم غذایی جدید", "خطة غذائية جديدة", "Neuer Ernährungsplan"))
+                                }
+                            }
+                        }
+                    }
+
+                    if (showQuickClientDialog) {
+                        ClientEditorDialog(
+                            initial = null,
+                            coachId = state.currentCoachProfile?.id ?: "",
+                            onDismiss = { showQuickClientDialog = false },
+                            onSave = {
+                                vm.saveClient(it)
+                                showQuickClientDialog = false
+                                navigateTopTab(0)
+                            }
+                        )
+                    }
+
+                    if (showQuickWorkoutBuilder) {
+                        CoachWorkoutBuilderDialog(
+                            coachId = state.currentCoachProfile?.id ?: "",
+                            clients = state.clients,
+                            allExercises = state.exercises,
+                            onDismiss = { showQuickWorkoutBuilder = false },
+                            onSave = { saved, clientId ->
+                                vm.saveProgram(saved)
+                                if (!clientId.isNullOrBlank()) {
+                                    vm.assignProgram(saved.id, clientId, "")
+                                }
+                                showQuickWorkoutBuilder = false
+                                navigateTopTab(1)
+                            }
+                        )
+                    }
+
+                    if (showQuickDietBuilder) {
+                        DietPlanBuilderDialog(
+                            coachId = state.currentCoachProfile?.id ?: "",
+                            clients = state.clients,
+                            onDismiss = { showQuickDietBuilder = false },
+                            onSave = { saved ->
+                                vm.saveDietPlan(saved)
+                                showQuickDietBuilder = false
+                                navigateTopTab(2)
+                            }
+                        )
+                    }
+
+                    shareSheetPayload?.let { payload ->
+                        CoachSharePlanSheet(
+                            client = payload.client,
+                            coach = state.currentCoachProfile,
+                            coachFallbackName = state.currentAccount?.displayName ?: "Coach",
+                            workout = payload.workout,
+                            diet = payload.diet,
+                            language = state.prefs.appLanguage,
+                            initialScope = payload.scope,
+                            onSaveClientPhone = { updated ->
+                                if (updated.id.isNotBlank()) {
+                                    vm.saveClient(updated)
+                                }
+                            },
+                            onStatusMessage = vm::showStatusMessage,
+                            onDismiss = { shareSheetPayload = null }
+                        )
+                    }
+
                     if (showStartSheet) {
                         StartWorkoutModalSheet(
                             routines = state.routines,
